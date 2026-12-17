@@ -108,31 +108,33 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 .rep h3{font-size:14px;margin:18px 0 4px}
 .noprint{}
 
-/* ---- printable reports ---- */
-.rep{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.55;box-shadow:0 2px 14px rgba(0,0,0,.08);border-radius:6px;margin-top:4px}
-.rep table{font-size:11.5px}
-.rep th{background:#F3F1EE;color:#16181D}
-.rp-h{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:3px solid #C8102E}
-.rp-h .tt{font-size:19px;font-weight:700;margin:0}.rp-h .st{font-size:12px;color:#55524D;margin:2px 0 0}
-.rp-stripe{height:5px;background:repeating-linear-gradient(135deg,#C8102E 0 9px,#fff 9px 18px);margin:0 0 12px}
-.rp-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #DDD8D0;border-radius:8px;overflow:hidden;margin:12px 0}
-.rp-meta div{padding:7px 10px;border-left:1px solid #DDD8D0;font-size:11px;color:#6B6760}.rp-meta div:last-child{border-left:0}
-.rp-meta b{display:block;font-size:12.5px;color:#16181D}
-.rp-kpis{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:8px;margin:12px 0}
-.rp-k{border:1px solid #DDD8D0;border-radius:8px;padding:8px 10px;font-size:11px;color:#55524D}
-.rp-k b{display:block;font-size:21px;line-height:1.2;color:#16181D}
-.rp-sec{font-size:13.5px;font-weight:700;margin:18px 0 6px;padding-right:8px;border-right:4px solid #C8102E}
-.rp-pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:700;white-space:nowrap}
-.rp-note{background:#F8F6F3;border:1px solid #E6E2DB;border-radius:8px;padding:9px 12px;font-size:12px}
-.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
-.rp-sign>div{border:1px solid #DDD8D0;border-radius:8px;padding:10px 12px;font-size:11.5px;min-height:96px}
-.rp-sign b{display:block;font-size:12px;color:#C8102E;margin-bottom:4px}
-.rp-sign .ln{margin-top:22px;border-top:1px dashed #A9A49C;padding-top:4px;color:#6B6760;font-size:10.5px}
-.rp-foot{margin-top:16px;padding-top:7px;border-top:1px solid #DDD8D0;font-size:10px;color:#77736C;display:flex;justify-content:space-between;gap:10px}
-.rp-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rp-ph img{width:100%;height:120px;object-fit:cover;border-radius:6px;border:1px solid #DDD8D0}
-.rp-card{border:1px solid #DDD8D0;border-radius:8px;padding:10px 12px;margin-bottom:8px;page-break-inside:avoid}
+/* ---- printable reports (official controlled-form style, as in the security app) ---- */
+.rep{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.5;box-shadow:0 2px 14px rgba(0,0,0,.08);border-radius:4px;margin-top:4px;color:#1a1a1a;font-size:12px;padding:22px 24px}
+.rep table{width:100%;border-collapse:collapse;margin:0;font-size:11.5px}
+.rep td,.rep th{border:1px solid #A7A09A;padding:6px 7px;vertical-align:middle;text-align:right}
+.rep th{background:#F2EEEB;font-weight:700;font-size:11.5px}
+.rep .en{display:block;color:#6B645E;font-size:9.5px;font-weight:500;line-height:1.3}
+.rep .c{text-align:center}
+.rep .sp{height:10px}
+.rep .sec{background:#F5DADD;color:#7A0C1C;font-weight:700;text-align:center;font-size:12px}
+.rep .sec .en{color:#9A4A55}
+.rep .mono{font-family:ui-monospace,Menlo,Consolas,'IBM Plex Mono',monospace;direction:ltr;unicode-bidi:isolate}
+.rep h3{font-size:12px;margin:14px 0 0;padding:6px;background:#F5DADD;color:#7A0C1C;border:1px solid #A7A09A;border-bottom:0;text-align:center}
+.of-head td{text-align:center}
+.of-head .of-logo{width:150px}.of-head .of-logo img{max-height:52px}
+.of-head .of-title{font-weight:700;font-size:16px}
+.of-head .of-title .en{font-size:11px}
+.of-head span{display:block;font-size:9.5px;color:#6B645E}
+.of-head b{font-size:12px}
+.rp-big td{text-align:center;padding:7px 4px}.rp-big b{display:block;font-size:19px;line-height:1.25}
+.rp-pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap}
+.rp-note td{background:#FBF9F7;font-size:12px;line-height:1.7}.rp-big .rp-note b{display:inline;font-size:inherit;line-height:inherit}
+.rp-sig td{height:30px}.rp-sig td.sg{height:58px}
+.rp-foot{margin-top:10px;font-size:10px;color:#6B645E;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #C9C2BC;padding-top:6px}
+.rp-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rp-ph img{width:100%;height:120px;object-fit:cover;border:1px solid #A7A09A}
+.rep .ok{color:#1F7A4D;font-weight:700}.rep .bad{color:#B42318;font-weight:700}.rep .warn{color:#9A5B00;font-weight:700}
 .rtool{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
-@media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important}.rep{box-shadow:none;border-radius:0;margin:0}.rep .nw{white-space:nowrap}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr,.rp-k,.rp-sign{page-break-inside:avoid}.rtool{display:none!important}}
+@media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important;box-shadow:none;border-radius:0;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr{page-break-inside:avoid}.rp-sig,.rp-big{page-break-inside:avoid}.rtool{display:none!important}}
 @media print{body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:14mm}}
 </style>
 </head>
@@ -147,7 +149,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '2.5';
+var VERSION = '2.6';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -674,28 +676,32 @@ function vReport(id){
   var r={};try{r=JSON.parse(v.results||'{}');}catch(e){}var ch=r.checks||{},closed=r.closed||[],iss=S.data.issues||[];
   var newI=iss.filter(function(i){return i.visitId===v.id;}),op=iss.filter(function(i){return i.stage!=='closed';});
   var h='<div class="noprint" style="padding:16px;display:flex;gap:10px"><a class="icon-btn" href="#/visits" aria-label="رجوع">'+ico(I_BACK)+'</a><button class="btn" onclick="window.print()">تنزيل / طباعة PDF</button></div>';
-  h+='<div class="rep">'+rpHead('تقرير الزيارة الشهرية · نظام مكافحة الحريق','شركة مناف للصناعات الغذائية · قسم السلامة والأمن');
+  h+='<div class="rep">'+rpHead('تقرير الزيارة الشهرية · نظام مكافحة الحريق','Fire Protection Monthly Visit Report',v.id,'تقرير زيارة');
   h+='<table><tr><th>رقم الزيارة</th><td>'+esc(v.id)+'</td><th>التاريخ</th><td>'+fd(v.date)+'</td></tr><tr><th>المقاول</th><td>'+esc(v.contractor)+'</td><th>الفني</th><td>'+esc(v.technician||'—')+'</td></tr></table>';
   h+='<h3>قراءات المضخات</h3><table><tr><th>ضغط الخط</th><th>الجوكي (تشغيل/إيقاف)</th><th>الكهربائية تشغيل عند</th><th>الديزل تشغيل عند</th><th>فحص الديزل</th></tr><tr><td>'+esc(v.linePressure||'—')+' بار</td><td>'+esc(v.jockey||'—')+'</td><td>'+esc(v.electricStart||'—')+'</td><td>'+esc(v.dieselStart||'—')+'</td><td>'+esc(v.dieselCheck)+'</td></tr></table>';
   h+='<h3>نتيجة الفحص</h3><table><tr><th style="width:36%">النظام</th><th style="width:14%">النتيجة</th><th>الملاحظة</th></tr>'+CHECKS.map(function(c){var x=ch[c.k]||{};return '<tr><td>'+c.name+'</td><td style="color:'+(x.flag?'#9A5B00':'#1F7A4D')+';font-weight:600">'+(x.flag?'ملاحظة':'سليم')+'</td><td>'+esc(x.note||'')+(x.issueId?' ('+esc(x.issueId)+')':'')+'</td></tr>';}).join('')+'</table>';
   if(closed.length)h+='<h3>مشاكل أُغلقت في هذه الزيارة ('+closed.length+')</h3><table><tr><th>الرقم</th><th>المشكلة</th><th>المستوى</th></tr>'+closed.map(function(id){var i=iss.filter(function(x){return x.id===id;})[0]||{};return '<tr><td>'+esc(id)+'</td><td>'+esc(i.title||'')+'</td><td>'+esc(i.level||'')+'</td></tr>';}).join('')+'</table>';
   h+='<h3>المشاكل المفتوحة حالياً ('+op.length+')</h3>'+(op.length?'<table><tr><th>الرقم</th><th>العنصر</th><th>المشكلة</th><th>المستوى</th><th>المرحلة</th><th>المهلة</th></tr>'+op.map(function(i){return '<tr><td>'+esc(i.id)+'</td><td>'+esc(i.asset||groupName(i.group))+'</td><td>'+esc(i.title)+'</td><td>'+esc(i.level)+' ('+i.score+')</td><td>'+STAGES[i.stage]+'</td><td>'+(i.due?fds(i.due):'—')+(isLate(i)?' · متأخرة':'')+'</td></tr>';}).join('')+'</table>':'<p>لا يوجد</p>');
   if(v.notes)h+='<h3>ملاحظات عامة</h3><p style="white-space:pre-line">'+esc(v.notes)+'</p>';
-  h+=rpSign('contractor')+rpFoot(v.id)+'</div><div style="height:30px"></div>';
+  h+=rpSign()+rpFoot(v.id)+'</div><div style="height:30px"></div>';
   return h;}
 
 
 /* ---------------- printable reports ---------------- */
 var SIGN={prep:['عزام سعيد اللهيبي','مدير إدارة السلامة والصحة المهنية'],appr:['م. عاصم تركستاني','مدير المصنع']};
-function rpHead(title,sub,meta){return '<div class="rp-h"><div class="row" style="gap:12px">'+emblem(50)+'<div><p class="tt">'+title+'</p><p class="st">'+sub+'</p></div></div><img src="manaf-logo.png" alt="مناف" style="height:46px"></div><div class="rp-stripe"></div>'+
-  (meta?'<div class="rp-meta">'+meta.map(function(m){return '<div>'+m[0]+'<b>'+m[1]+'</b></div>';}).join('')+'</div>':'');}
-function rpSign(left){var p=[setting('preparedBy',SIGN.prep[0]),setting('preparedTitle',SIGN.prep[1])],a=[setting('approvedBy',SIGN.appr[0]),setting('approvedTitle',SIGN.appr[1])];
-  var box=function(h,n,t){return '<div><b>'+h+'</b>'+(n?n+'<br><span style="color:#6B6760">'+t+'</span>':'الاسم: ..............................')+'<div class="ln">التوقيع والتاريخ</div></div>';};
-  return '<div class="rp-sign">'+box('إعداد',p[0],p[1])+(left==='contractor'?box('استلام المقاول · '+esc(setting('contractor','')),'',''):box('اعتماد',a[0],a[1]))+'</div>';}
-function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية · قسم السلامة والأمن · نظام مكافحة الحريق</span><span>'+no+' · صدر '+fd(t)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></div>';}
+function rpHead(ar,en,no,type){var t=new Date();
+  return '<table class="of-head"><tr><td class="of-logo" rowspan="2"><img src="manaf-logo.png" alt="Manaf"></td><td class="of-title" colspan="4"><span style="display:inline-flex;vertical-align:-7px;margin-left:8px">'+emblem(26)+'</span>'+ar+'<span class="en">'+en+'</span></td></tr>'+
+   '<tr><td><span>النوع / Type</span><b>'+(type||'تقرير سلامة')+'</b></td><td><span>رقم التقرير / Report No.</span><b class="mono">'+no+'</b></td><td><span>الإصدار / المراجعة</span><b class="mono">01/00</b></td><td><span>تاريخ التقرير / Report Date</span><b>'+fd(t)+'</b></td></tr></table><div class="sp"></div>';}
+function rpSec(ar,en,cols){return '<tr><th colspan="'+(cols||1)+'" class="sec">'+ar+'<span class="en">'+en+'</span></th></tr>';}
+function th(ar,en,st){return '<th'+(st?' style="'+st+'"':'')+'>'+ar+'<span class="en">'+en+'</span></th>';}
+function rpSign(){var p=[setting('preparedBy',SIGN.prep[0]),setting('preparedTitle',SIGN.prep[1])],a=[setting('approvedBy',SIGN.appr[0]),setting('approvedTitle',SIGN.appr[1])];
+  return '<div class="sp"></div><table class="rp-sig">'+rpSec('الإعداد والاعتماد','Prepared & Approved',3)+'<tr>'+th('البند','Item','width:22%')+th('الإعداد','Prepared by')+th('الاعتماد','Approved by')+'</tr>'+
+   '<tr><td><b>الاسم</b><span class="en">Name</span></td><td>'+p[0]+'</td><td>'+a[0]+'</td></tr><tr><td><b>الوظيفة</b><span class="en">Position</span></td><td>'+p[1]+'</td><td>'+a[1]+'</td></tr>'+
+   '<tr><td class="sg"><b>التوقيع</b><span class="en">Signature</span></td><td class="sg"></td><td class="sg"></td></tr><tr><td><b>التاريخ</b><span class="en">Date</span></td><td></td><td></td></tr></table>';}
+function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية | قسم السلامة والأمن | نموذج خاضع للتحكم</span><span>تقرير إلكتروني من نظام مكافحة الحريق — '+no+' · أُنشئ '+fd(t)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></div>';}
 function rpNo(pfx){var t=today();return pfx+'-'+t.getFullYear()+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2);}
 function rpLvl(i){var L=lvByName(i.level);return '<span class="rp-pill" style="background:'+L.bg+';color:'+L.fg+'">'+esc(i.level)+' · '+i.score+'</span>';}
-function rpTitle(i){var t=issueType(i);if(!t)return esc(i.title);return (t.en?'<b dir="ltr" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px">'+esc(t.en)+'</b><br>':'')+esc(t.ar)+(t.rest?'<br><span style="color:#6B6760">'+esc(t.rest)+'</span>':'');}
+function rpTitle(i){var t=issueType(i);if(!t)return esc(i.title);return (t.en?'<b class="mono" style="font-size:10.5px;display:block;text-align:right">'+esc(t.en)+'</b>':'')+esc(t.ar)+(t.rest?'<br><span style="color:#6B645E">'+esc(t.rest)+'</span>':'');}
 function rpTool(back,extra){return '<div class="rtool noprint"><div class="row"><a class="icon-btn" href="'+back+'" aria-label="رجوع">'+ico(I_BACK)+'</a><button class="btn" style="height:46px" onclick="window.print()">'+ico('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','#fff')+'تنزيل PDF / طباعة</button></div>'+(extra||'')+'<p class="muted" style="margin:8px 2px 0;font-size:11.5px">في الجوال: اضغط تنزيل ← اختر "حفظ كـ PDF" أو "مشاركة".</p></div>';}
 function vReports(){
   var op=openIssues();
@@ -704,35 +710,33 @@ function vReports(){
   h+='<div style="margin-top:6px">'+card('#/rep/status','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','تقرير حالة النظام','الجاهزية، حالة كل نظام، المشاكل المفتوحة حسب الخطر، الزيارات، والعناصر القريبة من الانتهاء')+
    card('#/rep/issues?f=open','<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>','تقرير المشكلات','قائمة المشاكل بحالتها ومرحلتها ومهلتها · تختار الحالة والنظام · ومع الصور إذا تبي ('+op.length+' مفتوحة)')+'</div>';
   return h;}
+function issueRows(list,withDesc){return list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
+  return '<tr><td class="c">'+(ix+1)+'</td><td style="white-space:nowrap"><b class="mono">'+esc(i.id)+'</b><span class="en">'+fds(i.created)+'</span></td><td>'+esc(groupName(i.group))+(i.asset?'<b class="mono" style="display:block;text-align:right;font-size:10.5px;white-space:nowrap">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td>'+rpTitle(i)+(withDesc&&i.description?'<span class="en" style="font-size:10px;color:#3D3A36">'+esc(i.description)+'</span>':'')+'</td><td class="c">'+rpLvl(i)+'</td><td>'+STAGES[i.stage]+'</td><td class="c'+(isLate(i)?' bad':'')+'">'+(i.stage==='closed'?'<span class="ok">أُغلقت</span><span class="en">'+fds(i.closed)+'</span>':(i.due?fds(i.due):'—')+(isLate(i)?'<span class="en" style="color:#B42318">متأخرة / Overdue</span>':''))+'</td></tr>';}).join('');}
+function issueHead(){return '<tr>'+th('#','No.','width:4%')+th('الرقم','Ref.','width:10%')+th('النظام / العنصر','System / Item','width:16%')+th('المشكلة','Issue')+th('الخطر','Risk','width:11%')+th('المرحلة','Stage','width:13%')+th('المهلة','Due','width:11%')+'</tr>';}
 function vRepStatus(){
   var all=S.data.issues||[],op=openIssues(),pen=0;op.forEach(function(i){pen+=lvByName(i.level).pen;});
-  var ready=Math.max(0,100-pen),rc=ready>=90?'#1F7A4D':ready>=70?'#B07000':'#C8102E',nv=nextVisitInfo(),t=today();
+  var ready=Math.max(0,100-pen),rc=ready>=90?'#1F7A4D':ready>=70?'#9A5B00':'#B42318',nv=nextVisitInfo(),t=today();
   var vh=op.filter(function(i){return i.level==='مرتفع جداً';}).length,late=op.filter(isLate).length,parts=op.filter(isParts).length;
   var closedM=all.filter(function(i){return i.stage==='closed'&&String(i.closed).slice(0,7)===iso(t).slice(0,7);}).length;
   var no=rpNo('FPS');
-  var h=rpTool('#/reports')+'<div class="rep">'+rpHead('تقرير حالة نظام مكافحة الحريق','شركة مناف للصناعات الغذائية · قسم السلامة والأمن',[['رقم التقرير',no],['التاريخ',fd(t)],['مقاول الصيانة',esc(setting('contractor','—'))],['الزيارة الشهرية',vDay()+' من كل شهر (±'+vWin()+')']]);
-  h+='<div class="rp-kpis"><div class="rp-k" style="border-color:'+rc+';background:'+rc+'10">جاهزية النظام<b style="color:'+rc+'">'+ready+'%</b></div><div class="rp-k">مشاكل مفتوحة<b>'+op.length+'</b></div><div class="rp-k">خطر مرتفع جداً<b style="color:#C8102E">'+vh+'</b></div><div class="rp-k">متأخرة عن المهلة<b style="color:#B07000">'+late+'</b></div><div class="rp-k">أُغلقت هذا الشهر<b style="color:#1F7A4D">'+closedM+'</b></div></div>';
-  h+='<div class="rp-note">'+(op.length?'يوجد <b>'+op.length+'</b> مشكلة مفتوحة'+(vh?'، منها <b style="color:#C8102E">'+vh+'</b> بخطر مرتفع جداً تتطلب إجراء فوري':'')+(late?'، و<b>'+late+'</b> متأخرة عن مهلة الإغلاق':'')+(parts?'، و<b>'+parts+'</b> بانتظار قطع غيار':'')+'.':'جميع أنظمة الحماية من الحريق سليمة، ولا توجد مشاكل مفتوحة بتاريخ هذا التقرير.')+'</div>';
-  // systems table
-  h+='<p class="rp-sec">حالة أنظمة الحماية</p><table><tr><th>النظام</th><th style="width:13%">عدد العناصر</th><th style="width:13%">مشاكل مفتوحة</th><th style="width:20%">أعلى خطر</th><th style="width:14%">الحالة</th></tr>';
+  var h=rpTool('#/reports')+'<div class="rep">'+rpHead('تقرير حالة نظام مكافحة الحريق','Fire Protection System Status Report',no);
+  h+='<table><tr><td><b>المنشأة / Site:</b> مصنع مناف – مكة المكرمة</td><td><b>مقاول الصيانة / Contractor:</b> '+esc(setting('contractor','—'))+'</td><td><b>الزيارة الشهرية / Monthly Visit:</b> '+vDay()+' من كل شهر (±'+vWin()+')</td></tr></table><div class="sp"></div>';
+  h+='<table class="rp-big">'+rpSec('ملخص الحالة','Status Summary',5)+'<tr><td style="background:'+rc+'12">جاهزية النظام<span class="en">Readiness</span><b style="color:'+rc+'">'+ready+'%</b></td><td>مشاكل مفتوحة<span class="en">Open</span><b>'+op.length+'</b></td><td>خطر مرتفع جداً<span class="en">Very High</span><b class="bad">'+vh+'</b></td><td>متأخرة<span class="en">Overdue</span><b class="warn">'+late+'</b></td><td>أُغلقت هذا الشهر<span class="en">Closed this month</span><b class="ok">'+closedM+'</b></td></tr>'+
+   '<tr class="rp-note"><td colspan="5">'+(op.length?'يوجد <b>'+op.length+'</b> مشكلة مفتوحة'+(vh?'، منها <b class="bad">'+vh+'</b> بخطر مرتفع جداً تتطلب إجراء فوري':'')+(late?'، و<b>'+late+'</b> متأخرة عن مهلة الإغلاق':'')+(parts?'، و<b>'+parts+'</b> بانتظار قطع غيار':'')+'.':'<span class="ok">جميع أنظمة الحماية من الحريق سليمة، ولا توجد مشاكل مفتوحة بتاريخ هذا التقرير.</span>')+'</td></tr></table><div class="sp"></div>';
+  h+='<table>'+rpSec('حالة أنظمة الحماية','Protection Systems Status',5)+'<tr>'+th('النظام','System')+th('عدد العناصر','Items','width:13%')+th('مشاكل مفتوحة','Open Issues','width:13%')+th('أعلى خطر','Highest Risk','width:16%')+th('الحالة','Status','width:15%')+'</tr>';
   GROUPS.forEach(function(g){var n=realAssets().filter(function(a){return a.group===g.k;}).length,oi=op.filter(function(i){return i.group===g.k;}),w=null;oi.forEach(function(i){var L=lvByName(i.level);if(!w||L.pen>w.pen)w=L;});
-    h+='<tr><td><span style="display:inline-flex;vertical-align:-4px;margin-left:6px">'+gIco(g.k,'#C8102E',16)+'</span>'+g.name+'</td><td>'+n+'</td><td>'+oi.length+'</td><td>'+(w?'<span class="rp-pill" style="background:'+w.bg+';color:'+w.fg+'">'+w.name+'</span>':'—')+'</td><td style="font-weight:700;color:'+(w?(w.pen>=8?'#C8102E':'#B07000'):'#1F7A4D')+'">'+(w?(w.pen>=8?'يحتاج إجراء':'ملاحظات'):'سليم')+'</td></tr>';});
-  h+='</table>';
-  // by level
-  h+='<p class="rp-sec">المشاكل المفتوحة حسب مستوى الخطر (مصفوفة MQ-PRO-03)</p><table><tr>'+LEVELS.map(function(L){return '<th style="text-align:center">'+L.name+'</th>';}).join('')+'</tr><tr>'+LEVELS.map(function(L){var c=op.filter(function(i){return i.level===L.name;}).length;return '<td style="text-align:center;font-size:15px;font-weight:700;background:'+(c?L.bg:'#fff')+';color:'+(c?L.fg:'#A9A49C')+'">'+c+'</td>';}).join('')+'</tr></table>';
-  // open issues
+    h+='<tr><td><span style="display:inline-flex;vertical-align:-4px;margin-left:6px">'+gIco(g.k,'#C8102E',15)+'</span>'+g.name+'</td><td class="c">'+n+'</td><td class="c">'+oi.length+'</td><td class="c">'+(w?'<span class="rp-pill" style="background:'+w.bg+';color:'+w.fg+'">'+w.name+'</span>':'—')+'</td><td class="c '+(w?(w.pen>=8?'bad':'warn'):'ok')+'">'+(w?(w.pen>=8?'☒ يحتاج إجراء':'⚠ ملاحظات'):'☑ سليم')+'</td></tr>';});
+  h+='</table><div class="sp"></div>';
+  h+='<table>'+rpSec('المشاكل المفتوحة حسب مستوى الخطر · مصفوفة MQ-PRO-03','Open Issues by Risk Level',LEVELS.length)+'<tr>'+LEVELS.map(function(L){return '<th class="c">'+L.name+'</th>';}).join('')+'</tr><tr>'+LEVELS.map(function(L){var c=op.filter(function(i){return i.level===L.name;}).length;return '<td class="c" style="font-size:15px;font-weight:700;background:'+(c?L.bg:'#fff')+';color:'+(c?L.fg:'#A9A49C')+'">'+c+'</td>';}).join('')+'</tr></table><div class="sp"></div>';
   var srt=op.slice().sort(function(a,b){return lvByName(b.level).pen-lvByName(a.level).pen||String(a.created).localeCompare(String(b.created));});
-  h+='<p class="rp-sec">تفاصيل المشاكل المفتوحة ('+op.length+')</p>'+(op.length?'<table><tr><th style="width:11%">الرقم</th><th style="width:15%">النظام / العنصر</th><th>المشكلة</th><th style="width:13%">الخطر</th><th style="width:15%">المرحلة</th><th style="width:12%">المهلة</th></tr>'+srt.map(function(i){return '<tr><td style="white-space:nowrap">'+esc(i.id)+'<br><span style="color:#6B6760;font-size:10px">'+fds(i.created)+'</span></td><td>'+esc(groupName(i.group))+'<br><b dir="ltr" style="font-size:10.5px;white-space:nowrap">'+esc(i.asset||'')+'</b></td><td>'+rpTitle(i)+'</td><td>'+rpLvl(i)+'</td><td>'+STAGES[i.stage]+'</td><td style="'+(isLate(i)?'color:#C8102E;font-weight:700':'')+'">'+(i.due?fds(i.due):'—')+(isLate(i)?'<br>متأخرة':'')+'</td></tr>';}).join('')+'</table>':'<p style="font-size:12px">لا توجد مشاكل مفتوحة.</p>');
-  // visits
+  h+='<table>'+rpSec('تفاصيل المشاكل المفتوحة ('+op.length+')','Open Issues Details',7)+(op.length?issueHead()+issueRows(srt):'<tr><td colspan="7" class="c">لا توجد مشاكل مفتوحة / No open issues</td></tr>')+'</table><div class="sp"></div>';
   var vs=(S.data.visits||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
-  h+='<p class="rp-sec">الزيارات الشهرية</p><table><tr><th>آخر زيارة</th><th>الفني</th><th>ضغط الخط</th><th>الزيارة القادمة</th></tr><tr><td>'+(vs[0]?fd(vs[0].date):'لا توجد زيارات مسجلة')+'</td><td>'+(vs[0]?esc(vs[0].technician||'—'):'—')+'</td><td>'+(vs[0]&&vs[0].linePressure?esc(vs[0].linePressure)+' بار':'—')+'</td><td style="'+(nv.late?'color:#C8102E;font-weight:700':'')+'">'+fd(nv.target)+(nv.late?' · متأخرة':'')+'</td></tr></table>';
-  // expiring
-  var exp=realAssets().filter(function(a){var e=pd(a.expiry);return e&&days(t,e)<=60;});
-  var nexp=realAssets().filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;})[0];
-  h+='<p class="rp-sec">الصلاحية</p><p style="font-size:12px;margin:0">'+(exp.length?'<b style="color:#C8102E">'+exp.length+'</b> عنصر ينتهي خلال 60 يوماً أو انتهى.':'لا توجد عناصر تنتهي صلاحيتها خلال 60 يوماً.')+(nexp?' أقرب تاريخ انتهاء: <b>'+fd(nexp)+'</b>.':'')+'</p>';
+  var exp=realAssets().filter(function(a){var e=pd(a.expiry);return e&&days(t,e)<=60;}),nexp=realAssets().filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;})[0];
+  h+='<table>'+rpSec('الزيارات والصلاحية','Visits & Expiry',4)+'<tr>'+th('آخر زيارة','Last Visit')+th('ضغط الخط','Line Pressure')+th('الزيارة القادمة','Next Visit')+th('الصلاحية','Expiry')+'</tr><tr><td>'+(vs[0]?fd(vs[0].date)+(vs[0].technician?'<span class="en">'+esc(vs[0].technician)+'</span>':''):'لا توجد زيارات مسجلة')+'</td><td class="c">'+(vs[0]&&vs[0].linePressure?esc(vs[0].linePressure)+' بار':'—')+'</td><td class="'+(nv.late?'bad':'')+'">'+fd(nv.target)+(nv.late?' · متأخرة':'')+'</td><td>'+(exp.length?'<b class="bad">'+exp.length+'</b> عنصر ينتهي خلال 60 يوماً':'لا شيء خلال 60 يوماً')+(nexp?'<span class="en">أقرب انتهاء: '+fd(nexp)+'</span>':'')+'</td></tr></table>';
   h+=rpSign()+rpFoot(no)+'</div><div style="height:30px"></div>';
   return h;}
 var RF=[['open','المفتوحة',function(i){return i.stage!=='closed';}],['late','المتأخرة',isLate],['parts','قطع غيار',function(i){return i.stage!=='closed'&&isParts(i);}],['closed','المغلقة',function(i){return i.stage==='closed';}],['all','الكل',function(){return true;}]];
+var RF_EN={open:'Open',late:'Overdue',parts:'Awaiting Parts',closed:'Closed',all:'All'};
 function vRepIssues(){
   var f=qp('f')||'open',g=qp('g')||'',ph=qp('ph')==='1',cur=RF.filter(function(x){return x[0]===f;})[0]||RF[0];
   var list=(S.data.issues||[]).filter(cur[2]).filter(function(i){return !g||i.group===g;})
@@ -741,18 +745,16 @@ function vRepIssues(){
   var tools='<div class="chips" style="margin-top:10px">'+RF.map(function(x){return '<a class="chip'+(x[0]===f?' on':'')+'" style="display:flex;align-items:center;height:34px;font-size:12px" href="'+url({f:x[0]})+'">'+x[1]+'</a>';}).join('')+'</div>'+
     '<div class="chips" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto">'+[{k:'',name:'كل الأنظمة'}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g?' on':'')+'" style="display:flex;align-items:center;gap:5px;height:34px;font-size:12px" href="'+url({g:x.k})+'">'+(x.k?gIco(x.k,null,15):'')+x.name+'</a>';}).join('')+'</div>'+
     '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px"><input type="checkbox" '+(ph?'checked':'')+' onchange="location.hash=\''+url({ph:ph?'':'1'})+'\'" style="width:18px;height:18px;accent-color:#C8102E">مع الصور (قبل وبعد)</label>';
-  var no=rpNo('FPI'),t=today(),late=list.filter(isLate).length;
-  var h=rpTool('#/reports',tools)+'<div class="rep">'+rpHead('تقرير مشكلات نظام مكافحة الحريق','شركة مناف للصناعات الغذائية · قسم السلامة والأمن',[['رقم التقرير',no],['التاريخ',fd(t)],['الحالة',cur[1]+' · '+list.length+' مشكلة'],['النظام',g?groupName(g):'كل الأنظمة']]);
-  var byStage={};list.forEach(function(i){byStage[i.stage]=(byStage[i.stage]||0)+1;});
-  h+='<div class="rp-kpis" style="grid-template-columns:repeat(5,1fr)"><div class="rp-k">عدد المشاكل<b>'+list.length+'</b></div><div class="rp-k">مرتفع ومرتفع جداً<b style="color:#C8102E">'+list.filter(function(i){return lvByName(i.level).pen>=8;}).length+'</b></div><div class="rp-k">متأخرة<b style="color:#B07000">'+late+'</b></div><div class="rp-k">بانتظار قطع غيار<b style="color:#1D5FA8">'+list.filter(isParts).length+'</b></div><div class="rp-k">مغلقة<b style="color:#1F7A4D">'+(byStage.closed||0)+'</b></div></div>';
-  if(!list.length)h+='<div class="rp-note">لا توجد مشاكل بهذا التصنيف بتاريخ التقرير.</div>';
-  else if(!ph)h+='<table><tr><th style="width:4%">#</th><th style="width:11%">الرقم</th><th style="width:15%">النظام / العنصر</th><th>المشكلة</th><th style="width:12%">الخطر</th><th style="width:14%">المرحلة</th><th style="width:12%">المهلة / الإغلاق</th></tr>'+list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
-      return '<tr><td>'+(ix+1)+'</td><td style="white-space:nowrap">'+esc(i.id)+'<br><span style="color:#6B6760;font-size:10px">'+fds(i.created)+'</span></td><td>'+esc(groupName(i.group))+'<br><b dir="ltr" style="font-size:10.5px;white-space:nowrap">'+esc(i.asset||'')+'</b>'+(a?'<br><span style="color:#6B6760;font-size:10px">'+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td>'+rpTitle(i)+(i.description?'<br><span style="color:#55524D;font-size:10.5px">'+esc(i.description)+'</span>':'')+'</td><td>'+rpLvl(i)+'</td><td>'+STAGES[i.stage]+'</td><td style="'+(isLate(i)?'color:#C8102E;font-weight:700':'')+'">'+(i.stage==='closed'?'أُغلقت '+fds(i.closed):(i.due?fds(i.due):'—')+(isLate(i)?'<br>متأخرة':''))+'</td></tr>';}).join('')+'</table>';
-  else h+=list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
-      return '<div class="rp-card"><div class="between"><b style="font-size:12.5px">'+(ix+1)+'. '+esc(i.id)+' · '+esc(groupName(i.group))+(i.asset?' · <span dir="ltr">'+esc(i.asset)+'</span>':'')+'</b>'+rpLvl(i)+'</div><div style="font-size:12px;margin-top:4px">'+rpTitle(i)+'</div>'+(a?'<div style="font-size:11px;color:#6B6760">'+esc(a.type)+' · '+esc(a.group==='FE'?locAr(a):a.location)+'</div>':'')+(i.description?'<div style="font-size:11px;margin-top:2px">'+esc(i.description)+'</div>':'')+
-       '<div style="font-size:11px;margin-top:4px"><b>المرحلة:</b> '+STAGES[i.stage]+' · <b>سُجلت:</b> '+fds(i.created)+' · '+(i.stage==='closed'?'<b>أُغلقت:</b> '+fds(i.closed):'<b>المهلة:</b> '+(i.due?fds(i.due):'—')+(isLate(i)?' <span style="color:#C8102E;font-weight:700">متأخرة</span>':''))+'</div>'+
-       (i.photoBefore||i.photoAfter?'<div class="rp-ph"><div>'+(i.photoBefore?'<img src="'+esc(i.photoBefore)+'" alt="قبل"><div style="font-size:10px;color:#6B6760">قبل</div>':'')+'</div><div>'+(i.photoAfter?'<img src="'+esc(i.photoAfter)+'" alt="بعد"><div style="font-size:10px;color:#6B6760">بعد الإصلاح</div>':'')+'</div></div>':'')+'</div>';}).join('');
-  h+=rpSign(f==='closed'?'':'contractor')+rpFoot(no)+'</div><div style="height:30px"></div>';
+  var no=rpNo('FPI'),late=list.filter(isLate).length,closedN=list.filter(function(i){return i.stage==='closed';}).length;
+  var h=rpTool('#/reports',tools)+'<div class="rep">'+rpHead('تقرير مشكلات نظام مكافحة الحريق','Fire Protection Issues Report',no);
+  h+='<table><tr><td><b>الحالة / Status:</b> '+cur[1]+' <span class="mono" style="color:#6B645E">'+RF_EN[cur[0]]+'</span></td><td><b>النظام / System:</b> '+(g?groupName(g):'كل الأنظمة')+'</td><td><b>عدد المشاكل / Count:</b> '+list.length+'</td></tr></table><div class="sp"></div>';
+  h+='<table class="rp-big">'+rpSec('ملخص','Summary',5)+'<tr><td>عدد المشاكل<span class="en">Total</span><b>'+list.length+'</b></td><td>مرتفع ومرتفع جداً<span class="en">High &amp; Very High</span><b class="bad">'+list.filter(function(i){return lvByName(i.level).pen>=8;}).length+'</b></td><td>متأخرة<span class="en">Overdue</span><b class="warn">'+late+'</b></td><td>بانتظار قطع غيار<span class="en">Awaiting Parts</span><b style="color:#1D5FA8">'+list.filter(isParts).length+'</b></td><td>مغلقة<span class="en">Closed</span><b class="ok">'+closedN+'</b></td></tr></table><div class="sp"></div>';
+  if(!ph)h+='<table>'+rpSec('قائمة المشاكل','Issues List',7)+(list.length?issueHead()+issueRows(list,true):'<tr><td colspan="7" class="c">لا توجد مشاكل بهذا التصنيف / No issues</td></tr>')+'</table>';
+  else h+='<table>'+rpSec('قائمة المشاكل مع الصور','Issues with Photos',1)+'</table>'+list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
+      return '<table style="margin-top:-1px;page-break-inside:avoid"><tr><td style="width:60%"><b>'+(ix+1)+'. <span class="mono">'+esc(i.id)+'</span></b> · '+esc(groupName(i.group))+(i.asset?' · <b class="mono">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.type)+' · '+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td class="c">'+rpLvl(i)+'</td><td>'+STAGES[i.stage]+'</td></tr>'+
+       '<tr><td colspan="3">'+rpTitle(i)+(i.description?'<span class="en" style="font-size:10.5px;color:#3D3A36">'+esc(i.description)+'</span>':'')+'<div style="font-size:10.5px;margin-top:4px;color:#55524D">سُجلت '+fds(i.created)+' · '+(i.stage==='closed'?'أُغلقت '+fds(i.closed):'المهلة '+(i.due?fds(i.due):'—')+(isLate(i)?' · <span class="bad">متأخرة</span>':''))+'</div>'+
+       (i.photoBefore||i.photoAfter?'<div class="rp-ph"><div>'+(i.photoBefore?'<img src="'+esc(i.photoBefore)+'" alt="قبل"><span class="en">قبل / Before</span>':'')+'</div><div>'+(i.photoAfter?'<img src="'+esc(i.photoAfter)+'" alt="بعد"><span class="en">بعد الإصلاح / After</span>':'')+'</div></div>':'')+'</td></tr></table>';}).join('');
+  h+=rpSign()+rpFoot(no)+'</div><div style="height:30px"></div>';
   return h;}
 /* ---------------- assets ---------------- */
 function vAssets(){
