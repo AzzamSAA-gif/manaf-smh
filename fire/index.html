@@ -98,7 +98,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.5';
+var VERSION = '1.6';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -552,6 +552,10 @@ function changePin(btn){var v=$('#np').value.trim();if(!/^\d{4,8}$/.test(v)){toa
 
 /* ---------------- start ---------------- */
 render();
+/* auto-update: always check for a newer version of this page */
+function checkUpdate(){try{fetch(location.pathname,{cache:'reload'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var VERSION = '([\d.]+)'/);if(m&&m[1]!==VERSION&&sessionStorage.getItem('fireUpd')!==m[1]){sessionStorage.setItem('fireUpd',m[1]);toast('جاري تحديث البرنامج…');setTimeout(function(){location.reload();},700);}}).catch(function(){});}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate();});
+setTimeout(checkUpdate,1500);
 if(S.pin)load(!!S.data);
 </script>
 </body>
