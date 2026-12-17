@@ -121,7 +121,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '2.1';
+var VERSION = '2.2';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -242,9 +242,22 @@ function loopIssue(n){return (S.data.issues||[]).filter(function(i){return i.ass
 function loopDev(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;}
 var LOOP_T=['اللوب معطّل من اللوحة (Disabled)','عطل في اللوب (Loop Fault)','فصل في كيبل اللوب (Open Circuit)','تماس في اللوب (Short Circuit)'];
 function loopPick(n){if(n.group!=='FA')return '';
-  return '<p style="margin:12px 4px 6px;font-size:12px;font-weight:600">أو اختر لوب كامل من لوحة الإنذار:</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+['1','2','3','4','5','6'].map(function(k){var has=assetBy('FA-L'+k);if(!has)return '';
-    return '<button onclick="S.ui.n.asset=\'FA-L'+k+'\';S.ui.n.s=4;S.ui.n.l=3;render()" style="padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:center"><b style="display:block;font-size:15px">لوب '+k+'</b><span class="muted" style="font-size:11px">'+loopDev(k)+' جهاز</span></button>';}).join('')+'</div>';}
+  return '<p style="margin:12px 4px 6px;font-size:12px;font-weight:600">أو اختر لوب كامل أو اللوحة نفسها:</p>'+(assetBy('FA-PNL')?'<button onclick="S.ui.n.asset=\'FA-PNL\';S.ui.n.type=\'\';render()" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:right"><span class="gi" style="width:34px;height:34px;background:var(--redbg)">'+gIco('FA','#C8102E',18)+'</span><span><b style="display:block;font-size:14px">لوحة الإنذار كاملة</b><span class="muted" style="font-size:11px">GENT Vigilon VIG1-72 · 6 لوبات</span></span></button>':'')+'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+['1','2','3','4','5','6'].map(function(k){var has=assetBy('FA-L'+k);if(!has)return '';
+    return '<button onclick="S.ui.n.asset=\'FA-L'+k+'\';S.ui.n.type=\'\';render()" style="padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:center"><b style="display:block;font-size:15px">لوب '+k+'</b><span class="muted" style="font-size:11px">'+loopDev(k)+' جهاز</span></button>';}).join('')+'</div>';}
 function loopBanner(n){var i=loopIssue(n);if(!i)return '';return '<a href="#/issue/'+encodeURIComponent(i.id)+'" class="card pad" style="display:block;margin-bottom:12px;background:var(--redbg);border-color:#F3C2C8"><p style="margin:0;font-size:13px;font-weight:700;color:var(--red)">⚠ اللوب '+n+' كامل عليه مشكلة مفتوحة</p><p style="margin:2px 0 0;font-size:13px">'+esc(i.title)+'</p></a>';}
+/* ---- problem types per system (FA based on GENT Vigilon panel events) ---- */
+var PTYPES={
+ FA:[['عطل في الجهاز (Fault)',3,3],['جهاز مفقود الاتصال (Lost Device)',3,3],['حساس متسخ أو يحتاج تنظيف (Dirty)',2,3],['جهاز معطّل من اللوحة (Disabled)',3,3],['إنذار كاذب (False Alarm)',2,3],['عطل في الصفارة أو الفلاشر (Sounder Fault)',3,3],['كاسر زجاج مكسور أو تالف',3,3],['جهاز تالف أو مكسور',3,3],['جهاز مفكوك أو ناقص (Missing)',4,3],['رطوبة أو تسريب مياه على الجهاز',4,3]],
+ FA_LOOP:[['اللوب معطّل من اللوحة (Disabled)',4,3],['عطل في اللوب (Loop Fault)',4,3],['فصل في كيبل اللوب (Open Circuit)',4,3],['تماس في اللوب (Short Circuit)',4,3],['تسرب أرضي في اللوب (Earth Fault)',3,3],['الساوندرات معطّلة على اللوب',4,3],['الحساسات معطّلة على اللوب (Sensing Disabled)',4,3],['أعطال متكررة والبزر يصفّر',3,4]],
+ FA_PNL:[['تسرب أرضي (Earth Fault)',3,3],['انقطاع الكهرباء الرئيسية (Mains Fault)',4,3],['عطل البطاريات (Battery Fault)',4,3],['عطل الشاحن (Charger Fault)',3,3],['البزر يصفّر باستمرار',2,4],['عطل في الشاشة أو الأزرار',3,2],['ما فيه رمز دخول للوحة (Access Code)',3,3],['عطل في الربط مع الدفاع المدني (FARE)',4,3],['اللوحة في وضع اختبار أو تعطيل',4,3]],
+ WS:[['المضخة ما تشتغل أوتوماتيك',5,3],['ضغط الخط أقل من 11 بار',4,3],['مضخة الجوكي تشتغل كثير',3,3],['تسريب في الشبكة أو المحابس',3,3],['محبس مقفول أو غير مؤمّن',5,3],['عطل في لوحة تحكم المضخة',4,3],['مستوى الديزل منخفض',4,3],['بطارية مضخة الديزل ضعيفة',4,3],['مستوى خزان المياه منخفض',4,3],['صدأ أو تآكل في الأنابيب',2,3]],
+ SP:[['رشاش تالف أو مطلي أو مغطّى',3,3],['عائق أمام الرشاش أو صندوق الحريق',3,3],['تسريب في رشاش',3,3],['خرطوم تالف أو ناقص',3,3],['فوهة الخرطوم ناقصة',3,3],['صندوق الحريق مقفول أو تالف',3,3],['عطل محبس التحكم بالمنطقة (ZCV)',4,3],['عطل وصلة الدفاع المدني',3,2]],
+ FE:[['الضغط تحت الحد (المؤشر بالأحمر)',3,3],['انتهت الصلاحية أو تحتاج تعبئة',3,3],['الطفاية مستخدمة',3,3],['الطفاية مفقودة من مكانها',4,3],['الختم أو المسمار مفكوك',2,3],['عائق أمام الطفاية',3,3],['لوحة إرشاد الطفاية ناقصة',2,3],['تلف في الخرطوم أو الجسم',3,3],['بطاقة الفحص ناقصة أو غير محدثة',2,3]],
+ FX:[['مؤشر الضغط منخفض',4,3],['النظام في وضع يدوي أو معطّل',4,3],['انطلق النظام (تفريغ)',4,3],['انتهاء صلاحية الأسطوانة أو المادة',4,3],['عطل في الكاشف أو الأنبوب الحساس',4,3],['عطل في لوحة الإطلاق',4,3],['فوهات أو فلاتر الشفاط متسخة (المطبخ)',3,3],['عائق أمام وحدة الإطفاء',3,3]],
+ EL:[['الإضاءة ما تشتغل عند فصل الكهرباء',3,3],['البطارية ضعيفة',3,3],['لمبة محروقة',2,3],['لوحة المخرج غير واضحة أو مكسورة',3,3],['المخرج مسدود أو مقفول',4,3],['الوحدة مفكوكة أو ناقصة',3,3]]};
+function ptKey(n,a){if(a&&isLoop(a))return 'FA_LOOP';if(a&&a.code==='FA-PNL')return 'FA_PNL';return a?a.group:n.group;}
+function issueType(i){var t=String(i.title||'');for(var k in PTYPES)for(var j=0;j<PTYPES[k].length;j++){var l=PTYPES[k][j][0];if(t===l)return {t:l,rest:''};if(t.indexOf(l+' — ')===0)return {t:l,rest:t.slice(l.length+3)};}return null;}
+function setPT(idx){var n=S.ui.n,a=n.asset?assetBy(n.asset):null,L=PTYPES[ptKey(n,a)]||[];if(idx<0){n.type='أخرى';}else{var x=L[idx];n.type=x[0];n.s=x[1];n.l=x[2];}render();}
 function smartFind(q){
   var code=parseCode(q),exact=code?assetBy(code):null,lp=loopOnly(q),A=S.data.assets,fp=feParse(q);
   if(!exact&&code&&code.indexOf('FE-')===0)for(var j=0;j<A.length;j++)if(A[j].group==='FE'&&(A[j].detail||'').indexOf('الكود القديم '+code)>=0){exact=A[j];break;}
@@ -377,7 +390,7 @@ function issueCard(i){
   var age=days(pd(i.created)||today(),pd(i.closed)||today());
   var d=i.stage==='closed'?'أُغلقت خلال '+plural(age):(isLate(i)?'متأخرة · ':'')+'مفتوحة '+plural(age);
   return '<a href="#/issue/'+encodeURIComponent(i.id)+'" class="card pad" style="display:block;margin-bottom:10px"><div class="between"><span style="font-size:12px" class="muted">'+esc(i.id)+(i.asset?' · '+esc(i.asset):'')+'</span>'+pill(i.level,i.score)+'</div>'+
-   '<p style="margin:6px 0 2px;font-size:14px;font-weight:600;line-height:1.5">'+esc(i.title)+'</p><p style="margin:0;font-size:12px" class="muted">'+esc(groupName(i.group))+(i.assetLabel?' · '+esc(i.assetLabel):'')+'</p>'+
+   '<p style="margin:6px 0 2px;font-size:14px;font-weight:600;line-height:1.5;display:flex;gap:6px;align-items:flex-start">'+(GI[i.group]?'<span style="flex:none;margin-top:2px">'+gIco(i.group,'#C8102E',16)+'</span>':'')+'<span>'+esc(issueType(i)?issueType(i).t:i.title)+(issueType(i)&&issueType(i).rest?'<span class="muted" style="display:block;font-weight:400;font-size:12px">'+esc(issueType(i).rest)+'</span>':'')+'</span></p><p style="margin:0;font-size:12px" class="muted">'+esc(groupName(i.group))+(i.assetLabel?' · '+esc(i.assetLabel):'')+'</p>'+
    '<div class="between" style="margin-top:10px"><span class="stage" style="'+STAGE_STYLE[i.stage]+'">'+STAGES[i.stage]+'</span><span style="font-size:12px;font-weight:600;color:'+(isLate(i)?'#B42318':'#6B6760')+'">'+d+'</span></div></a>';}
 
 /* ---------------- issues list ---------------- */
@@ -397,7 +410,7 @@ function vIssues(){
 
 /* ---------------- new issue ---------------- */
 function vNew(code){
-  var n=S.ui.n;if(!n||n.fresh!==location.hash){n=S.ui.n={fresh:location.hash,asset:code||'',q:'',src:'ملاحظة يومية',title:'',desc:'',s:3,l:2,photo:''};}
+  var n=S.ui.n;if(!n||n.fresh!==location.hash){n=S.ui.n={fresh:location.hash,asset:code||'',q:'',src:'ملاحظة يومية',type:'',title:'',desc:'',s:3,l:2,photo:''};}
   var a=n.asset?assetBy(n.asset):null,score=n.s*n.l,L=lv(score);
   var h=hdr('مشكلة جديدة','تسجيل سريع · أي وقت','#/issues');
   h+='<p class="lab">العنصر</p><div class="card pad">';
@@ -406,7 +419,11 @@ function vNew(code){
      '<p style="margin:8px 4px 0;font-size:12px" class="muted">أو اختر النظام بدون عنصر محدد:</p><div class="chips" style="margin-top:6px">'+GROUPS.map(function(g){return '<button class="chip'+(n.group===g.k?' on':'')+'" onclick="S.ui.n.group=\''+g.k+'\';render()">'+g.name+'</button>';}).join('')+'</div>'+loopPick(n);}
   h+='</div>';
   h+='<p class="lab">المصدر</p><div class="chips" style="margin:0 16px">'+SOURCES.map(function(s){return '<button class="chip'+(n.src===s?' on':'')+'" onclick="S.ui.n.src=\''+s+'\';render()">'+s+'</button>';}).join('')+'</div>';
-  h+='<p class="lab">المشكلة</p><div class="card pad">'+(isLoop(a)?'<p style="margin:0 2px 6px;font-size:12px" class="muted">اختيار سريع:</p><div class="chips" style="margin-bottom:10px">'+LOOP_T.map(function(t){return '<button class="chip'+(n.title===t?' on':'')+'" style="height:34px;font-size:12px" onclick="S.ui.n.title=\''+t+'\';render()">'+t+'</button>';}).join('')+'</div>':'')+'<label for="nt" class="sr">عنوان المشكلة</label><input id="nt" class="inp" placeholder="عنوان قصير، مثل: ضغط الطفاية تحت الحد" value="'+esc(n.title)+'" oninput="S.ui.n.title=this.value">'+
+  var PL=PTYPES[ptKey(n,a)]||[];
+  if(PL.length)h+='<p class="lab">نوع المشكلة</p><div class="card pad"><div style="display:flex;flex-direction:column;gap:6px">'+PL.map(function(x,ix){var on=n.type===x[0],Lx=lv(x[1]*x[2]);return '<button onclick="setPT('+ix+')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;border:1.5px solid '+(on?'var(--red)':'var(--line)')+';background:'+(on?'var(--redbg)':'#fff')+';cursor:pointer;text-align:right;font-size:13px;font-weight:'+(on?'700':'500')+'"><span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:8px;flex:none;border:2px solid '+(on?'var(--red)':'#C9C5BD')+';background:'+(on?'radial-gradient(circle,var(--red) 45%,transparent 50%)':'#fff')+'"></span>'+x[0]+'</span><span class="pill" style="background:'+Lx.bg+';color:'+Lx.fg+'">'+Lx.name+'</span></button>';}).join('')+
+   '<button onclick="setPT(-1)" style="padding:10px 12px;border-radius:10px;border:1.5px dashed '+(n.type==='أخرى'?'var(--red)':'#C9C5BD')+';background:#fff;cursor:pointer;text-align:right;font-size:13px">أخرى — أكتب المشكلة بنفسي</button></div></div>';
+  else if(!a&&!n.group)h+='<p class="lab">نوع المشكلة</p><p class="muted" style="margin:0 20px;font-size:12px">اختر العنصر أو النظام أول، وتطلع لك أنواع المشاكل.</p>';
+  h+='<p class="lab">'+(n.type&&n.type!=='أخرى'?'تفاصيل إضافية':'المشكلة')+'</p><div class="card pad"><label for="nt" class="sr">عنوان المشكلة</label><input id="nt" class="inp" placeholder="'+(n.type&&n.type!=='أخرى'?'ملاحظة قصيرة (اختياري)، مثل: من 3 أيام':'عنوان قصير، مثل: ضغط الطفاية تحت الحد')+'" value="'+esc(n.title)+'" oninput="S.ui.n.title=this.value">'+
    '<label for="nd" class="sr">الوصف</label><textarea id="nd" class="inp" style="margin-top:8px" placeholder="الوصف (اختياري)" oninput="S.ui.n.desc=this.value">'+esc(n.desc)+'</textarea>'+
    '<div style="margin-top:8px;width:140px"><button class="photo'+(n.photo?'':' empty')+'" onclick="pickPhoto(function(d){S.ui.n.photo=d;render();})" aria-label="إضافة صورة">'+(n.photo?'<img src="'+n.photo+'" alt="">':ico(I_CAM,'#6B6760')+'&nbsp;صورة')+'</button></div></div>';
   h+='<p class="lab">تقييم الخطر · مصفوفة MQ-PRO-03</p><div class="card pad">'+riskPicker('n',n.s,n.l)+'</div>';
@@ -427,11 +444,13 @@ function assetResults(){
 AFTER['new']=function(){if(S.ui.n&&S.ui.n.q&&!S.ui.n.asset)assetResults();};
 function saveNew(btn){
   var n=S.ui.n,a=n.asset?assetBy(n.asset):null;
-  if(!n.title.trim()){toast('اكتب عنوان المشكلة');$('#nt').focus();return;}
   if(!a&&!n.group){toast('اختر العنصر أو النظام');return;}
+  var PLs=PTYPES[ptKey(n,a)]||[];if(n.type&&n.type!=='أخرى'&&!PLs.some(function(x){return x[0]===n.type;}))n.type='';
+  var tt=n.type&&n.type!=='أخرى'?n.type+(n.title.trim()?' — '+n.title.trim():''):n.title.trim();
+  if(!tt){toast(n.type==='أخرى'?'اكتب عنوان المشكلة':'اختر نوع المشكلة');return;}
   var score=n.s*n.l,L=lv(score),created=iso(today());busy(btn,true);
   var p=n.photo?uploadPhoto(n.photo,'before-'+Date.now()+'.jpg'):Promise.resolve('');
-  p.then(function(url){return api('createIssue',{issue:{source:n.src,asset:a?a.code:'',assetLabel:a?(a.type+' · '+a.location):'',group:a?a.group:n.group,title:n.title.trim(),description:n.desc.trim(),
+  p.then(function(url){return api('createIssue',{issue:{source:n.src,asset:a?a.code:'',assetLabel:a?(a.type+' · '+a.location):'',group:a?a.group:n.group,title:tt,description:n.desc.trim(),
     severity:n.s,likelihood:n.l,score:score,level:L.name,due:dueFor(L.name,created),photoBefore:url}});})
   .then(function(r){S.ui.n=null;toast('تم حفظ '+r.id);return load(true).then(function(){location.hash='#/issue/'+r.id;});})
   .catch(function(e){busy(btn,false);toast('ما انحفظت: '+e.message);});}
@@ -443,7 +462,7 @@ function vIssue(id){
   var a=i.asset?assetBy(i.asset):null,L=lvByName(i.level),age=days(pd(i.created)||today(),pd(i.closed)||today());
   var h=hdr(i.id,'تفاصيل المشكلة','#/issues');
   h+='<section class="card pad"><div class="between"><span style="font-size:12px" class="muted">'+esc(i.asset||groupName(i.group))+(a?' · '+esc(a.type):'')+'</span><span class="pill" style="background:'+L.bg+';color:'+L.fg+'">'+esc(i.level)+' · '+i.severity+'×'+i.likelihood+' = '+i.score+'</span></div>'+
-   '<p style="margin:8px 0 0;font-size:17px;font-weight:700;line-height:1.5">'+esc(i.title)+'</p>'+(i.description?'<p style="margin:4px 0 0;font-size:13px;line-height:1.7;color:#3D3A36;white-space:pre-line">'+esc(i.description)+'</p>':'')+
+   (issueType(i)?'<p style="margin:10px 0 0;font-size:11px;font-weight:700;color:var(--red)">نوع المشكلة</p>':'')+'<p style="margin:'+(issueType(i)?'2px':'8px')+' 0 0;font-size:17px;font-weight:700;line-height:1.5">'+esc(issueType(i)?issueType(i).t:i.title)+'</p>'+(issueType(i)&&issueType(i).rest?'<p style="margin:2px 0 0;font-size:14px;color:#3D3A36">'+esc(issueType(i).rest)+'</p>':'')+''+(i.description?'<p style="margin:4px 0 0;font-size:13px;line-height:1.7;color:#3D3A36;white-space:pre-line">'+esc(i.description)+'</p>':'')+
    '<div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+
    '<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><p style="margin:0;font-size:11px" class="muted">الموقع</p><p style="margin:0;font-size:13px;font-weight:600">'+esc(a?a.location:groupName(i.group))+'</p></div>'+
    '<div style="background:var(--bg);border-radius:10px;padding:8px 10px"><p style="margin:0;font-size:11px" class="muted">'+(i.stage==='closed'?'أُغلقت خلال':'مفتوحة')+'</p><p style="margin:0;font-size:13px;font-weight:600">'+plural(age)+'</p></div>'+
