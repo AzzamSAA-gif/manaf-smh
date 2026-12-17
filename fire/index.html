@@ -98,7 +98,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.3';
+var VERSION = '1.4';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -174,14 +174,20 @@ function parseCode(q){q=normQ(q);var m;
   m=q.match(/^(kh|ft|as)\s*-?\s*(\d{1,3})$/);if(m)return m[1].toUpperCase()+'-'+pad(m[2]);
   return null;}
 function loopOnly(q){var m=normQ(q).match(/^(?:لوب|لووب|loop|l)\s*-?\s*(\d)$/);return m?m[1]:'';}
+var FE_AREAS={'PRD':'منطقة الإنتاج','ADM':'المكاتب والاستقبال','LAB':'المختبر','SAF':'مكتب السلامة','SEC':'غرف الأمن','BLR':'غرفة البويلر','GEN':'غرفة المولدات','ER1':'غرفة الكهرباء 1','ER2':'غرفة الكهرباء 2','ER3':'غرفة الكهرباء 3','ER4':'غرفة الكهرباء 4','CMP':'غرفة الكمبروسر','PMP':'غرفة المضخات','DSL':'غرف خزانات الديزل','GAS':'منطقة خزانات الغاز','HVC':'التكييف HVAC','CHL':'التشلر','RO':'غرفة RO','WWT':'معالجة الصرف','WHS':'المستودعات والشحن والتبريد','MSQ':'المسجد','SMK':'منطقة التدخين'};
+function feArea(a){var k=a&&a.group==='FE'?a.code.split('-')[1]:'';return FE_AREAS[k]?k:'';}
+function feAreaLabel(a){var k=feArea(a);return k?k+' — '+FE_AREAS[k]:'';}
+function feParse(q){q=normQ(q);var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase();if(!FE_AREAS[k])return null;return {k:k,t:m[2]?m[2].toUpperCase():'',n:m[3]?+m[3]:0};}
 function smartFind(q){
-  var code=parseCode(q),exact=code?assetBy(code):null,lp=loopOnly(q),A=S.data.assets;
+  var code=parseCode(q),exact=code?assetBy(code):null,lp=loopOnly(q),A=S.data.assets,fp=feParse(q);
+  if(!exact&&code&&code.indexOf('FE-')===0)for(var j=0;j<A.length;j++)if(A[j].group==='FE'&&(A[j].detail||'').indexOf('الكود القديم '+code)>=0){exact=A[j];break;}
   if(exact)return {exact:exact,list:[exact]};
+  if(fp){var fl=A.filter(function(a){var p=a.code.split('-');return a.group==='FE'&&p[1]===fp.k&&(!fp.t||p[2]===fp.t)&&(!fp.n||+p[3]===fp.n);});return {exact:fl.length===1?fl[0]:null,list:fl};}
   if(lp)return {exact:null,list:A.filter(function(a){return a.code.indexOf('FA-L'+lp+'-')===0;})};
   var toks=normQ(q).split(' ').map(function(t){return t.replace(/^ال(?=..)/,'');}).filter(function(t){return t&&['جهاز','رقم','عنوان','في','من'].indexOf(t)<0;});
   if(!toks.length)return {exact:null,list:[]};
   var list=A.filter(function(a){
-    var t=normQ(a.code+' '+a.type+' '+a.location+' '+a.detail+' '+a.system+' '+groupName(a.group)),nums=[],rx=/(^|[^0-9a-z])(\d+)(?![0-9a-z])/g,mm,src=normQ(a.location+(a.group==='FA'?'':' '+a.detail));while((mm=rx.exec(src)))nums.push(mm[2]);
+    var t=normQ(a.code+' '+a.type+' '+a.location+' '+a.detail+' '+a.system+' '+groupName(a.group)),nums=[],rx=/(^|[^0-9a-z])(\d+)(?![0-9a-z])/g,mm,src=normQ(a.location+(a.group==='FA'||a.group==='FE'?'':' '+a.detail));while((mm=rx.exec(src)))nums.push(mm[2]);if(a.group==='FE')nums.push(a.code.split('-').pop());
     return toks.every(function(k){
       if(/^\d+$/.test(k))return nums.some(function(n){return +n===+k;})||normQ(a.code).indexOf(k)>=0&&k.length>=3;
       if(t.indexOf(k)>=0)return true;
@@ -192,7 +198,7 @@ function assetCard(a){
   var is=(S.data.issues||[]).filter(function(i){return i.asset===a.code&&i.stage!=='closed';}).length;
   var r=function(k,v){return v?'<div class="between" style="padding:7px 0;border-bottom:1px solid var(--soft)"><span class="muted" style="font-size:12px">'+k+'</span><span style="font-size:13px;font-weight:600;text-align:left">'+esc(v)+'</span></div>':'';};
   return '<section class="card pad" style="border:1.5px solid var(--ink);margin-bottom:10px"><div class="between"><span style="font-size:17px;font-weight:700">'+esc(a.code)+'</span><span class="pill" style="'+(a.status==='عطل'?'background:#FDECEA;color:#B42318':a.status==='ملاحظة'?'background:#FFF4DE;color:#7A4700':'background:#E7F4EC;color:#1F7A4D')+'">'+esc(a.status||'سليم')+'</span></div>'+
-   '<p style="margin:2px 0 8px;font-size:15px;font-weight:600">'+esc(a.type)+'</p>'+r('النظام',a.system)+r('الموقع',a.location)+r('التفاصيل',a.detail)+r('المواصفات',a.specs)+r('الفحص الدوري',a.inspection)+r('تاريخ الانتهاء',a.expiry?fd(a.expiry):'')+r('ملاحظة',a.note)+r('مشاكل مفتوحة',is?String(is):'')+
+   '<p style="margin:2px 0 8px;font-size:15px;font-weight:600">'+esc(a.type)+'</p>'+r('النظام',a.system)+r('المنطقة',feAreaLabel(a))+r('الموقع',a.location)+r('التفاصيل',a.detail)+r('المواصفات',a.specs)+r('الفحص الدوري',a.inspection)+r('تاريخ الانتهاء',a.expiry?fd(a.expiry):'')+r('ملاحظة',a.note)+r('مشاكل مفتوحة',is?String(is):'')+
    '<div class="row" style="margin-top:12px"><a class="btn sec" style="height:44px;font-size:14px" href="#/asset/'+encodeURIComponent(a.code)+'">كل التفاصيل والمشاكل</a><a class="btn" style="height:44px;font-size:14px" href="#/new/'+encodeURIComponent(a.code)+'">مشكلة جديدة</a></div></section>';}
 function toast(t,ms){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},ms||2600);}
 function ico(p,c){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
@@ -275,7 +281,7 @@ function vHome(){
   var t=today(),h='';
   h+='<header style="padding:24px 20px 14px"><div class="between"><img src="manaf-logo.png" alt="مناف" style="height:40px"><button class="icon-btn" onclick="load(true);toast(\'جاري التحديث…\',1200)" aria-label="تحديث">'+ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')+'</button></div>'+
    '<p style="margin:16px 0 0;font-size:12px" class="muted">قسم السلامة والأمن</p><h1 style="font-size:26px">نظام الحريق</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+DAYS[t.getDay()]+' '+fd(t)+'</p></header>';
-  h+='<form style="margin:0 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · DP 41 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
+  h+='<form style="margin:0 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · BLR 3 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
   h+='<section class="card" style="padding:18px;display:flex;gap:16px;align-items:center"><svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="جاهزية النظام '+ready+'%"><circle cx="46" cy="46" r="38" fill="none" stroke="#EDEAE4" stroke-width="10"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+rc+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+dash+' 239" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-size="20" font-weight="700" fill="#1C1B1A">'+ready+'%</text></svg>'+
    '<div style="flex:1"><p style="margin:0;font-size:16px;font-weight:600">جاهزية النظام</p><p style="margin:4px 0 0;font-size:13px;line-height:1.6" class="muted">'+(op.length?op.length+' مشكلة مفتوحة'+(vh?'، منها '+vh+' خطرها مرتفع جداً':''):'ما فيه مشاكل مفتوحة')+'</p></div></section>';
   h+='<section style="margin:12px 16px 0" class="grid2">'+
@@ -328,7 +334,7 @@ function vNew(code){
   var h=hdr('مشكلة جديدة','تسجيل سريع · أي وقت','#/issues');
   h+='<p class="lab">العنصر</p><div class="card pad">';
   if(a){h+='<div class="row" style="padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg)"><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+esc(a.code)+' · '+esc(a.type)+'</p><p style="margin:0;font-size:12px" class="muted">'+esc(a.system)+' · '+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</p></div><button class="chip" onclick="S.ui.n.asset=\'\';render()">تغيير</button></div>';}
-  else{h+='<label for="aq" class="sr">ابحث بالكود أو الموقع</label><input id="aq" class="inp" placeholder="مثل: لوب 2 جهاز 45 · DP 41 · غرفة المضخات" value="'+esc(n.q)+'" oninput="S.ui.n.q=this.value;assetResults()"><div id="ares"></div>'+
+  else{h+='<label for="aq" class="sr">ابحث بالكود أو الموقع</label><input id="aq" class="inp" placeholder="مثل: لوب 2 جهاز 45 · BLR 3 · غرفة المضخات" value="'+esc(n.q)+'" oninput="S.ui.n.q=this.value;assetResults()"><div id="ares"></div>'+
      '<p style="margin:8px 4px 0;font-size:12px" class="muted">أو اختر النظام بدون عنصر محدد:</p><div class="chips" style="margin-top:6px">'+GROUPS.map(function(g){return '<button class="chip'+(n.group===g.k?' on':'')+'" onclick="S.ui.n.group=\''+g.k+'\';render()">'+g.name+'</button>';}).join('')+'</div>';}
   h+='</div>';
   h+='<p class="lab">المصدر</p><div class="chips" style="margin:0 16px">'+SOURCES.map(function(s){return '<button class="chip'+(n.src===s?' on':'')+'" onclick="S.ui.n.src=\''+s+'\';render()">'+s+'</button>';}).join('')+'</div>';
@@ -475,20 +481,22 @@ function vReport(id){
 
 /* ---------------- assets ---------------- */
 function vAssets(){
-  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),lp=qp('loop'),q=(S.ui.aq||'').trim().toLowerCase();
+  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),lp=qp('loop'),ar=qp('area'),q=(S.ui.aq||'').trim().toLowerCase();
   var showAll=localStorage.getItem('fireShowAll')==='1';
-  if(S.ui.ag!==g||S.ui.alp!==lp)S.ui.alim=100;S.ui.ag=g;S.ui.alp=lp;var lim=showAll?1e9:(S.ui.alim||100);
+  if(S.ui.ag!==g||S.ui.alp!==lp+ar)S.ui.alim=100;S.ui.ag=g;S.ui.alp=lp+ar;var lim=showAll?1e9:(S.ui.alim||100);
   var sf=q?smartFind(q):null;
   var list=sf?sf.list:S.data.assets.filter(function(a){return f==='exp'?(a.expiry&&days(today(),pd(a.expiry))<=60):(g==='ALL'||a.group===g);})
-   .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0;});
+   .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0;}).filter(function(a){return !(g==='FE'&&ar&&f!=='exp')||feArea(a)===ar;});
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المكونات</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+S.data.assets.length+' عنصر</p></div><div class="row"><a class="icon-btn" href="#/settings" aria-label="الإعدادات">'+ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</a><a class="icon-btn" style="background:var(--ink);border:0" href="#/asset/new" aria-label="إضافة عنصر">'+ico(I_PLUS,'#fff')+'</a></div></header>';
   h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+[{k:'ALL',name:'الكل · '+S.data.assets.length}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'&&!q?' on':'')+'" style="display:flex;align-items:center" onclick="S.ui.aq=\'\'" href="#/assets?g='+x.k+'">'+x.name+'</a>';}).join('')+'</div>';
-  h+='<div style="margin:0 16px 10px;position:relative"><label for="aq2" class="sr">بحث</label><input id="aq2" class="inp" placeholder="مثل: لوب 3 جهاز 50 · DP 41 · غرفة المضخات" value="'+esc(S.ui.aq||'')+'" oninput="S.ui.aq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#aq2\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},300)">'+(q?'<button class="chip" style="position:absolute;left:6px;top:4px;height:38px" onclick="S.ui.aq=\'\';render()" aria-label="مسح البحث">✕</button>':'')+'</div>';
+  h+='<div style="margin:0 16px 10px;position:relative"><label for="aq2" class="sr">بحث</label><input id="aq2" class="inp" placeholder="مثل: لوب 3 جهاز 50 · BLR 3 · غرفة المضخات" value="'+esc(S.ui.aq||'')+'" oninput="S.ui.aq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#aq2\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},300)">'+(q?'<button class="chip" style="position:absolute;left:6px;top:4px;height:38px" onclick="S.ui.aq=\'\';render()" aria-label="مسح البحث">✕</button>':'')+'</div>';
   if(sf&&sf.exact)h+=assetCard(sf.exact);
   if(q&&!sf.list.length)h+='<p class="muted" style="text-align:center;font-size:13px;padding:10px">ما لقيت شي بـ «'+esc(S.ui.aq)+'»</p>';
   if(f==='exp')h+='<p class="lab" style="margin-top:0">تنتهي خلال 60 يوم أو انتهت</p>';
   if(g==='FA'&&f!=='exp'&&!q){var lc=function(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;};
     h+='<div class="chips" style="margin:0 16px 10px">'+['','1','2','3','4','5','6'].map(function(n){return '<a class="chip'+(lp===n?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g=FA'+(n?'&loop='+n:'')+'">'+(n?'L'+n+' · '+lc(n):'كل اللوبات')+'</a>';}).join('')+'</div>';}
+  if(g==='FE'&&f!=='exp'&&!q){var ac=function(k){return S.data.assets.filter(function(a){return feArea(a)===k;}).length;};
+    h+='<p class="muted" style="margin:0 20px 6px;font-size:12px">رموز المناطق — اضغط على المنطقة تشوف طفاياتها</p><div class="chips" style="margin:0 16px 10px"><a class="chip'+(!ar?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g=FE">كل المناطق · '+S.data.assets.filter(function(a){return a.group==='FE';}).length+'</a>'+Object.keys(FE_AREAS).filter(ac).map(function(k){return '<a class="chip'+(ar===k?' on':'')+'" style="display:flex;align-items:center;gap:6px" href="#/assets?g=FE&area='+k+'"><b style="font-family:monospace;font-size:12px">'+k+'</b>'+FE_AREAS[k]+' · '+ac(k)+'</a>';}).join('')+'</div>';}
   if(!(sf&&sf.exact))h+='<div class="between" style="margin:0 20px 8px"><p class="muted" style="margin:0;font-size:12px">'+(q?'نتائج البحث في كل الأنظمة: ':'')+list.length+' عنصر'+(list.length>lim?' · يعرض أول '+lim:'')+'</p>'+
    (showAll?'<button class="chip" style="height:30px;font-size:12px" onclick="localStorage.removeItem(\'fireShowAll\');S.ui.alim=100;render()">عرض 100 فقط</button>':'<button class="chip" style="height:30px;font-size:12px" onclick="localStorage.setItem(\'fireShowAll\',\'1\');render()">عرض الكل دائماً</button>')+'</div>';
   var show=(sf&&sf.exact?[]:list).slice(0,lim);
@@ -502,7 +510,7 @@ function vAsset(code){
   var is=(S.data.issues||[]).filter(function(i){return i.asset===code;});
   var row=function(k,v){return v?'<div class="between" style="padding:10px 0;border-bottom:1px solid var(--soft)"><span class="muted" style="font-size:13px">'+k+'</span><span style="font-size:13px;font-weight:600;text-align:left">'+esc(v)+'</span></div>':'';};
   var h=hdr(a.code,a.type,'#/assets?g='+a.group);
-  h+='<section class="card" style="padding:4px 16px">'+row('النظام',a.system)+row('الموقع',a.location)+row('التفاصيل',a.detail)+row('المواصفات',a.specs)+row('الفحص الدوري',a.inspection)+row('تاريخ الانتهاء',a.expiry?fd(a.expiry):'')+row('الحالة',a.status)+row('ملاحظة',a.note)+row('أُضيف',a.added?fd(a.added):'')+'</section>';
+  h+='<section class="card" style="padding:4px 16px">'+row('النظام',a.system)+row('المنطقة',feAreaLabel(a))+row('الموقع',a.location)+row('التفاصيل',a.detail)+row('المواصفات',a.specs)+row('الفحص الدوري',a.inspection)+row('تاريخ الانتهاء',a.expiry?fd(a.expiry):'')+row('الحالة',a.status)+row('ملاحظة',a.note)+row('أُضيف',a.added?fd(a.added):'')+'</section>';
   h+='<div style="margin:14px 16px 0"><a class="btn" href="#/new/'+encodeURIComponent(a.code)+'">مشكلة جديدة لهذا العنصر</a></div>';
   h+='<p class="lab">مشاكل هذا العنصر ('+is.length+')</p>'+(is.length?is.map(issueCard).join(''):'<p class="muted" style="text-align:center;font-size:13px">ما فيه مشاكل مسجلة</p>');
   return h;}
