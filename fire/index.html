@@ -98,7 +98,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.0';
+var VERSION = '1.1';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -444,17 +444,23 @@ function vReport(id){
 
 /* ---------------- assets ---------------- */
 function vAssets(){
-  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),q=(S.ui.aq||'').trim().toLowerCase();S.ui.ag=g;
+  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),lp=qp('loop'),q=(S.ui.aq||'').trim().toLowerCase();
+  if(S.ui.ag!==g||S.ui.alp!==lp)S.ui.alim=100;S.ui.ag=g;S.ui.alp=lp;var lim=S.ui.alim||100;
   var list=S.data.assets.filter(function(a){return f==='exp'?(a.expiry&&days(today(),pd(a.expiry))<=60):a.group===g;})
+   .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0;})
    .filter(function(a){return !q||(a.code+' '+a.type+' '+a.location+' '+a.detail).toLowerCase().indexOf(q)>=0;});
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المكونات</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+S.data.assets.length+' عنصر</p></div><div class="row"><a class="icon-btn" href="#/settings" aria-label="الإعدادات">'+ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</a><a class="icon-btn" style="background:var(--ink);border:0" href="#/asset/new" aria-label="إضافة عنصر">'+ico(I_PLUS,'#fff')+'</a></div></header>';
   h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+GROUPS.map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g='+x.k+'">'+x.name+'</a>';}).join('')+'</div>';
   h+='<div style="margin:0 16px 10px"><label for="aq2" class="sr">بحث</label><input id="aq2" class="inp" placeholder="ابحث بالكود أو الموقع أو النوع" value="'+esc(S.ui.aq||'')+'" oninput="S.ui.aq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#aq2\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},250)"></div>';
   if(f==='exp')h+='<p class="lab" style="margin-top:0">تنتهي خلال 60 يوم أو انتهت</p>';
-  var show=list.slice(0,300);
+  if(g==='FA'&&f!=='exp'){var lc=function(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;};
+    h+='<div class="chips" style="margin:0 16px 10px">'+['','1','2','3','4','5','6'].map(function(n){return '<a class="chip'+(lp===n?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g=FA'+(n?'&loop='+n:'')+'">'+(n?'L'+n+' · '+lc(n):'كل اللوبات')+'</a>';}).join('')+'</div>';}
+  h+='<p class="muted" style="margin:0 20px 8px;font-size:12px">'+list.length+' عنصر'+(list.length>lim?' · يعرض أول '+lim:'')+'</p>';
+  var show=list.slice(0,lim);
   h+='<section class="card list" style="overflow:hidden">'+(show.length?show.map(function(a){var sc=a.status==='عطل'?'background:#FDECEA;color:#B42318':a.status==='ملاحظة'?'background:#FFF4DE;color:#7A4700':'background:#E7F4EC;color:#1F7A4D';
     return '<a class="item between" href="#/asset/'+encodeURIComponent(a.code)+'"><div style="min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+esc(a.code)+' · '+esc(a.type)+'</p><p style="margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="muted">'+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</p></div><span class="pill" style="'+sc+'">'+esc(a.status||'سليم')+'</span></a>';}).join(''):'<p class="muted" style="text-align:center;font-size:13px;padding:20px">ما فيه نتائج</p>')+'</section>';
-  if(list.length>300)h+='<p class="muted" style="text-align:center;font-size:12px">يعرض أول 300 من '+list.length+' · استخدم البحث</p>';
+  if(list.length>lim)h+='<div class="row" style="margin:12px 16px 0"><button class="btn sec" onclick="S.ui.alim=(S.ui.alim||100)+100;var y=window.scrollY;render();window.scrollTo(0,y)">عرض المزيد ('+Math.min(100,list.length-lim)+')</button><button class="btn sec" onclick="S.ui.alim=100000;var y=window.scrollY;render();window.scrollTo(0,y)">عرض الكل ('+list.length+')</button></div>';
+  h+='<div style="height:16px"></div>';
   return h;}
 function vAsset(code){
   var a=assetBy(code);if(!a)return hdr('غير موجود','','#/assets');
