@@ -121,7 +121,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '2.3';
+var VERSION = '2.4';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -324,6 +324,21 @@ var PTYPES={
  EL:[['','الإضاءة ما تشتغل عند فصل الكهرباء',3,3],['','البطارية ضعيفة',3,3],['','لمبة محروقة',2,3],['','لوحة المخرج غير واضحة أو مكسورة',3,3],['','المخرج مسدود أو مقفول',4,3],['','الوحدة مفكوكة أو ناقصة',3,3]]};
 function ptLabel(x){return x[0]?x[0]+' · '+x[1]:x[1];}
 function ptKey(n,a){if(a&&isLoop(a))return 'FA_LOOP';if(a&&a.code==='FA-PNL')return 'FA_PNL';return a?a.group:n.group;}
+function openPT(){var n=S.ui.n,a=n.asset?assetBy(n.asset):null,PL=PTYPES[ptKey(n,a)]||[],hasEn=PL.some(function(x){return x[0];});
+  var m=document.createElement('div');m.className='modal';m.id='ptm';m.onclick=function(e){if(e.target===m)closePT();};
+  m.innerHTML='<div class="sheet" style="padding:0;display:flex;flex-direction:column;max-height:86vh"><div style="padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fff;border-radius:20px 20px 0 0"><div style="width:40px;height:4px;border-radius:2px;background:#D6D3CD;margin:0 auto 10px"></div><div class="between"><b style="font-size:16px">نوع المشكلة</b><button class="chip" style="height:34px" onclick="closePT()">إغلاق</button></div>'+
+   '<input id="tq2" class="inp" style="margin-top:10px;height:42px;font-size:14px" placeholder="'+(hasEn?'ابحث، مثل: split أو Lost أو Battery':'ابحث عن نوع المشكلة')+'" oninput="ptList(this.value)"></div><div id="ptl" style="overflow:auto;background:#fff;flex:1;padding-bottom:16px"></div></div>';
+  document.body.appendChild(m);document.body.style.overflow='hidden';ptList('');}
+function closePT(){var m=$('#ptm');if(m)m.remove();document.body.style.overflow='';}
+function ptList(q){var n=S.ui.n,a=n.asset?assetBy(n.asset):null,PL=PTYPES[ptKey(n,a)]||[],tq=normQ(q||''),last=null,h='';
+  PL.forEach(function(x,ix){if(tq&&normQ(x[0]+' '+x[1]+' '+(x[4]||'')).indexOf(tq)<0)return;var on=ptLabel(x)===n.type,L=lv(x[2]*x[3]);
+    if(x[4]&&x[4]!==last){last=x[4];h+='<p style="position:sticky;top:0;margin:0;padding:8px 16px 6px;font-size:12px;font-weight:700;color:var(--red);background:#FBF9F7;border-bottom:1px solid var(--soft)">'+x[4]+'</p>';}
+    h+='<button onclick="setPT('+ix+');closePT()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border:0;border-bottom:1px solid var(--soft);background:'+(on?'var(--redbg)':'#fff')+';cursor:pointer;text-align:right"><span style="min-width:0">'+
+     (x[0]?'<b dir="ltr" style="display:block;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right">'+esc(x[0])+'</b><span class="muted" style="font-size:12px">'+esc(x[1])+'</span>':'<span style="font-size:14px;font-weight:'+(on?700:500)+'">'+esc(x[1])+'</span>')+
+     '</span><span style="display:flex;align-items:center;gap:6px;flex:none">'+(on?'<span style="color:var(--red);font-weight:700">✓</span>':'')+'<span title="'+L.name+'" style="width:10px;height:10px;border-radius:5px;background:'+L.bg+'"></span></span></button>';});
+  if(!h)h='<p class="muted" style="text-align:center;font-size:13px;padding:20px">ما لقيت «'+esc(q)+'» · اختر "أخرى" تحت واكتبها</p>';
+  h+='<button onclick="setPT(-1);closePT()" style="width:calc(100% - 32px);margin:12px 16px 0;padding:12px;border-radius:12px;border:1.5px dashed #C9C5BD;background:#fff;cursor:pointer;font-size:13px">رسالة مو موجودة؟ أخرى · أكتبها بنفسي</button>';
+  var box=$('#ptl');if(box)box.innerHTML=h;}
 function issueType(i){var t=String(i.title||'');for(var k in PTYPES)for(var j=0;j<PTYPES[k].length;j++){var x=PTYPES[k][j],l=ptLabel(x);if(t===l||t.indexOf(l+' — ')===0)return {t:l,en:x[0],ar:x[1],rest:t.slice(l.length+3)};}return null;}
 function setPT(idx){var n=S.ui.n,a=n.asset?assetBy(n.asset):null,L=PTYPES[ptKey(n,a)]||[];if(idx<0){n.type='أخرى';}else{var x=L[idx];n.type=ptLabel(x);n.s=x[2];n.l=x[3];}render();}
 function smartFind(q){
@@ -376,7 +391,7 @@ function pickPhoto(cb){
 function uploadPhoto(dataUrl,name){return api('uploadPhoto',{data:dataUrl,mime:'image/jpeg',name:name}).then(function(r){return r.url;});}
 
 /* ---------------- router ---------------- */
-window.addEventListener('hashchange',function(){render();window.scrollTo(0,0);});
+window.addEventListener('hashchange',function(){if(typeof closePT==='function')closePT();render();window.scrollTo(0,0);});
 function render(){
   var app=$('#app'),tabs=$('#tabs');
   if(!S.pin){tabs.hidden=true;app.innerHTML=vLogin();return;}
@@ -487,16 +502,12 @@ function vNew(code){
      '<p style="margin:8px 4px 0;font-size:12px" class="muted">أو اختر النظام بدون عنصر محدد:</p><div class="chips" style="margin-top:6px">'+GROUPS.map(function(g){return '<button class="chip'+(n.group===g.k?' on':'')+'" onclick="S.ui.n.group=\''+g.k+'\';render()">'+g.name+'</button>';}).join('')+'</div>'+loopPick(n);}
   h+='</div>';
   h+='<p class="lab">المصدر</p><div class="chips" style="margin:0 16px">'+SOURCES.map(function(s){return '<button class="chip'+(n.src===s?' on':'')+'" onclick="S.ui.n.src=\''+s+'\';render()">'+s+'</button>';}).join('')+'</div>';
-  var PL=PTYPES[ptKey(n,a)]||[],tq=normQ(n.tq||''),lastSec=null;
-  if(PL.length){var hasEn=PL.some(function(x){return x[0];});
-    h+='<p class="lab">نوع المشكلة'+(hasEn?' · نفس الرسالة اللي تطلع على شاشة اللوحة':'')+'</p><div class="card pad">'+
-     (PL.length>10?'<input id="tq" class="inp" style="margin-bottom:10px;height:42px;font-size:14px" placeholder="'+(hasEn?'ابحث، مثل: split أو Lost أو بطارية':'ابحث عن نوع المشكلة')+'" value="'+esc(n.tq||'')+'" oninput="S.ui.n.tq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#tq\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},250)">':'')+
-     '<div style="display:flex;flex-direction:column;gap:6px">'+PL.map(function(x,ix){
-      if(tq&&normQ(x[0]+' '+x[1]+' '+(x[4]||'')).indexOf(tq)<0)return '';
-      var lab=ptLabel(x),on=n.type===lab,Lx=lv(x[2]*x[3]),sec='';
-      if(x[4]&&x[4]!==lastSec){lastSec=x[4];sec='<p style="margin:'+(ix?'10px':'0')+' 2px 2px;font-size:12px;font-weight:700;color:var(--red)">'+x[4]+'</p>';}
-      return sec+'<button onclick="setPT('+ix+')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;border:1.5px solid '+(on?'var(--red)':'var(--line)')+';background:'+(on?'var(--redbg)':'#fff')+';cursor:pointer;text-align:right"><span style="display:flex;align-items:flex-start;gap:9px;min-width:0"><span style="width:16px;height:16px;margin-top:2px;border-radius:8px;flex:none;border:2px solid '+(on?'var(--red)':'#C9C5BD')+';background:'+(on?'radial-gradient(circle,var(--red) 45%,transparent 50%)':'#fff')+'"></span><span style="min-width:0">'+(x[0]?'<b dir="ltr" style="display:block;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.2px;text-align:right">'+esc(x[0])+'</b><span class="muted" style="font-size:12px">'+esc(x[1])+'</span>':'<span style="font-size:13px;font-weight:'+(on?'700':'500')+'">'+esc(x[1])+'</span>')+'</span></span><span class="pill" style="background:'+Lx.bg+';color:'+Lx.fg+'">'+Lx.name+'</span></button>';}).join('')+
-     '<button onclick="setPT(-1)" style="margin-top:4px;padding:10px 12px;border-radius:10px;border:1.5px dashed '+(n.type==='أخرى'?'var(--red)':'#C9C5BD')+';background:#fff;cursor:pointer;text-align:right;font-size:13px">رسالة ثانية مو موجودة؟ اختر هنا واكتبها بنفسك</button></div></div>';}
+  var PL=PTYPES[ptKey(n,a)]||[];
+  if(PL.length){var hasEn=PL.some(function(x){return x[0];}),cur=null;PL.forEach(function(x){if(ptLabel(x)===n.type)cur=x;});
+    h+='<p class="lab">نوع المشكلة'+(hasEn?' · نفس رسالة شاشة اللوحة':'')+'</p><div class="card pad"><button onclick="openPT()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid '+(cur||n.type==='أخرى'?'var(--red)':'var(--line)')+';background:'+(cur?'var(--redbg)':'#fff')+';cursor:pointer;text-align:right">'+
+     (cur?'<span style="min-width:0">'+(cur[0]?'<b dir="ltr" style="display:block;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:right">'+esc(cur[0])+'</b><span class="muted" style="font-size:12px">'+esc(cur[1])+'</span>':'<b style="font-size:14px">'+esc(cur[1])+'</b>')+'</span>'
+      :'<span style="font-size:15px;color:'+(n.type==='أخرى'?'var(--ink)':'var(--mute)')+'">'+(n.type==='أخرى'?'أخرى · بكتبها بنفسي':'اختر نوع المشكلة')+'</span>')+
+     '<span style="display:flex;align-items:center;gap:8px;flex:none">'+(cur?'<span class="pill" style="background:'+lv(cur[2]*cur[3]).bg+';color:'+lv(cur[2]*cur[3]).fg+'">'+lv(cur[2]*cur[3]).name+'</span>':'')+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></div>';}
   else if(!a&&!n.group)h+='<p class="lab">نوع المشكلة</p><p class="muted" style="margin:0 20px;font-size:12px">اختر العنصر أو النظام أول، وتطلع لك أنواع المشاكل.</p>';
   h+='<p class="lab">'+(n.type&&n.type!=='أخرى'?'تفاصيل إضافية':'المشكلة')+'</p><div class="card pad"><label for="nt" class="sr">عنوان المشكلة</label><input id="nt" class="inp" placeholder="'+(n.type&&n.type!=='أخرى'?'ملاحظة قصيرة (اختياري)، مثل: من 3 أيام':'عنوان قصير، مثل: ضغط الطفاية تحت الحد')+'" value="'+esc(n.title)+'" oninput="S.ui.n.title=this.value">'+
    '<label for="nd" class="sr">الوصف</label><textarea id="nd" class="inp" style="margin-top:8px" placeholder="الوصف (اختياري)" oninput="S.ui.n.desc=this.value">'+esc(n.desc)+'</textarea>'+
