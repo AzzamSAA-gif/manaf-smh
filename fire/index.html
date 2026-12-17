@@ -98,7 +98,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.4';
+var VERSION = '1.5';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -177,7 +177,19 @@ function loopOnly(q){var m=normQ(q).match(/^(?:لوب|لووب|loop|l)\s*-?\s*(\
 var FE_AREAS={'PRD':'منطقة الإنتاج','ADM':'المكاتب والاستقبال','LAB':'المختبر','SAF':'مكتب السلامة','SEC':'غرف الأمن','BLR':'غرفة البويلر','GEN':'غرفة المولدات','ER1':'غرفة الكهرباء 1','ER2':'غرفة الكهرباء 2','ER3':'غرفة الكهرباء 3','ER4':'غرفة الكهرباء 4','CMP':'غرفة الكمبروسر','PMP':'غرفة المضخات','DSL':'غرف خزانات الديزل','GAS':'منطقة خزانات الغاز','HVC':'التكييف HVAC','CHL':'التشلر','RO':'غرفة RO','WWT':'معالجة الصرف','WHS':'المستودعات والشحن والتبريد','MSQ':'المسجد','SMK':'منطقة التدخين'};
 function feArea(a){var k=a&&a.group==='FE'?a.code.split('-')[1]:'';return FE_AREAS[k]?k:'';}
 function feAreaLabel(a){var k=feArea(a);return k?k+' — '+FE_AREAS[k]:'';}
-function feParse(q){q=normQ(q);var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase();if(!FE_AREAS[k])return null;return {k:k,t:m[2]?m[2].toUpperCase():'',n:m[3]?+m[3]:0};}
+function feParse(q){q=normQ(q);var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase();if(!FE_AREAS[k]&&!m[2]&&m[3]&&m[3].length===1&&FE_AREAS[k+m[3]])return {k:k+m[3],t:'',n:0};if(!FE_AREAS[k])return null;return {k:k,t:m[2]?m[2].toUpperCase():'',n:m[3]?+m[3]:0};}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i];}for(j=0;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+function areaSuggest(q){var toks=normQ(q).split(' '),out=[],seen={};
+  toks.forEach(function(t,ti){var bare=t.replace(/^fe-?/,'').replace(/^ال(?=..)/,'');if(bare.length<2||/^\d+$/.test(bare)||['غرفه','منطقه','طفايه','طفايات','غرف'].indexOf(bare)>=0)return;
+    Object.keys(FE_AREAS).forEach(function(k){var kl=k.toLowerCase(),hit=false;
+      if(/^[a-z0-9]+$/.test(bare)){if(bare===kl)return;if(/^\d$/.test(toks[ti+1]||'')&&bare+toks[ti+1]===kl){if(!seen[k]){seen[k]=1;var jt=toks.slice();jt.splice(ti,2,k);out.unshift({k:k,q:jt.join(' ')});}return;}hit=kl.indexOf(bare)===0||lev(bare,kl)<=1&&bare.length>=2;}
+      else hit=normQ(FE_AREAS[k]).split(' ').some(function(w){w=w.replace(/^ال(?=..)/,'');return w.length>=3&&(w.indexOf(bare)===0||bare.length>=3&&lev(bare,w)<=1);});
+      if(hit&&!seen[k]){seen[k]=1;var nt=toks.slice();nt[ti]=k;out.push({k:k,q:nt.join(' ')});}});});
+  return out.slice(0,8);}
+function areaChips(list,fn){return '<div class="chips" style="margin:0 0 10px">'+list.map(function(x){return '<button class="chip" style="display:flex;align-items:center;gap:6px" onclick="'+fn+'(\''+x.q.replace(/'/g,'')+'\')"><b style="font-family:monospace;font-size:12px">'+x.k+'</b>'+FE_AREAS[x.k]+'</button>';}).join('')+'</div>';}
+function allAreas(){return Object.keys(FE_AREAS).map(function(k){return {k:k,q:k};});}
+function setAq(v){S.ui.aq=v;render();}
+function setNq(v){S.ui.n.q=v;var e=$('#aq');if(e)e.value=v;assetResults();}
 function smartFind(q){
   var code=parseCode(q),exact=code?assetBy(code):null,lp=loopOnly(q),A=S.data.assets,fp=feParse(q);
   if(!exact&&code&&code.indexOf('FE-')===0)for(var j=0;j<A.length;j++)if(A[j].group==='FE'&&(A[j].detail||'').indexOf('الكود القديم '+code)>=0){exact=A[j];break;}
@@ -354,8 +366,8 @@ function riskPicker(key,s,l){
 function assetResults(){
   var q=(S.ui.n.q||'').trim().toLowerCase().replace(/\s+/g,' '),box=$('#ares');if(!box)return;
   if(q.length<2){box.innerHTML='';return;}
-  var res=smartFind(q).list.slice(0,8);
-  box.innerHTML=res.length?'<div class="list" style="margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden">'+res.map(function(a){return '<button class="item" style="width:100%;text-align:right;background:#fff;border:0;border-bottom:1px solid var(--soft);cursor:pointer" onclick="S.ui.n.asset=\''+esc(a.code)+'\';S.ui.n.group=\''+a.group+'\';render()"><b style="font-size:13px">'+esc(a.code)+'</b> · <span style="font-size:13px">'+esc(a.type)+'</span><br><span class="muted" style="font-size:12px">'+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</span></button>';}).join('')+'</div>':'<p class="muted" style="font-size:12px;margin:8px 4px 0">ما فيه نتائج</p>';}
+  var res=smartFind(q).list.slice(0,8),sg=areaSuggest(q),pre=sg.length?'<p class="muted" style="margin:8px 4px 6px;font-size:12px">تقصد منطقة طفايات؟</p>'+areaChips(sg,'setNq'):(!res.length?'<p class="muted" style="margin:8px 4px 6px;font-size:12px">رموز مناطق الطفايات:</p>'+areaChips(allAreas(),'setNq'):'');
+  box.innerHTML=pre+(res.length?'<div class="list" style="margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden">'+res.map(function(a){return '<button class="item" style="width:100%;text-align:right;background:#fff;border:0;border-bottom:1px solid var(--soft);cursor:pointer" onclick="S.ui.n.asset=\''+esc(a.code)+'\';S.ui.n.group=\''+a.group+'\';render()"><b style="font-size:13px">'+esc(a.code)+'</b> · <span style="font-size:13px">'+esc(a.type)+'</span><br><span class="muted" style="font-size:12px">'+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</span></button>';}).join('')+'</div>':'<p class="muted" style="font-size:12px;margin:8px 4px 0">ما فيه نتائج</p>');}
 AFTER['new']=function(){if(S.ui.n&&S.ui.n.q&&!S.ui.n.asset)assetResults();};
 function saveNew(btn){
   var n=S.ui.n,a=n.asset?assetBy(n.asset):null;
@@ -490,6 +502,8 @@ function vAssets(){
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المكونات</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+S.data.assets.length+' عنصر</p></div><div class="row"><a class="icon-btn" href="#/settings" aria-label="الإعدادات">'+ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</a><a class="icon-btn" style="background:var(--ink);border:0" href="#/asset/new" aria-label="إضافة عنصر">'+ico(I_PLUS,'#fff')+'</a></div></header>';
   h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+[{k:'ALL',name:'الكل · '+S.data.assets.length}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'&&!q?' on':'')+'" style="display:flex;align-items:center" onclick="S.ui.aq=\'\'" href="#/assets?g='+x.k+'">'+x.name+'</a>';}).join('')+'</div>';
   h+='<div style="margin:0 16px 10px;position:relative"><label for="aq2" class="sr">بحث</label><input id="aq2" class="inp" placeholder="مثل: لوب 3 جهاز 50 · BLR 3 · غرفة المضخات" value="'+esc(S.ui.aq||'')+'" oninput="S.ui.aq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#aq2\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},300)">'+(q?'<button class="chip" style="position:absolute;left:6px;top:4px;height:38px" onclick="S.ui.aq=\'\';render()" aria-label="مسح البحث">✕</button>':'')+'</div>';
+  if(q){var sug=areaSuggest(q);if(sug.length)h+='<div style="margin:0 16px"><p class="muted" style="margin:0 4px 6px;font-size:12px">تقصد منطقة طفايات؟</p>'+areaChips(sug,'setAq')+'</div>'+(sf.list.length?'':'<p class="muted" style="text-align:center;font-size:13px;padding:6px">ما لقيت شي بـ «'+esc(S.ui.aq)+'» — اختر المنطقة الصحيحة فوق</p>');if(sug.length&&!sf.list.length)return h;
+    else if(!sf.list.length)h+='<div style="margin:0 16px"><p class="muted" style="margin:0 4px 6px;font-size:12px">رموز مناطق الطفايات — اختر وحدة:</p>'+areaChips(allAreas(),'setAq')+'</div>';}
   if(sf&&sf.exact)h+=assetCard(sf.exact);
   if(q&&!sf.list.length)h+='<p class="muted" style="text-align:center;font-size:13px;padding:10px">ما لقيت شي بـ «'+esc(S.ui.aq)+'»</p>';
   if(f==='exp')h+='<p class="lab" style="margin-top:0">تنتهي خلال 60 يوم أو انتهت</p>';
