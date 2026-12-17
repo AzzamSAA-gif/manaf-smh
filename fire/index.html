@@ -133,6 +133,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 .rp-foot{margin-top:10px;font-size:10px;color:#6B645E;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #C9C2BC;padding-top:6px}
 .rp-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rp-ph img{width:100%;height:120px;object-fit:cover;border:1px solid #A7A09A}
 .rep .ok{color:#1F7A4D;font-weight:700}.rep .bad{color:#B42318;font-weight:700}.rep .warn{color:#9A5B00;font-weight:700}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px;page-break-inside:avoid}.sg p{margin:0}.sg-h{font-size:12px;font-weight:700;color:#7A0C1C}.sg-h span{font-weight:500;color:#9A4A55;font-size:10px}.sg-n{font-size:12.5px;font-weight:700;margin-top:6px!important}.sg-t{font-size:11px;color:#55524D}.sg-l{display:flex;align-items:flex-end;gap:8px;font-size:10.5px;color:#55524D;margin-top:20px!important}.sg-l i{flex:1;border-bottom:1px dotted #8A847E;height:1px}
 .rtool{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
 @media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important;box-shadow:none;border-radius:0;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr{page-break-inside:avoid}.rp-sig,.rp-big{page-break-inside:avoid}.rtool{display:none!important}}
 @media print{body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:14mm}}
@@ -149,7 +150,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '2.6';
+var VERSION = '2.7';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -695,9 +696,8 @@ function rpHead(ar,en,no,type){var t=new Date();
 function rpSec(ar,en,cols){return '<tr><th colspan="'+(cols||1)+'" class="sec">'+ar+'<span class="en">'+en+'</span></th></tr>';}
 function th(ar,en,st){return '<th'+(st?' style="'+st+'"':'')+'>'+ar+'<span class="en">'+en+'</span></th>';}
 function rpSign(){var p=[setting('preparedBy',SIGN.prep[0]),setting('preparedTitle',SIGN.prep[1])],a=[setting('approvedBy',SIGN.appr[0]),setting('approvedTitle',SIGN.appr[1])];
-  return '<div class="sp"></div><table class="rp-sig">'+rpSec('الإعداد والاعتماد','Prepared & Approved',3)+'<tr>'+th('البند','Item','width:22%')+th('الإعداد','Prepared by')+th('الاعتماد','Approved by')+'</tr>'+
-   '<tr><td><b>الاسم</b><span class="en">Name</span></td><td>'+p[0]+'</td><td>'+a[0]+'</td></tr><tr><td><b>الوظيفة</b><span class="en">Position</span></td><td>'+p[1]+'</td><td>'+a[1]+'</td></tr>'+
-   '<tr><td class="sg"><b>التوقيع</b><span class="en">Signature</span></td><td class="sg"></td><td class="sg"></td></tr><tr><td><b>التاريخ</b><span class="en">Date</span></td><td></td><td></td></tr></table>';}
+  var box=function(ar,en,n,t){return '<div class="sg-b"><p class="sg-h">'+ar+' <span>'+en+'</span></p><p class="sg-n">'+n+'</p><p class="sg-t">'+t+'</p><p class="sg-l">التوقيع / Signature<i></i></p><p class="sg-l">التاريخ / Date<i></i></p></div>';};
+  return '<div class="sg">'+box('الإعداد','Prepared by',p[0],p[1])+box('الاعتماد','Approved by',a[0],a[1])+'</div>';}
 function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية | قسم السلامة والأمن | نموذج خاضع للتحكم</span><span>تقرير إلكتروني من نظام مكافحة الحريق — '+no+' · أُنشئ '+fd(t)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></div>';}
 function rpNo(pfx){var t=today();return pfx+'-'+t.getFullYear()+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2);}
 function rpLvl(i){var L=lvByName(i.level);return '<span class="rp-pill" style="background:'+L.bg+';color:'+L.fg+'">'+esc(i.level)+' · '+i.score+'</span>';}
