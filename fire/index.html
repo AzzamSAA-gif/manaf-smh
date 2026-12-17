@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نظام الحريق — مناف</title>
+<title>نظام مكافحة الحريق — مناف</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F6F5F2">
+<meta name="theme-color" content="#16181D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="نظام الحريق">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="icon" type="image/png" href="../favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="مكافحة الحريق">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#F6F5F2;--card:#fff;--ink:#1C1B1A;--mute:#6B6760;--line:#E6E3DD;--soft:#EFECE6;--red:#B42318;--redbg:#FDECEA;--ok:#1F7A4D;--okbg:#E7F4EC;--warn:#9A5B00;--warnbg:#FFF4DE;--blue:#1D5FA8;--bluebg:#E8F0FB}
+:root{--bg:#F3F2EF;--card:#fff;--ink:#16181D;--mute:#676561;--line:#E4E1DB;--soft:#EEEBE6;--red:#C8102E;--redd:#9E0B22;--redbg:#FDECEC;--ok:#1F7A4D;--okbg:#E7F4EC;--warn:#9A5B00;--warnbg:#FFF4DE;--blue:#1D5FA8;--bluebg:#E8F0FB}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -77,6 +77,29 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---- fire theme ---- */
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--red);flex:none}
+.card{box-shadow:0 1px 2px rgba(22,24,29,.04)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip .ci{display:inline-flex;margin-left:6px;vertical-align:-4px}
+.inp:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+.appbar{position:sticky;top:0;z-index:25;background:var(--ink);color:#fff;height:50px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--red)}
+.appbar b{font-size:14px;font-weight:700}.appbar span{font-size:12px;color:#A9A6A0}
+.appbar img{height:22px;margin-right:auto;background:#fff;border-radius:6px;padding:3px 6px}
+.hero{margin:0 16px;border-radius:20px;color:#fff;padding:18px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,rgba(200,16,46,.55),transparent 60%),linear-gradient(160deg,#1E2026,#16181D 55%,#2A0F14)}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(135deg,#C8102E 0 10px,#F3F2EF 10px 20px);opacity:.9}
+.hero .t{font-size:22px;font-weight:700;margin:0;line-height:1.3}
+.hero .s{font-size:12px;color:#C9C5BD;margin:2px 0 0}
+.hero .sep{height:1px;background:rgba(255,255,255,.12);margin:16px 0}
+.gi{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi{position:relative;overflow:hidden}
+.kpi .ki{position:absolute;left:12px;top:12px;opacity:.85}
+nav.tabs a{position:relative}
+nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+.login{min-height:100vh;margin:0 -1px;display:flex;flex-direction:column;justify-content:center;padding:40px 24px;text-align:center;color:#fff;background:radial-gradient(90% 60% at 50% 0%,rgba(200,16,46,.45),transparent 70%),#16181D}
+.login .inp{background:#22252C;border-color:#34373F;color:#fff}
 /* report */
 .rep{background:#fff;color:#000;max-width:794px;margin:0 auto;padding:28px 32px;font-size:12.5px}
 .rep table{width:100%;border-collapse:collapse;margin-top:6px}
@@ -98,7 +121,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.8';
+var VERSION = '2.0';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -111,9 +134,18 @@ var SEV = {5:'خطير جداً · وفاة / تلف كلي للممتلكات',
 var LIK = {5:'مرجح أو شبه مؤكد',4:'محتمل الحدوث',3:'ممكن حدوثه',2:'بعيد الحدوث',1:'نادر الحدوث / غير محتمل الحدوث'};
 var STAGES = {new:'جديدة',reported:'مبلّغ بها المقاول',parts_quote:'بانتظار عرض السعر',parts_approval:'بانتظار موافقة الإدارة',parts_supply:'بانتظار توريد القطع',repair:'تحت الإصلاح',closed:'مغلقة'};
 var STAGE_STYLE = {new:'background:#F1EFEA;color:#3D3A36',reported:'background:#EEE8F8;color:#4B2C86',parts_quote:'background:#E8F0FB;color:#174C87',parts_approval:'background:#E8F0FB;color:#174C87',parts_supply:'background:#E8F0FB;color:#174C87',repair:'background:#FFF4DE;color:#7A4700',closed:'background:#E7F4EC;color:#14583A'};
+var GI={FA:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+ WS:'<path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>',
+ SP:'<path d="M12 3v4M8 7h8M10 7l-1.2 5h6.4L14 7"/><path d="M6 15l-1.5 2.5M9.5 16l-.7 3M12 16v3.5M14.5 16l.7 3M18 15l1.5 2.5"/>',
+ FE:'<rect x="8" y="8" width="8" height="13" rx="2.5"/><path d="M10 8V5.5h4V8M12 5.5V3.5h3.5l2 1.5M8 11H6.5A2.5 2.5 0 0 0 4 13.5V17"/>',
+ FX:'<rect x="7" y="6" width="10" height="15" rx="4"/><path d="M10 6V3h4v3M7 12h10"/>',
+ EL:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 12h7M12 9l3 3-3 3"/>'};
 var GROUPS = [
   {k:'FA',name:'إنذار الحريق'},{k:'WS',name:'المضخات والشبكة'},{k:'SP',name:'الرشاشات وصناديق الحريق'},
   {k:'FE',name:'الطفايات'},{k:'FX',name:'الأنظمة الثابتة'},{k:'EL',name:'إنارة الطوارئ والمخارج'}];
+function emblem(n){n=n||40;return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#C8102E"/><path d="M24 7l13 5v10c0 9-5.6 16.2-13 19-7.4-2.8-13-10-13-19V12z" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 15c1.2 3.6 6 6.2 6 11.5a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.8-5.6 0 2.4 1.2 3.7 2.6 4 0-3.8-1.1-6.5.6-9.9z" fill="#fff"/><path d="M24 26.2c.6 1.5 2.4 2.4 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.1.6-1.9 1.3-2.5.1 1 .6 1.5 1.1 1.6 0-1.4-.4-2.3 0-3.4z" fill="#C8102E"/></svg>';}
+function gIco(k,c,sz){return '<svg width="'+(sz||20)+'" height="'+(sz||20)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GI[k]||'')+'</svg>';}
+function appbar(){return '<div class="appbar noprint">'+emblem(28)+'<div><b>نظام مكافحة الحريق</b><br><span>قسم السلامة والأمن</span></div><img src="manaf-logo.png" alt="مناف"></div>';}
 var CHECKS = [
   {k:'fa',name:'لوحة الإنذار والأجهزة',g:'FA'},{k:'pumps',name:'المضخات الثلاث ولوحاتها',g:'WS'},{k:'tank',name:'خزان مياه الحريق',g:'WS'},
   {k:'valves',name:'صمام الإنذار ومحابس الزون',g:'WS'},{k:'spr',name:'الرشاشات',g:'SP'},{k:'hose',name:'صناديق الحريق',g:'SP'},
@@ -271,6 +303,7 @@ function render(){
   else if(p[0]==='asset'){t='assets';html=vAsset(decodeURIComponent(p[1]||''));}
   else if(p[0]==='settings'){t='assets';html=vSettings();}
   else html=vHome();
+  if(p[0]&&p[0]!=='report')html=appbar()+html;
   app.innerHTML=html;tabs.hidden=false;
   tabs.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t);});
   if(AFTER[p[0]])AFTER[p[0]](p);
@@ -278,9 +311,9 @@ function render(){
 var AFTER={};
 
 /* ---------------- login ---------------- */
-function vLogin(){return '<div style="padding:60px 24px;text-align:center"><img src="manaf-logo.png" alt="مناف" style="height:48px"><h1 style="margin-top:24px">نظام الحريق</h1><p class="muted" style="margin:6px 0 28px">قسم السلامة والأمن</p>'+
- '<label for="pin" class="sr">الرمز السري</label><input id="pin" class="inp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرمز السري" style="text-align:center;font-size:20px;letter-spacing:4px;max-width:260px;margin:0 auto 14px;display:block" onkeydown="if(event.key===\'Enter\')doLogin(this)">'+
- '<button class="btn" style="max-width:260px;margin:auto" onclick="doLogin(this)">دخول</button></div>';}
+function vLogin(){return '<div class="login">'+emblem(76)+'<h1 style="margin-top:18px;font-size:26px;color:#fff">نظام مكافحة الحريق</h1><p style="margin:6px 0 4px;color:#C9C5BD;font-size:14px">مراقبة ومتابعة أنظمة الحماية من الحريق</p><p style="margin:0 0 28px;color:#8E8B85;font-size:12px">مناف للصناعات الغذائية · قسم السلامة والأمن</p>'+
+ '<label for="pin" class="sr">الرمز السري</label><input id="pin" class="inp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرمز السري" style="text-align:center;font-size:20px;letter-spacing:4px;max-width:280px;margin:0 auto 14px;display:block" onkeydown="if(event.key===\'Enter\')doLogin(this)">'+
+ '<button class="btn" style="max-width:280px;margin:0 auto;width:100%" onclick="doLogin(this)">دخول</button><img src="manaf-logo.png" alt="مناف" style="height:30px;margin:40px auto 0;background:#fff;border-radius:8px;padding:5px 10px"></div>';}
 function doLogin(b){var v=$('#pin').value.trim();if(!v)return;S.pin=v;busy(b,true);api('ping').then(function(){localStorage.setItem('firePin',v);return load();}).catch(function(e){S.pin='';busy(b,false);toast(e.message==='PIN'?'الرمز غير صحيح':'تعذر الاتصال');});}
 
 /* ---------------- home ---------------- */
@@ -305,24 +338,24 @@ function vHome(){
   var ext=S.data.assets.filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;});
   var soon=S.data.assets.filter(function(a){var e=pd(a.expiry);return e&&days(today(),e)<=60;});
   var t=today(),h='';
-  h+='<header style="padding:24px 20px 14px"><div class="between"><img src="manaf-logo.png" alt="مناف" style="height:40px"><button class="icon-btn" onclick="load(true);toast(\'جاري التحديث…\',1200)" aria-label="تحديث">'+ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')+'</button></div>'+
-   '<p style="margin:16px 0 0;font-size:12px" class="muted">قسم السلامة والأمن</p><h1 style="font-size:26px">نظام الحريق</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+DAYS[t.getDay()]+' '+fd(t)+'</p></header>';
-  h+='<form style="margin:0 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · BLR 3 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
-  h+='<section class="card" style="padding:18px;display:flex;gap:16px;align-items:center"><svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="جاهزية النظام '+ready+'%"><circle cx="46" cy="46" r="38" fill="none" stroke="#EDEAE4" stroke-width="10"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+rc+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+dash+' 239" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-size="20" font-weight="700" fill="#1C1B1A">'+ready+'%</text></svg>'+
-   '<div style="flex:1"><p style="margin:0;font-size:16px;font-weight:600">جاهزية النظام</p><p style="margin:4px 0 0;font-size:13px;line-height:1.6" class="muted">'+(op.length?op.length+' مشكلة مفتوحة'+(vh?'، منها '+vh+' خطرها مرتفع جداً':''):'ما فيه مشاكل مفتوحة')+'</p></div></section>';
+  h+='<header class="between" style="padding:18px 16px 12px"><img src="manaf-logo.png" alt="مناف" style="height:34px"><div class="row"><span class="muted" style="font-size:12px">'+DAYS[t.getDay()]+' '+fd(t)+'</span><button class="icon-btn" onclick="load(true);toast(\'جاري التحديث…\',1200)" aria-label="تحديث">'+ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')+'</button></div></header>';
+  h+='<section class="hero"><div class="row" style="gap:12px">'+emblem(52)+'<div><p class="t">نظام مكافحة الحريق</p><p class="s">مراقبة ومتابعة أنظمة الحماية · قسم السلامة والأمن</p></div></div><div class="sep"></div>'+
+   '<div class="row" style="gap:16px"><svg width="96" height="96" viewBox="0 0 92 92" role="img" aria-label="جاهزية النظام '+ready+'%"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+(ready>=90?'#3CCB7F':ready>=70?'#FFB020':'#FF5A5F')+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash+' 239" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">'+ready+'%</text></svg>'+
+   '<div style="flex:1"><p style="margin:0;font-size:16px;font-weight:700">جاهزية النظام</p><p style="margin:4px 0 0;font-size:13px;line-height:1.6;color:#D6D3CD">'+(op.length?op.length+' مشكلة مفتوحة'+(vh?'، منها '+vh+' خطرها مرتفع جداً':''):'كل الأنظمة سليمة · ما فيه مشاكل مفتوحة')+'</p><p style="margin:6px 0 0;font-size:12px;color:#A9A6A0">'+S.data.assets.length+' عنصر تحت المراقبة</p></div></div><div style="height:6px"></div></section>';
+  h+='<form style="margin:14px 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · BLR 3 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
   h+='<section style="margin:12px 16px 0" class="grid2">'+
-   '<a class="kpi" href="#/issues"><span class="muted" style="font-size:12px">مفتوحة</span><b>'+op.length+'</b></a>'+
-   '<a class="kpi" href="#/issues?f=vh" style="background:#FDECEA;border-color:#F6CFCB"><span style="font-size:12px;color:#8F1B12">مرتفع جداً</span><b style="color:#B42318">'+vh+'</b></a>'+
-   '<a class="kpi" href="#/issues?f=late" style="background:#FFF4DE;border-color:#F3DDB0"><span style="font-size:12px;color:#7A4700">متأخرة</span><b style="color:#9A5B00">'+late+'</b></a>'+
-   '<a class="kpi" href="#/issues?f=parts" style="background:#E8F0FB;border-color:#C9DAF2"><span style="font-size:12px;color:#174C87">بانتظار قطع غيار</span><b style="color:#1D5FA8">'+parts+'</b></a></section>';
-  h+='<section style="margin:12px 16px 0;background:#1C1B1A;color:#fff;border-radius:18px;padding:18px"><p style="margin:0;font-size:12px;color:#C9C5BD">الزيارة الشهرية'+(nv.late?'':' الجاية')+'</p>'+
-   '<p style="margin:4px 0 0;font-size:18px;font-weight:600">'+fd(nv.target)+' · <span style="color:'+(nv.late?'#FF9C8F':'#fff')+'">'+vtxt+'</span></p>'+
-   '<p style="margin:2px 0 0;font-size:13px;color:#C9C5BD">'+esc(setting('contractor',''))+' · الموعد '+vDay()+' من كل شهر (±'+vWin()+' أيام)</p>'+
-   '<a href="#/visit/new" style="margin-top:14px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#fff;color:#1C1B1A;font-size:14px;font-weight:600">سجّل نتيجة زيارة</a></section>';
-  h+='<h2>حالة الأنظمة</h2><section class="card list" style="overflow:hidden">';
+   '<a class="kpi" href="#/issues"><span class="ki">'+ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>','#676561')+'</span><span class="muted" style="font-size:12px">مفتوحة</span><b>'+op.length+'</b></a>'+
+   '<a class="kpi" href="#/issues?f=vh" style="background:#FDECEA;border-color:#F6CFCB"><span class="ki">'+ico('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>','#C8102E')+'</span><span style="font-size:12px;color:#8F1B12">مرتفع جداً</span><b style="color:#B42318">'+vh+'</b></a>'+
+   '<a class="kpi" href="#/issues?f=late" style="background:#FFF4DE;border-color:#F3DDB0"><span class="ki">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>','#9A5B00')+'</span><span style="font-size:12px;color:#7A4700">متأخرة</span><b style="color:#9A5B00">'+late+'</b></a>'+
+   '<a class="kpi" href="#/issues?f=parts" style="background:#E8F0FB;border-color:#C9DAF2"><span class="ki">'+ico('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>','#1D5FA8')+'</span><span style="font-size:12px;color:#174C87">بانتظار قطع غيار</span><b style="color:#1D5FA8">'+parts+'</b></a></section>';
+  h+='<section class="card vcard" style="margin-top:12px;padding:16px 18px"><div class="row" style="gap:12px"><span class="gi" style="background:var(--redbg)">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>','#C8102E')+'</span><div style="flex:1"><p style="margin:0;font-size:12px" class="muted">الزيارة الشهرية'+(nv.late?'':' الجاية')+'</p>'+
+   '<p style="margin:2px 0 0;font-size:17px;font-weight:700">'+fd(nv.target)+' · <span style="color:'+(nv.late?'#C8102E':'#1F7A4D')+'">'+vtxt+'</span></p>'+
+   '<p style="margin:2px 0 0;font-size:12px" class="muted">'+esc(setting('contractor',''))+' · الموعد '+vDay()+' من كل شهر (±'+vWin()+' أيام)</p></div></div>'+
+   '<a href="#/visit/new" class="btn dark" style="margin-top:14px;height:46px;font-size:14px">سجّل نتيجة زيارة</a></section>';
+  h+='<h2>حالة أنظمة الحماية</h2><section class="card list" style="overflow:hidden">';
   GROUPS.forEach(function(g){var w=worst[g.k],n=op.filter(function(i){return i.group===g.k;}).length,sub=(cnt[g.k]||0)+' عنصر';
     if(g.k==='FE'&&ext.length)sub+=' · تنتهي '+fd(ext[0]);
-    h+='<a class="item row" href="#/assets?g='+g.k+'"><span class="dot" style="background:'+(w?w.bg:'#1F7A4D')+'"></span><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+g.name+'</p><p style="margin:0;font-size:12px" class="muted">'+sub+'</p></div>'+
+    h+='<a class="item row" style="gap:12px;display:flex" href="#/assets?g='+g.k+'"><span class="gi" style="background:'+(w?w.bg+'33':'var(--redbg)')+'">'+gIco(g.k,w?w.bg:'#C8102E')+'</span><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+g.name+'</p><p style="margin:0;font-size:12px" class="muted">'+sub+'</p></div>'+
     (w?'<span class="pill" style="background:'+w.bg+';color:'+w.fg+'">'+n+' مفتوحة</span>':'<span class="pill" style="background:#E7F4EC;color:#1F7A4D">سليم</span>')+'</a>';});
   h+='</section>';
   if(soon.length)h+='<section class="card pad" style="margin-top:12px;background:#FFF4DE;border-color:#F3DDB0"><p style="margin:0;font-size:14px;font-weight:600;color:#7A4700">'+soon.length+' عنصر ينتهي تاريخه خلال 60 يوم أو انتهى</p><a href="#/assets?f=exp" style="font-size:13px;color:#7A4700;text-decoration:underline">عرضها</a></section>';
@@ -514,7 +547,7 @@ function vAssets(){
   var list=sf?sf.list:S.data.assets.filter(function(a){return f==='exp'?(a.expiry&&days(today(),pd(a.expiry))<=60):(g==='ALL'||a.group===g);})
    .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0;}).filter(function(a){return !(g==='FE'&&ar&&f!=='exp')||feArea(a)===ar;});
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المكونات</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+S.data.assets.length+' عنصر</p></div><div class="row"><a class="icon-btn" href="#/settings" aria-label="الإعدادات">'+ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</a><a class="icon-btn" style="background:var(--ink);border:0" href="#/asset/new" aria-label="إضافة عنصر">'+ico(I_PLUS,'#fff')+'</a></div></header>';
-  h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+[{k:'ALL',name:'الكل · '+S.data.assets.length}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'&&!q?' on':'')+'" style="display:flex;align-items:center" onclick="S.ui.aq=\'\'" href="#/assets?g='+x.k+'">'+x.name+'</a>';}).join('')+'</div>';
+  h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+[{k:'ALL',name:'الكل · '+S.data.assets.length}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'&&!q?' on':'')+'" style="display:flex;align-items:center;gap:6px" onclick="S.ui.aq=\'\'" href="#/assets?g='+x.k+'">'+(GI[x.k]?gIco(x.k,null,17):'')+x.name+'</a>';}).join('')+'</div>';
   h+='<div style="margin:0 16px 10px;position:relative"><label for="aq2" class="sr">بحث</label><input id="aq2" class="inp" placeholder="مثل: لوب 3 جهاز 50 · BLR 3 · غرفة المضخات" value="'+esc(S.ui.aq||'')+'" oninput="S.ui.aq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#aq2\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},300)">'+(q?'<button class="chip" style="position:absolute;left:6px;top:4px;height:38px" onclick="S.ui.aq=\'\';render()" aria-label="مسح البحث">✕</button>':'')+'</div>';
   if(q){var sug=areaSuggest(q);if(sug.length)h+='<div style="margin:0 16px"><p class="muted" style="margin:0 4px 6px;font-size:12px">تقصد منطقة طفايات؟</p>'+areaChips(sug,'setAq')+'</div>'+(sf.list.length?'':'<p class="muted" style="text-align:center;font-size:13px;padding:6px">ما لقيت شي بـ «'+esc(S.ui.aq)+'» — اختر المنطقة الصحيحة فوق</p>');if(sug.length&&!sf.list.length)return h;
     else if(!sf.list.length)h+='<div style="margin:0 16px"><p class="muted" style="margin:0 4px 6px;font-size:12px">رموز مناطق الطفايات — اختر وحدة:</p>'+areaChips(allAreas(),'setAq')+'</div>';}
@@ -524,7 +557,7 @@ function vAssets(){
   if(g==='FA'&&f!=='exp'&&!q){var lc=function(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;};
     h+='<div class="chips" style="margin:0 16px 10px">'+['','1','2','3','4','5','6'].map(function(n){return '<a class="chip'+(lp===n?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g=FA'+(n?'&loop='+n:'')+'">'+(n?'L'+n+' · '+lc(n):'كل اللوبات')+'</a>';}).join('')+'</div>';}
   if(g==='FE'&&f!=='exp'&&!q){var ac=function(k){return S.data.assets.filter(function(a){return feArea(a)===k;}).length;},tot=S.data.assets.filter(function(a){return a.group==='FE';}).length;
-    var tile=function(href,on,code,name,n){return '<a href="'+href+'" style="display:flex;flex-direction:column;justify-content:space-between;min-height:62px;padding:9px 11px;border-radius:12px;border:1px solid '+(on?'var(--ink)':'var(--line)')+';background:'+(on?'var(--ink)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+';text-decoration:none"><div class="between"><b style="font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.5px">'+code+'</b><span style="font-size:12px;font-weight:700;opacity:.7">'+n+'</span></div><span style="font-size:12px;font-weight:600;line-height:1.35;margin-top:3px">'+name+'</span></a>';};
+    var tile=function(href,on,code,name,n){return '<a href="'+href+'" style="display:flex;flex-direction:column;justify-content:space-between;min-height:62px;padding:9px 11px;border-radius:12px;border:1px solid '+(on?'var(--red)':'var(--line)')+';background:'+(on?'var(--red)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+';text-decoration:none"><div class="between"><b style="font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.5px">'+code+'</b><span style="font-size:12px;font-weight:700;opacity:.7">'+n+'</span></div><span style="font-size:12px;font-weight:600;line-height:1.35;margin-top:3px">'+name+'</span></a>';};
     h+='<p class="muted" style="margin:2px 20px 8px;font-size:12px">مناطق الطفايات — اضغط على المنطقة تشوف طفاياتها</p><div style="margin:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px">'+tile('#/assets?g=FE',!ar,'الكل','كل المناطق',tot)+Object.keys(FE_AREAS).filter(ac).map(function(k){return tile('#/assets?g=FE&area='+k,ar===k,k,FE_AREAS[k],ac(k));}).join('')+'</div>';}
   if(!(sf&&sf.exact)&&!(g==='FE'&&f!=='exp'&&!q))h+='<div class="between" style="margin:0 20px 8px"><p class="muted" style="margin:0;font-size:12px">'+(q?'نتائج البحث في كل الأنظمة: ':'')+list.length+' عنصر'+(list.length>lim?' · يعرض أول '+lim:'')+'</p>'+
    (showAll?'<button class="chip" style="height:30px;font-size:12px" onclick="localStorage.removeItem(\'fireShowAll\');S.ui.alim=100;render()">عرض 100 فقط</button>':'<button class="chip" style="height:30px;font-size:12px" onclick="localStorage.setItem(\'fireShowAll\',\'1\');render()">عرض الكل دائماً</button>')+'</div>';
