@@ -98,7 +98,7 @@ nav.tabs a.on{color:var(--red);font-weight:600}
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '1.7';
+var VERSION = '1.8';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -177,7 +177,9 @@ function loopOnly(q){var m=normQ(q).match(/^(?:لوب|لووب|loop|l)\s*-?\s*(\
 var FE_AREAS={'PRD':'منطقة الإنتاج','ADM':'المكاتب والاستقبال','LAB':'المختبر','SAF':'مكتب السلامة','SEC':'غرف الأمن','BLR':'غرفة البويلر','GEN':'غرفة المولدات','ER1':'غرفة الكهرباء 1','ER2':'غرفة الكهرباء 2','ER3':'غرفة الكهرباء 3','ER4':'غرفة الكهرباء 4','CMP':'غرفة الكمبروسر','PMP':'غرفة المضخات','DSL':'غرف خزانات الديزل','GAS':'منطقة خزانات الغاز','HVC':'التكييف HVAC','CHL':'التشلر','RO':'غرفة RO','WWT':'معالجة الصرف','WHS':'المستودعات والشحن والتبريد','MSQ':'المسجد','SMK':'منطقة التدخين'};
 function feArea(a){var k=a&&a.group==='FE'?a.code.split('-')[1]:'';return FE_AREAS[k]?k:'';}
 function feAreaLabel(a){var k=feArea(a);return k?k+' — '+FE_AREAS[k]:'';}
-function feParse(q){q=normQ(q);var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase();if(!FE_AREAS[k]&&!m[2]&&m[3]&&m[3].length===1&&FE_AREAS[k+m[3]])return {k:k+m[3],t:'',n:0};if(!FE_AREAS[k])return null;return {k:k,t:m[2]?m[2].toUpperCase():'',n:m[3]?+m[3]:0};}
+function feParts(a){var p=a.code.split('-');return {k:p[1],f:p.length===5?p[2]:'',t:p[p.length-2],n:+p[p.length-1]};}
+var FLOOR_W={'gf':'GF','g':'GF','ارضي':'GF','1f':'1F','اول':'1F','الاول':'1F','mz':'MZ','ميزانين':'MZ'};
+function feParse(q){q=normQ(q).replace(/(^|\s)(الدور|دور)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(gf|1f|mz|ارضي|الاول|اول|ميزانين))?(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase(),fl=m[2]?FLOOR_W[m[2]]:'';if(!FE_AREAS[k]&&!m[2]&&!m[3]&&m[4]&&m[4].length===1&&FE_AREAS[k+m[4]])return {k:k+m[4],f:'',t:'',n:0};if(!FE_AREAS[k])return null;return {k:k,f:fl,t:m[3]?m[3].toUpperCase():'',n:m[4]?+m[4]:0};}
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i];}for(j=0;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
 function areaSuggest(q){var toks=normQ(q).split(' '),out=[],seen={};
   toks.forEach(function(t,ti){var bare=t.replace(/^fe-?/,'').replace(/^ال(?=..)/,'');if(bare.length<2||/^\d+$/.test(bare)||['غرفه','منطقه','طفايه','طفايات','غرف'].indexOf(bare)>=0)return;
@@ -192,7 +194,7 @@ function setAq(v){S.ui.aq=v;render();}
 function setNq(v){S.ui.n.q=v;var e=$('#aq');if(e)e.value=v;assetResults();}
 var LOC_AR={'Office Ground Floor':'المكاتب','Office 1st Floor':'المكاتب','Lobby Ground Floor':'الاستقبال','Lobby 1st Floor':'الاستقبال','Laboratory Ground Floor':'المختبر','Laboratory 1st Floor':'المختبر','Production Area (P1, P2)':'صالة الإنتاج (P1, P2)','Production Main Entrance':'المدخل الرئيسي للإنتاج','Production Area Corridor':'ممر الإنتاج','Production Area Exit Corridor':'ممر مخرج الإنتاج','MEZZANINE':'الميزانين','Safety Office':'مكتب السلامة','Security Room 1':'غرفة الأمن 1','Security room no. 2':'غرفة الأمن 2','Boiler Room':'غرفة البويلر','Generator Room':'غرفة المولدات','Electrical Room 1':'غرفة الكهرباء 1','Electrical Room 2':'غرفة الكهرباء 2','Electrical Room 3 (P1)':'غرفة الكهرباء 3 (P1)','Electrical Room 4 (P2)':'غرفة الكهرباء 4 (P2)','Compressor Room':'غرفة الكمبروسر','Pump House':'غرفة المضخات','Diesel Storage Tank Room 1':'غرفة خزان الديزل 1','Diesel Storage Tank Room 2':'غرفة خزان الديزل 2','Gas Storage Tank Area':'منطقة خزانات الغاز','HVAC Plant Gallery (North side)':'ممر معدات التكييف (الجهة الشمالية)','HVAC Plant Room':'غرفة معدات التكييف','HVAC Service Gallery & Cooling Tower (West side)':'ممر خدمة التكييف وبرج التبريد (الجهة الغربية)','Chiller Plant Enclosure':'حوش التشلرات','RO Room':'غرفة RO','Wastewater Treatment Room':'غرفة معالجة الصرف','Services & Sanitation Warehouse':'مستودع الخدمات والنظافة','Supply Chain Warehouse':'مستودع سلسلة الإمداد','Chiller/Freezer':'الثلاجة / الفريزر','Shipping Area':'منطقة الشحن','S01':'مستودع S01','S02':'مستودع S02','F01':'مستودع F01','F02':'مستودع F02','F03':'مستودع F03','Mosque':'المسجد','Smoking Area 2':'منطقة التدخين 2'};
 function locAr(a){return LOC_AR[a.location]||a.location;}
-function floorOf(a){var l=a.location||'';return /ground floor/i.test(l)?'الدور الأرضي':/1st floor|first floor/i.test(l)?'الدور الأول':/mezzanine/i.test(l)?'الميزانين':'';}
+function floorOf(a){var l=a.location||'',cf=a.group==='FE'?feParts(a).f:'';if(cf)return {GF:'الدور الأرضي','1F':'الدور الأول',MZ:'الميزانين'}[cf]||'';return /ground floor/i.test(l)?'الدور الأرضي':/1st floor|first floor/i.test(l)?'الدور الأول':/mezzanine/i.test(l)?'الميزانين':'';}
 function feExtra(a){return String(a.detail||'').split(' · ').filter(function(x){return x&&!/^الكود القديم/.test(x)&&!/\([A-Z]{2,3}\d?\)$/.test(x);}).join(' · ');}
 function feOld(a){var m=String(a.detail||'').match(/الكود القديم (\S+)/);return m?m[1]:'';}
 var FE_T={'طفاية بودرة':['بودرة','#FFF4DE','#7A4700'],'طفاية CO2':['CO2','#E8F0FB','#1D5FA8'],'طفاية فوم':['فوم','#E7F4EC','#1F7A4D']};
@@ -206,7 +208,7 @@ function smartFind(q){
   var code=parseCode(q),exact=code?assetBy(code):null,lp=loopOnly(q),A=S.data.assets,fp=feParse(q);
   if(!exact&&code&&code.indexOf('FE-')===0)for(var j=0;j<A.length;j++)if(A[j].group==='FE'&&(A[j].detail||'').indexOf('الكود القديم '+code)>=0){exact=A[j];break;}
   if(exact)return {exact:exact,list:[exact]};
-  if(fp){var fl=A.filter(function(a){var p=a.code.split('-');return a.group==='FE'&&p[1]===fp.k&&(!fp.t||p[2]===fp.t)&&(!fp.n||+p[3]===fp.n);});return {exact:fl.length===1?fl[0]:null,list:fl};}
+  if(fp){var fl=A.filter(function(a){if(a.group!=='FE')return false;var p=feParts(a);return p.k===fp.k&&(!fp.f||p.f===fp.f)&&(!fp.t||p.t===fp.t)&&(!fp.n||p.n===fp.n);});return {exact:fl.length===1?fl[0]:null,list:fl};}
   if(lp)return {exact:null,list:A.filter(function(a){return a.code.indexOf('FA-L'+lp+'-')===0;})};
   var toks=normQ(q).split(' ').map(function(t){return t.replace(/^ال(?=..)/,'');}).filter(function(t){return t&&['جهاز','رقم','عنوان','في','من','دور','الدور'].indexOf(t)<0;});
   if(!toks.length)return {exact:null,list:[]};
