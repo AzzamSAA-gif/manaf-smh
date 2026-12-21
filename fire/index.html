@@ -147,7 +147,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 .sg{grid-template-columns:minmax(0,360px)}.sg-l b{font-size:11.5px;color:#1a1a1a}.sg-img{margin-top:8px!important}.sg-img img{height:58px;width:auto;margin-bottom:-6px}
 .rtool{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
 @media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important;box-shadow:none;border-radius:0;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr{page-break-inside:avoid}.rp-sig,.rp-big{page-break-inside:avoid}.rtool{display:none!important}}
-@media print{.rep~*{display:none!important}#app{padding:0!important;margin:0!important}body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:14mm}}
+@media print{.rep~*{display:none!important}#app{padding:0!important;margin:0!important;max-width:none!important}body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:0}.rep{padding:12mm 13mm 10mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
 
 /* ---- sidebar + desktop layout (laptop / large screens) ---- */
 .side{display:none}
@@ -227,7 +227,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.4';
+var VERSION = '3.5';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -808,10 +808,10 @@ function rpSec(ar,en,cols){return '<tr><th colspan="'+(cols||1)+'" class="sec">'
 function th(ar,en,st){return '<th'+(st?' style="'+st+'"':'')+'>'+ar+'<span class="en">'+en+'</span></th>';}
 function rpSign(){var n=setting('preparedBy',SIGN.prep[0]),t=setting('preparedTitle',SIGN.prep[1]);
   return '<table class="sg2"><tr><td><span>الإعداد والاعتماد / Prepared &amp; Approved by</span><b>'+esc(n)+'</b><i>'+esc(t)+'</i></td><td class="c"><span>التوقيع / Signature</span><img src="'+SIGN.img+'" alt="توقيع"></td><td class="c"><span>التاريخ / Date</span><b>'+fd(new Date())+'</b></td></tr></table>';}
-function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية · قسم السلامة والأمن · نموذج خاضع للتحكم</span><span class="mono">'+no+' · '+fd(t)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></div>';}
+function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية · قسم السلامة والأمن · نموذج خاضع للتحكم</span><span><span class="mono">'+no+'</span> · '+fd(t)+' · <span class="mono">'+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></span></div>';}
 function rpNo(pfx){var t=today();return pfx+'-'+t.getFullYear()+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2);}
 function rpLvl(i){var L=lvByName(i.level);return '<span class="rp-pill" style="background:'+L.bg+';color:'+L.fg+'">'+esc(i.level)+' · '+i.score+'</span>';}
-function rpTitle(i){var t=issueType(i);if(!t)return esc(i.title);return (t.en?'<b class="mono" style="font-size:10.5px;display:block;text-align:right">'+esc(t.en)+'</b>':'')+esc(t.ar)+(t.rest?'<br><span style="color:#6B645E">'+esc(t.rest)+'</span>':'');}
+function rpTitle(i){var t=issueType(i);if(!t)return bidi(esc(i.title));return (t.en?'<b class="mono" style="font-size:10.5px;display:block;text-align:right">'+esc(t.en)+'</b>':'')+esc(t.ar)+(t.rest?'<br><span style="color:#6B645E">'+bidi(esc(t.rest))+'</span>':'');}
 function rpTool(back,extra){return '<div class="rtool noprint"><div class="row">'+backBtn(back)+'<button class="btn" style="height:46px" onclick="window.print()">'+ico('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','#fff')+'تنزيل PDF / طباعة</button></div>'+(extra||'')+'<p class="muted" style="margin:8px 2px 0;font-size:11.5px">في الجوال: اضغط تنزيل ← اختر "حفظ كـ PDF" أو "مشاركة".</p></div>';}
 function vReports(){
   var op=openIssues(),all=S.data.issues||[];
@@ -823,9 +823,10 @@ function vReports(){
   h+='<p class="muted" style="margin:4px 20px 0;font-size:12px;line-height:1.7">التقارير بدون ألوان أو درجات خطورة · مع شعار مناف والتوقيعات تحت.</p>';
   return h;}
 function byDue(a,b){var c=(a.stage==='closed')-(b.stage==='closed');if(c)return c;if(a.stage==='closed')return String(b.closed).localeCompare(String(a.closed));return String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(a.created).localeCompare(String(b.created));}
+function bidi(h){return String(h).replace(/[A-Za-z][A-Za-z0-9 ._\-:\/&#;']*[A-Za-z0-9]/g,function(m){return '<bdi dir="ltr">'+m+'</bdi>';});}
 function shortD(x,n){x=String(x||'').replace(/\s+/g,' ').trim();n=n||150;return x.length>n?x.slice(0,n).replace(/\s\S*$/,'')+'…':x;}
 function issueRows(list,withDesc){return list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
-  return '<tr><td class="c">'+(ix+1)+'</td><td style="white-space:nowrap"><b class="mono">'+esc(i.id)+'</b></td><td>'+esc(groupName(i.group))+(i.asset?'<b class="mono" style="display:block;text-align:right;font-size:10.5px;white-space:nowrap">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td>'+rpTitle(i)+(withDesc&&i.description?'<span class="en" style="font-size:9.5px;color:#3D3A36">'+esc(shortD(i.description))+'</span>':'')+'</td><td>'+STAGES[i.stage]+'</td><td class="c">'+(i.stage==='closed'?'<span class="ok">أُغلقت</span><span class="en">'+fds(i.closed)+'</span>':(i.due?fds(i.due):'—')+(isLate(i)?'<span class="en"><b>متأخرة / Overdue</b></span>':''))+'</td></tr>';}).join('');}
+  return '<tr><td class="c">'+(ix+1)+'</td><td style="white-space:nowrap"><b class="mono">'+esc(i.id)+'</b></td><td>'+esc(groupName(i.group))+(i.asset?'<b class="mono" style="display:block;text-align:right;font-size:10.5px;white-space:nowrap">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td>'+rpTitle(i)+(withDesc&&i.description?'<span class="en" style="font-size:9.5px;color:#3D3A36">'+bidi(esc(shortD(i.description)))+'</span>':'')+'</td><td>'+STAGES[i.stage]+'</td><td class="c">'+(i.stage==='closed'?'<span class="ok">أُغلقت</span><span class="en">'+fds(i.closed)+'</span>':(i.due?fds(i.due):'—')+(isLate(i)?'<span class="en"><b>متأخرة / Overdue</b></span>':''))+'</td></tr>';}).join('');}
 function issueHead(){return '<tr>'+th('#','No.','width:4%')+th('الرقم','Ref.','width:10%')+th('النظام / العنصر','System / Item','width:16%')+th('المشكلة','Issue')+th('المرحلة','Stage','width:14%')+th('المهلة المطلوبة','Due Date','width:12%')+'</tr>';}
 function vRepStatus(){
   var all=S.data.issues||[],op=openIssues(),nv=nextVisitInfo(),t=today();
@@ -861,7 +862,7 @@ function vRepIssues(){
   if(!ph)h+='<table>'+rpSec('قائمة المشاكل','Issues List',6)+(list.length?issueHead()+issueRows(list,true):'<tr><td colspan="6" class="c">لا توجد مشاكل بهذا التصنيف / No issues</td></tr>')+'</table>';
   else h+='<table>'+rpSec('قائمة المشاكل مع الصور','Issues with Photos',1)+'</table>'+list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
       return '<table style="margin-top:-1px;page-break-inside:avoid"><tr><td style="width:60%"><b>'+(ix+1)+'. <span class="mono">'+esc(i.id)+'</span></b> · '+esc(groupName(i.group))+(i.asset?' · <b class="mono">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.type)+' · '+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td style="width:40%">'+STAGES[i.stage]+'</td></tr>'+
-       '<tr><td colspan="2">'+rpTitle(i)+(i.description?'<span class="en" style="font-size:10px;color:#3D3A36">'+esc(shortD(i.description,220))+'</span>':'')+'<div style="font-size:10.5px;margin-top:4px;color:#55524D">سُجلت '+fds(i.created)+' · '+(i.stage==='closed'?'أُغلقت '+fds(i.closed):'المهلة المطلوبة '+(i.due?fds(i.due):'—')+(isLate(i)?' · <b>متأخرة</b>':''))+'</div>'+
+       '<tr><td colspan="2">'+rpTitle(i)+(i.description?'<span class="en" style="font-size:10px;color:#3D3A36">'+bidi(esc(shortD(i.description,220)))+'</span>':'')+'<div style="font-size:10.5px;margin-top:4px;color:#55524D">سُجلت '+fds(i.created)+' · '+(i.stage==='closed'?'أُغلقت '+fds(i.closed):'المهلة المطلوبة '+(i.due?fds(i.due):'—')+(isLate(i)?' · <b>متأخرة</b>':''))+'</div>'+
        (i.photoBefore||i.photoAfter?'<div class="rp-ph"><div>'+(i.photoBefore?'<img src="'+esc(i.photoBefore)+'" alt="قبل"><span class="en">قبل / Before</span>':'')+'</div><div>'+(i.photoAfter?'<img src="'+esc(i.photoAfter)+'" alt="بعد"><span class="en">بعد الإصلاح / After</span>':'')+'</div></div>':'')+'</td></tr></table>';}).join('');
   h+=rpSign()+rpFoot(no)+'</div><div style="height:30px"></div>';
   return h;}
