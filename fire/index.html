@@ -227,7 +227,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.5';
+var VERSION = '3.6';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -346,7 +346,7 @@ function isLoop(a){return !!a&&a.group==='FA'&&/^FA-L\d$/.test(a.code);}
 function realAssets(){return S.data.assets.filter(function(a){return !isLoop(a);});}
 function loopIssue(n){return (S.data.issues||[]).filter(function(i){return i.asset==='FA-L'+n&&i.stage!=='closed';})[0];}
 function loopDev(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;}
-var LOOP_T=['اللوب معطّل من اللوحة (Disabled)','عطل في اللوب (Loop Fault)','فصل في كيبل اللوب (Open Circuit)','تماس في اللوب (Short Circuit)'];
+var LOOP_T=['اللوب معطّل من اللوحة (Disabled)','عطل في اللوب (Loop Fault)','فصل في كيبل اللوب (Open Circuit)','التماس في اللوب (Short Circuit)'];
 function loopPick(n){if(n.group!=='FA')return '';
   return '<p style="margin:12px 4px 6px;font-size:12px;font-weight:600">أو اختر لوب كامل أو اللوحة نفسها:</p>'+(assetBy('FA-PNL')?'<button onclick="S.ui.n.asset=\'FA-PNL\';S.ui.n.type=\'\';render()" style="width:100%;margin-bottom:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:right"><span class="gi" style="width:34px;height:34px;background:var(--redbg)">'+gIco('FA','#C8102E',18)+'</span><span><b style="display:block;font-size:14px">لوحة الإنذار كاملة</b><span class="muted" style="font-size:11px">GENT Vigilon VIG1-72 · 6 لوبات</span></span></button>':'')+'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+['1','2','3','4','5','6'].map(function(k){var has=assetBy('FA-L'+k);if(!has)return '';
     return '<button onclick="S.ui.n.asset=\'FA-L'+k+'\';S.ui.n.type=\'\';render()" style="padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:center"><b style="display:block;font-size:15px">لوب '+k+'</b><span class="muted" style="font-size:11px">'+loopDev(k)+' جهاز</span></button>';}).join('')+'</div>';}
@@ -368,11 +368,11 @@ var PTYPES={
   ['Slave micro failed at Card x','عطل في كرت لوب',4,3,'النظام والكروت'],
   ['Memory / NVM fault','عطل في ذاكرة اللوحة',3,2,'النظام والكروت'],
   ['Time not set','ساعة اللوحة غير مضبوطة',1,3,'النظام والكروت'],
-  ['Master Alarm(s) OC or SC','فصل أو تماس في دائرة الإنذار الرئيسية',4,3,'الإنذار والربط الخارجي'],
+  ['Master Alarm(s) OC or SC','فصل أو التماس في دائرة الإنذار الرئيسية',4,3,'الإنذار والربط الخارجي'],
   ['Master alarm(s) disabled','الإنذارات الرئيسية معطّلة',4,3,'الإنذار والربط الخارجي'],
   ['FARE Faulty','عطل في الربط مع الدفاع المدني',4,3,'الإنذار والربط الخارجي'],
   ['FARE Disabled','الربط مع الدفاع المدني معطّل',4,3,'الإنذار والربط الخارجي'],
-  ['Monitored line input OC or SC','فصل أو تماس في خط مراقبة',3,3,'الإنذار والربط الخارجي'],
+  ['Monitored line input OC or SC','فصل أو التماس في خط مراقبة',3,3,'الإنذار والربط الخارجي'],
   ['No response','لوحة تكرار أو وحدة ما ترد على اللوحة',2,3,'الإنذار والربط الخارجي'],
   ['Device Mains failed','انقطاع كهرباء في وحدة ربط أو لوحة تكرار',3,3,'الإنذار والربط الخارجي'],
   ['','البزر يصفّر باستمرار',2,4,'التشغيل'],
@@ -382,8 +382,8 @@ var PTYPES={
  FA_LOOP:[
   ['Lost Device','أجهزة ما تتواصل مع اللوحة على هذا اللوب',4,3,'أعطال الأسلاك'],
   ['Wiring changed - split at card x','فصل في كيبل اللوب · اللوب شغال من طرف واحد',4,3,'أعطال الأسلاك'],
-  ['Wiring changed - short at card x','تماس في اللوب',4,3,'أعطال الأسلاك'],
-  ['Wiring changed - part short at card x','تماس جزئي في اللوب',4,3,'أعطال الأسلاك'],
+  ['Wiring changed - short at card x','التماس في اللوب',4,3,'أعطال الأسلاك'],
+  ['Wiring changed - part short at card x','التماس جزئي في اللوب',4,3,'أعطال الأسلاك'],
   ['Wiring changed - ground break at card x','فصل في خط 0V',4,3,'أعطال الأسلاك'],
   ['Wiring changed - loop split','اللوب منقسم',4,3,'أعطال الأسلاك'],
   ['Loop map has changed card x','خريطة أجهزة اللوب تغيّرت',3,3,'أعطال الأسلاك'],
@@ -411,11 +411,11 @@ var PTYPES={
   ['Memory corrupt','ذاكرة الجهاز تالفة',3,2,'الحساسات'],
   ['Call point glass is broken','زجاج كاسر الزجاج مكسور',3,3,'كواسر الزجاج'],
   ['Call point open cct','فصل في دائرة الكاسر',3,3,'كواسر الزجاج'],
-  ['Call point short cct','تماس في دائرة الكاسر',3,3,'كواسر الزجاج'],
+  ['Call point short cct','التماس في دائرة الكاسر',3,3,'كواسر الزجاج'],
   ['Sounder circuit failed','عطل في دائرة الصفارة',3,3,'الصفارات والفلاشرات'],
   ['Strobe circuit has failed','عطل في الفلاشر',3,3,'الصفارات والفلاشرات'],
   ['ASCII Device is Faulty','عطل في شاشة التكرار أو جهاز ASCII',3,3,'وحدات الربط والتغذية'],
-  ['Interface input OC / SC','فصل أو تماس في مدخل وحدة الربط',3,3,'وحدات الربط والتغذية'],
+  ['Interface input OC / SC','فصل أو التماس في مدخل وحدة الربط',3,3,'وحدات الربط والتغذية'],
   ['Device Mains failed','انقطاع الكهرباء عن الوحدة',3,3,'وحدات الربط والتغذية'],
   ['Device Battery fault','عطل بطارية الوحدة',3,3,'وحدات الربط والتغذية'],
   ['Charger Fault','عطل شاحن الوحدة',3,3,'وحدات الربط والتغذية'],
