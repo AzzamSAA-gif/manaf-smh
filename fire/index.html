@@ -227,7 +227,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.6';
+var VERSION = '3.7';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -843,7 +843,7 @@ function vRepStatus(){
   h+='<table>'+rpSec('تفاصيل المشاكل المفتوحة ('+op.length+')','Open Issues Details',6)+(op.length?issueHead()+issueRows(srt):'<tr><td colspan="6" class="c">لا توجد مشاكل مفتوحة / No open issues</td></tr>')+'</table><div class="sp"></div>';
   var vs=(S.data.visits||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
   var exp=realAssets().filter(function(a){var e=pd(a.expiry);return e&&days(t,e)<=60;}),nexp=realAssets().filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;})[0];
-  h+='<table>'+rpSec('الزيارات والصلاحية','Visits & Expiry',5)+'<tr>'+th('المقاول','Contractor')+th('آخر زيارة','Last Visit')+th('ضغط الخط','Line Pressure')+th('الزيارة القادمة','Next Visit')+th('الصلاحية','Expiry')+'</tr><tr><td>'+esc(setting('contractor','—'))+'</td><td>'+(vs[0]?fd(vs[0].date)+(vs[0].technician?'<span class="en">'+esc(vs[0].technician)+'</span>':''):'لا توجد زيارات مسجلة')+'</td><td class="c">'+(vs[0]&&vs[0].linePressure?esc(vs[0].linePressure)+' بار':'—')+'</td><td>'+fd(nv.target)+(nv.late?' · <b>متأخرة</b>':'')+'</td><td>'+(exp.length?'<b>'+exp.length+'</b> عنصر ينتهي خلال 60 يوماً':'لا شيء خلال 60 يوماً')+(nexp?'<span class="en">أقرب انتهاء: '+fd(nexp)+'</span>':'')+'</td></tr></table>';
+  h+='<table>'+rpSec('الزيارات والصلاحية','Visits & Expiry',5)+'<tr>'+th('المقاول','Contractor')+th('آخر زيارة','Last Visit')+th('ضغط الخط','Line Pressure')+th('الزيارة القادمة','Next Visit')+th('الصلاحية','Expiry')+'</tr><tr><td>'+esc(setting('contractor','—'))+'</td><td>'+(vs[0]?fd(vs[0].date)+(vs[0].technician?'<span class="en">'+esc(vs[0].technician)+'</span>':''):'لا توجد زيارات مسجلة')+'</td><td class="c">'+esc((vs[0]&&vs[0].linePressure)||setting('linePressure','11'))+' بار'+'</td><td>'+fd(nv.target)+(nv.late?' · <b>متأخرة</b>':'')+'</td><td>'+(exp.length?'<b>'+exp.length+'</b> عنصر ينتهي خلال 60 يوماً':'لا شيء خلال 60 يوماً')+(nexp?'<span class="en">أقرب انتهاء: '+fd(nexp)+'</span>':'')+'</td></tr></table>';
   h+=rpSign()+rpFoot(no)+'</div><div style="height:30px"></div>';
   return h;}
 var RF=[['open','المفتوحة',function(i){return i.stage!=='closed';}],['late','المتأخرة',isLate],['parts','قطع غيار',function(i){return i.stage!=='closed'&&isParts(i);}],['closed','المغلقة',function(i){return i.stage==='closed';}],['all','الكل',function(){return true;}]];
