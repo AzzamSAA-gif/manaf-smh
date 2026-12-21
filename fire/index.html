@@ -150,7 +150,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:28%;right:28%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '2.7';
+var VERSION = '2.8';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -303,6 +303,7 @@ var PTYPES={
   ['','ما فيه رمز دخول للوحة (Access Code)',3,3,'التشغيل'],
   ['','اللوحة في وضع اختبار (Test)',4,3,'التشغيل']],
  FA_LOOP:[
+  ['Lost Device','أجهزة ما تتواصل مع اللوحة على هذا اللوب',4,3,'أعطال الأسلاك'],
   ['Wiring changed - split at card x','فصل في كيبل اللوب · اللوب شغال من طرف واحد',4,3,'أعطال الأسلاك'],
   ['Wiring changed - short at card x','تماس في اللوب',4,3,'أعطال الأسلاك'],
   ['Wiring changed - part short at card x','تماس جزئي في اللوب',4,3,'أعطال الأسلاك'],
@@ -336,6 +337,7 @@ var PTYPES={
   ['Call point short cct','تماس في دائرة الكاسر',3,3,'كواسر الزجاج'],
   ['Sounder circuit failed','عطل في دائرة الصفارة',3,3,'الصفارات والفلاشرات'],
   ['Strobe circuit has failed','عطل في الفلاشر',3,3,'الصفارات والفلاشرات'],
+  ['ASCII Device is Faulty','عطل في شاشة التكرار أو جهاز ASCII',3,3,'وحدات الربط والتغذية'],
   ['Interface input OC / SC','فصل أو تماس في مدخل وحدة الربط',3,3,'وحدات الربط والتغذية'],
   ['Device Mains failed','انقطاع الكهرباء عن الوحدة',3,3,'وحدات الربط والتغذية'],
   ['Device Battery fault','عطل بطارية الوحدة',3,3,'وحدات الربط والتغذية'],
