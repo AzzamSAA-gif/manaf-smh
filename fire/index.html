@@ -140,6 +140,70 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 .rtool{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
 @media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important;box-shadow:none;border-radius:0;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr{page-break-inside:avoid}.rp-sig,.rp-big{page-break-inside:avoid}.rtool{display:none!important}}
 @media print{body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:14mm}}
+
+/* ---- sidebar + desktop layout (laptop / large screens) ---- */
+.side{display:none}
+@media (min-width:1024px){
+  body.authed{padding-right:264px;padding-bottom:0}
+  body.authed nav.tabs,body.authed .fab,body.authed .appbar{display:none!important}
+  body.authed .side:not([hidden]){display:flex}
+  .side{position:fixed;top:0;right:0;bottom:0;width:264px;background:var(--ink);color:#fff;flex-direction:column;padding:22px 14px 18px;z-index:30;border-left:3px solid var(--red);overflow:auto}
+  .side-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .side-brand b{display:block;font-size:15px}.side-brand span{display:block;font-size:12px;color:#A9A6A0;margin-top:1px}
+  .side-new{margin:18px 0 14px;height:48px;border-radius:12px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px}
+  .side-new:hover{background:var(--redd)}
+  .side-nav{display:flex;flex-direction:column;gap:4px}
+  .side-nav a{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:10px;color:#C9C5BD;font-size:14.5px;font-weight:600}
+  .side-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .side-nav a.on{background:rgba(200,16,46,.18);color:#fff;box-shadow:inset -3px 0 0 var(--red)}
+  .side-nav a svg{flex:none}
+  .side-foot{margin-top:auto;padding:16px 6px 0;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8F8C86}
+  .side-foot img{height:28px;align-self:flex-start;background:#fff;border-radius:6px;padding:3px 8px;margin-bottom:8px}
+  body.authed #app.wrap{max-width:1180px;padding:10px 24px 48px}
+  body.authed #app[data-v=issue],body.authed #app[data-v=new],body.authed #app[data-v=visitnew],body.authed #app[data-v=asset],body.authed #app[data-v=assetnew],body.authed #app[data-v=settings]{max-width:880px}
+  body.authed #app[data-v=visits]{max-width:920px}
+  body.authed #app[data-v=reports]{max-width:1040px}
+  body.authed #app[data-v=rep],body.authed #app[data-v=report]{max-width:none;padding:0 0 40px}
+  .top{margin-top:0;padding-top:18px}
+  h1{font-size:28px}
+  /* home dashboard grid */
+  #app[data-v=home]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "hero kpi" "search search" "sys visit" "sys rec" "soon rec";gap:18px 22px;align-items:start}
+  #app[data-v=home]>*{margin:0!important}
+  #app[data-v=home] .hm-head{grid-area:head;padding:16px 0 0!important}
+  #app[data-v=home] .hm-head>img{display:none}
+  #app[data-v=home] .hm-hero{grid-area:hero;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  #app[data-v=home] .hm-kpi{grid-area:kpi;align-self:stretch;grid-auto-rows:1fr;gap:12px}
+  #app[data-v=home] .hm-kpi .kpi b{font-size:30px}
+  #app[data-v=home] .hm-search{grid-area:search}
+  #app[data-v=home] .hm-sys{grid-area:sys}
+  #app[data-v=home] .hm-sys h2{margin:0 2px 10px}
+  #app[data-v=home] .hm-sys .card{margin:0}
+  #app[data-v=home] .hm-visit{grid-area:visit}
+  #app[data-v=home] .hm-soon{grid-area:soon}
+  #app[data-v=home] .hm-rec{grid-area:rec}
+  #app[data-v=home] .hm-rech{margin:0 2px 10px!important}
+  #app[data-v=home] .hm-rec .card{margin:0 0 10px}
+  #app[data-v=home] .sp40,#app[data-v=home] .fab{display:none}
+  /* lists in columns */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin:0 16px}
+  .cards>.card{margin:0!important}
+  .rcards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 16px}
+  .rcards>.card{margin:0!important;display:flex!important;flex-direction:column}
+  .rcards>.card>.between{margin-top:auto!important}
+  #app[data-v=assets] .card.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app[data-v=assets] .card.list>*{border-bottom:1px solid var(--soft)}
+  #app[data-v=assets] .card.list>*:nth-child(odd){border-left:1px solid var(--soft)}
+  a.card:hover,a.kpi:hover,.item:hover{filter:brightness(.985)}
+  a.card,a.kpi{transition:box-shadow .15s}a.card:hover{box-shadow:0 4px 16px rgba(22,24,29,.08)}
+  /* bottom sheet becomes centered dialog */
+  .modal{align-items:center;padding-right:264px}
+  .sheet{border-radius:20px;max-width:640px;max-height:80vh}
+  .toast{left:calc(50% - 132px)}
+  #app[data-v=issue] .photo{aspect-ratio:auto;height:220px}
+  .rtool>*{max-width:900px;margin-left:auto;margin-right:auto}
+  .rtool .row .btn{max-width:340px}
+  #app[data-v=rep] .rep,#app[data-v=report] .rep{margin-top:18px}
+}
 </style>
 </head>
 <body>
@@ -151,10 +215,11 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <a href="#/assets" data-t="assets"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>السجل</a>
 <a href="#/reports" data-t="reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>التقارير</a>
 </div></nav>
+<aside class="side noprint" id="side" hidden></aside>
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.0';
+var VERSION = '3.1';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -434,8 +499,10 @@ window.addEventListener('hashchange',function(){if(NAV.length)SCR[NAV[NAV.length
 navTrack();
 function render(){
   var app=$('#app'),tabs=$('#tabs');
-  if(!S.pin){tabs.hidden=true;app.innerHTML=vLogin();return;}
-  if(!S.data){tabs.hidden=true;app.innerHTML='<div class="loading"><div class="spin"></div>جاري التحميل…</div>';return;}
+  var side=$('#side');
+  if(!S.pin||!S.data){tabs.hidden=true;side.hidden=true;document.body.classList.remove('authed');app.removeAttribute('data-v');}
+  if(!S.pin){app.innerHTML=vLogin();return;}
+  if(!S.data){app.innerHTML='<div class="loading"><div class="spin"></div>جاري التحميل…</div>';return;}
   var h=location.hash.replace(/^#\/?/,'').split('?')[0],p=h.split('/'),t='home',html='';
   if(p[0]==='issues'){t='issues';html=vIssues();}
   else if(p[0]==='issue'){t='issues';html=vIssue(decodeURIComponent(p[1]||''));}
@@ -449,15 +516,23 @@ function render(){
   else if(p[0]==='assets'){t='assets';html=vAssets();}
   else if(p[0]==='asset'&&p[1]==='new'){t='assets';html=vAssetForm();}
   else if(p[0]==='asset'){t='assets';html=vAsset(decodeURIComponent(p[1]||''));}
-  else if(p[0]==='settings'){t='assets';html=vSettings();}
+  else if(p[0]==='settings'){t='settings';html=vSettings();}
   else html=vHome();
   if(p[0]&&p[0]!=='report'&&p[0]!=='rep')html=appbar()+html;
-  app.innerHTML=html;tabs.hidden=false;
-  tabs.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.t===t);});
+  var vk=p[0]||'home';if((p[0]==='visit'||p[0]==='asset')&&p[1]==='new')vk=p[0]+'new';
+  app.setAttribute('data-v',vk);
+  app.innerHTML=html;tabs.hidden=false;sideBuild();side.hidden=false;document.body.classList.add('authed');
+  document.querySelectorAll('#tabs a,#side a[data-t]').forEach(function(a){a.classList.toggle('on',a.dataset.t===t);});
   if(AFTER[p[0]])AFTER[p[0]](p);
 }
 var AFTER={};
-function fitRep(){var r=document.querySelector('.rep');if(!r)return;if(innerWidth<830){r.style.width='794px';r.style.zoom=((innerWidth-12)/794).toFixed(3);}else{r.style.width='';r.style.zoom='';}}
+function sideBuild(){var sd=$('#side');if(sd.dataset.ok)return;sd.dataset.ok='1';
+  var links='';$('#tabs').querySelectorAll('a').forEach(function(a){links+='<a href="'+a.getAttribute('href')+'" data-t="'+a.dataset.t+'">'+a.innerHTML+'</a>';});
+  sd.innerHTML='<div class="side-brand">'+emblem(40)+'<div><b>نظام مكافحة الحريق</b><span>قسم السلامة والأمن</span></div></div>'+
+   '<a class="side-new" href="#/new">'+ico(I_PLUS,'#fff')+'مشكلة جديدة</a>'+
+   '<nav class="side-nav">'+links+'<a href="#/settings" data-t="settings">'+ico('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>')+'الإعدادات</a></nav>'+
+   '<div class="side-foot"><img src="manaf-logo.png" alt="مناف"><span>'+DAYS[today().getDay()]+' '+fd(today())+'</span><span>الإصدار '+VERSION+'</span></div>';}
+function fitRep(){var r=document.querySelector('.rep');if(!r)return;var W=$('#app').clientWidth||innerWidth;if(W<830){r.style.width='794px';r.style.zoom=((W-12)/794).toFixed(3);}else{r.style.width='';r.style.zoom='';}}
 AFTER['rep']=fitRep;AFTER['report']=fitRep;window.addEventListener('resize',function(){if(/^#\/(rep|report)\b/.test(location.hash))fitRep();});
 
 /* ---------------- login ---------------- */
@@ -488,31 +563,31 @@ function vHome(){
   var ext=S.data.assets.filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;});
   var soon=S.data.assets.filter(function(a){var e=pd(a.expiry);return e&&days(today(),e)<=60;});
   var t=today(),h='';
-  h+='<header class="between" style="padding:18px 16px 12px"><img src="manaf-logo.png" alt="مناف" style="height:34px"><div class="row"><span class="muted" style="font-size:12px">'+DAYS[t.getDay()]+' '+fd(t)+'</span><button class="icon-btn" onclick="load(true);toast(\'جاري التحديث…\',1200)" aria-label="تحديث">'+ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')+'</button></div></header>';
-  h+='<section class="hero"><div class="row" style="gap:12px">'+emblem(52)+'<div><p class="t">نظام مكافحة الحريق</p><p class="s">مراقبة ومتابعة أنظمة الحماية · قسم السلامة والأمن</p></div></div><div class="sep"></div>'+
+  h+='<header class="between hm-head" style="padding:18px 16px 12px"><img src="manaf-logo.png" alt="مناف" style="height:34px"><div class="row"><span class="muted" style="font-size:12px">'+DAYS[t.getDay()]+' '+fd(t)+'</span><button class="icon-btn" onclick="load(true);toast(\'جاري التحديث…\',1200)" aria-label="تحديث">'+ico('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')+'</button></div></header>';
+  h+='<section class="hero hm-hero"><div class="row" style="gap:12px">'+emblem(52)+'<div><p class="t">نظام مكافحة الحريق</p><p class="s">مراقبة ومتابعة أنظمة الحماية · قسم السلامة والأمن</p></div></div><div class="sep"></div>'+
    '<div class="row" style="gap:16px"><svg width="96" height="96" viewBox="0 0 92 92" role="img" aria-label="جاهزية النظام '+ready+'%"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+(ready>=90?'#3CCB7F':ready>=70?'#FFB020':'#FF5A5F')+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash+' 239" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">'+ready+'%</text></svg>'+
    '<div style="flex:1"><p style="margin:0;font-size:16px;font-weight:700">جاهزية النظام</p><p style="margin:4px 0 0;font-size:13px;line-height:1.6;color:#D6D3CD">'+(op.length?op.length+' مشكلة مفتوحة'+(vh?'، منها '+vh+' خطرها مرتفع جداً':''):'كل الأنظمة سليمة · ما فيه مشاكل مفتوحة')+'</p><p style="margin:6px 0 0;font-size:12px;color:#A9A6A0">'+realAssets().length+' عنصر تحت المراقبة</p></div></div><div style="height:6px"></div></section>';
-  h+='<form style="margin:14px 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · BLR 3 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
-  h+='<section style="margin:12px 16px 0" class="grid2">'+
+  h+='<form class="hm-search" style="margin:14px 16px 12px;position:relative" onsubmit="event.preventDefault();S.ui.aq=this.q.value;location.hash=\'#/assets\'"><label for="hq" class="sr">بحث عن عنصر</label><input id="hq" name="q" class="inp" enterkeyhint="search" placeholder="ابحث: لوب 3 جهاز 50 · BLR 3 · مولد 3" style="padding-left:52px"><button class="chip" style="position:absolute;left:4px;top:4px;height:38px;width:44px;padding:0;display:flex;align-items:center;justify-content:center" aria-label="بحث">'+ico(I_SEARCH)+'</button></form>';
+  h+='<section style="margin:12px 16px 0" class="grid2 hm-kpi">'+
    '<a class="kpi" href="#/issues"><span class="ki">'+ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>','#676561')+'</span><span class="muted" style="font-size:12px">مفتوحة</span><b>'+op.length+'</b></a>'+
    '<a class="kpi" href="#/issues?f=vh" style="background:#FDECEA;border-color:#F6CFCB"><span class="ki">'+ico('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>','#C8102E')+'</span><span style="font-size:12px;color:#8F1B12">مرتفع جداً</span><b style="color:#B42318">'+vh+'</b></a>'+
    '<a class="kpi" href="#/issues?f=late" style="background:#FFF4DE;border-color:#F3DDB0"><span class="ki">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>','#9A5B00')+'</span><span style="font-size:12px;color:#7A4700">متأخرة</span><b style="color:#9A5B00">'+late+'</b></a>'+
    '<a class="kpi" href="#/issues?f=parts" style="background:#E8F0FB;border-color:#C9DAF2"><span class="ki">'+ico('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>','#1D5FA8')+'</span><span style="font-size:12px;color:#174C87">بانتظار قطع غيار</span><b style="color:#1D5FA8">'+parts+'</b></a></section>';
-  h+='<section class="card vcard" style="margin-top:12px;padding:16px 18px"><div class="row" style="gap:12px"><span class="gi" style="background:var(--redbg)">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>','#C8102E')+'</span><div style="flex:1"><p style="margin:0;font-size:12px" class="muted">الزيارة الشهرية'+(nv.late?'':' الجاية')+'</p>'+
+  h+='<section class="card vcard hm-visit" style="margin-top:12px;padding:16px 18px"><div class="row" style="gap:12px"><span class="gi" style="background:var(--redbg)">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>','#C8102E')+'</span><div style="flex:1"><p style="margin:0;font-size:12px" class="muted">الزيارة الشهرية'+(nv.late?'':' الجاية')+'</p>'+
    '<p style="margin:2px 0 0;font-size:17px;font-weight:700">'+fd(nv.target)+' · <span style="color:'+(nv.late?'#C8102E':'#1F7A4D')+'">'+vtxt+'</span></p>'+
    '<p style="margin:2px 0 0;font-size:12px" class="muted">'+esc(setting('contractor',''))+' · الموعد '+vDay()+' من كل شهر (±'+vWin()+' أيام)</p></div></div>'+
    '<a href="#/visit/new" class="btn dark" style="margin-top:14px;height:46px;font-size:14px">سجّل نتيجة زيارة</a></section>';
-  h+='<h2>حالة أنظمة الحماية</h2><section class="card list" style="overflow:hidden">';
+  h+='<div class="hm-sys"><h2>حالة أنظمة الحماية</h2><section class="card list" style="overflow:hidden">';
   GROUPS.forEach(function(g){var w=worst[g.k],n=op.filter(function(i){return i.group===g.k;}).length,sub=(cnt[g.k]||0)+' عنصر';
     if(g.k==='FE'&&ext.length)sub+=' · تنتهي '+fd(ext[0]);
     h+='<a class="item row" style="gap:12px;display:flex" href="#/assets?g='+g.k+'"><span class="gi" style="background:'+(w?w.bg+'33':'var(--redbg)')+'">'+gIco(g.k,w?w.bg:'#C8102E')+'</span><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+g.name+'</p><p style="margin:0;font-size:12px" class="muted">'+sub+'</p></div>'+
     (w?'<span class="pill" style="background:'+w.bg+';color:'+w.fg+'">'+n+' مفتوحة</span>':'<span class="pill" style="background:#E7F4EC;color:#1F7A4D">سليم</span>')+'</a>';});
-  h+='</section>';
-  if(soon.length)h+='<section class="card pad" style="margin-top:12px;background:#FFF4DE;border-color:#F3DDB0"><p style="margin:0;font-size:14px;font-weight:600;color:#7A4700">'+soon.length+' عنصر ينتهي تاريخه خلال 60 يوم أو انتهى</p><a href="#/assets?f=exp" style="font-size:13px;color:#7A4700;text-decoration:underline">عرضها</a></section>';
+  h+='</section></div>';
+  if(soon.length)h+='<section class="card pad hm-soon" style="margin-top:12px;background:#FFF4DE;border-color:#F3DDB0"><p style="margin:0;font-size:14px;font-weight:600;color:#7A4700">'+soon.length+' عنصر ينتهي تاريخه خلال 60 يوم أو انتهى</p><a href="#/assets?f=exp" style="font-size:13px;color:#7A4700;text-decoration:underline">عرضها</a></section>';
   var recent=op.slice().sort(function(a,b){return lvByName(b.level).pen-lvByName(a.level).pen||String(b.created).localeCompare(String(a.created));}).slice(0,3);
-  h+='<div class="between" style="margin:22px 20px 8px"><h2 style="margin:0">أهم المشاكل المفتوحة</h2><a href="#/issues" style="font-size:13px;color:var(--red);font-weight:600">عرض الكل</a></div>';
+  h+='<div class="hm-rec"><div class="between hm-rech" style="margin:22px 20px 8px"><h2 style="margin:0">أهم المشاكل المفتوحة</h2><a href="#/issues" style="font-size:13px;color:var(--red);font-weight:600">عرض الكل</a></div>';
   h+=recent.length?recent.map(issueCard).join(''):'<p class="muted" style="text-align:center;font-size:13px">ما فيه مشاكل مفتوحة 👌</p>';
-  h+='<a class="fab" href="#/new">'+ico(I_PLUS,'#fff')+'مشكلة جديدة</a><div style="height:40px"></div>';
+  h+='</div><a class="fab" href="#/new">'+ico(I_PLUS,'#fff')+'مشكلة جديدة</a><div class="sp40" style="height:40px"></div>';
   return h;}
 function issueCard(i){
   var age=days(pd(i.created)||today(),pd(i.closed)||today());
@@ -533,7 +608,7 @@ function vIssues(){
    '<div class="row"><a href="#/rep/issues?f='+(qp('f')==='closed'?'closed':qp('f')==='late'?'late':qp('f')==='parts'?'parts':'open')+'" class="icon-btn" aria-label="تقرير PDF" title="تقرير PDF">'+ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>')+'</a><a href="#/new" class="icon-btn" style="background:var(--red);border:0" aria-label="مشكلة جديدة">'+ico(I_PLUS,'#fff')+'</a></div></header>';
   h+='<div style="margin:8px 16px 0;position:relative"><label for="iq" class="sr">بحث</label><input id="iq" class="inp" placeholder="ابحث برقم المشكلة أو كود العنصر" value="'+esc(S.ui.iq||'')+'" oninput="S.ui.iq=this.value;clearTimeout(S.ui.t);S.ui.t=setTimeout(function(){render();var e=$(\'#iq\');e.focus();e.setSelectionRange(e.value.length,e.value.length);},250)"></div>';
   h+='<div class="chips" style="margin:12px 16px 10px">'+IF.map(function(x){return '<a class="chip'+(x[0]===f?' on':'')+'" style="display:flex;align-items:center" href="#/issues?f='+x[0]+'">'+x[1]+' · '+all.filter(x[2]).length+'</a>';}).join('')+'</div>';
-  h+=list.length?list.map(issueCard).join(''):'<p class="muted" style="text-align:center;font-size:13px;padding:24px 0">ما فيه مشاكل بهذا الفلتر</p>';
+  h+=list.length?'<div class="cards">'+list.map(issueCard).join('')+'</div>':'<p class="muted" style="text-align:center;font-size:13px;padding:24px 0">ما فيه مشاكل بهذا الفلتر</p>';
   return h;}
 
 /* ---------------- new issue ---------------- */
@@ -718,8 +793,8 @@ function vReports(){
   var h='<header style="padding:24px 20px 6px"><h1>التقارير</h1><p style="margin:2px 0 0;font-size:13px" class="muted">تقارير رسمية PDF جاهزة للطباعة والإرسال</p></header>';
   var card=function(href,icon,t,en,d,meta){return '<a href="'+href+'" class="card" style="display:block;margin:0 16px 12px;padding:16px;text-decoration:none;color:inherit"><div style="display:flex;gap:14px;align-items:center"><span class="gi" style="width:52px;height:52px;background:var(--ink);flex:none">'+ico(icon,'#fff')+'</span><div style="flex:1;min-width:0"><p style="margin:0;font-size:16px;font-weight:700">'+t+'</p><p dir="ltr" style="margin:1px 0 0;font-size:11.5px;text-align:right;letter-spacing:.2px" class="muted">'+en+'</p></div></div><p style="margin:12px 0 0;font-size:13px;line-height:1.7;color:#55524D">'+d+'</p><div class="between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--soft)"><span class="muted" style="font-size:12px">'+meta+'</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--red)">'+ico('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','#C8102E')+'تصدير PDF</span></div></a>';};
   h+='<p class="lab" style="margin:12px 20px 8px">اختر التقرير</p>';
-  h+=card('#/rep/issues?f=open','<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>','تقرير المشكلات','Fire Protection Issues Report','قائمة المشاكل للمقاول: النظام والموقع، وصف المشكلة، المرحلة، والمهلة المطلوبة. تختار الحالة (مفتوحة · متأخرة · قطع غيار · مغلقة) والنظام، ومع الصور إذا تبي.',op.length+' مشكلة مفتوحة · '+all.length+' إجمالي');
-  h+=card('#/rep/status','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','تقرير حالة النظام','Fire Protection System Status Report','صورة كاملة عن الأنظمة: حالة كل نظام وعدد عناصره، المشاكل المفتوحة، آخر زيارة والزيارة القادمة، والعناصر القريبة من انتهاء الصلاحية.',realAssets().length+' عنصر · '+GROUPS.length+' أنظمة');
+  h+='<div class="rcards">'+card('#/rep/issues?f=open','<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>','تقرير المشكلات','Fire Protection Issues Report','قائمة المشاكل للمقاول: النظام والموقع، وصف المشكلة، المرحلة، والمهلة المطلوبة. تختار الحالة (مفتوحة · متأخرة · قطع غيار · مغلقة) والنظام، ومع الصور إذا تبي.',op.length+' مشكلة مفتوحة · '+all.length+' إجمالي');
+  h+=card('#/rep/status','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','تقرير حالة النظام','Fire Protection System Status Report','صورة كاملة عن الأنظمة: حالة كل نظام وعدد عناصره، المشاكل المفتوحة، آخر زيارة والزيارة القادمة، والعناصر القريبة من انتهاء الصلاحية.',realAssets().length+' عنصر · '+GROUPS.length+' أنظمة')+'</div>';
   h+='<p class="muted" style="margin:4px 20px 0;font-size:12px;line-height:1.7">التقارير بدون ألوان أو درجات خطورة · مع شعار مناف والتوقيعات تحت.</p>';
   return h;}
 function byDue(a,b){var c=(a.stage==='closed')-(b.stage==='closed');if(c)return c;if(a.stage==='closed')return String(b.closed).localeCompare(String(a.closed));return String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(a.created).localeCompare(String(b.created));}
