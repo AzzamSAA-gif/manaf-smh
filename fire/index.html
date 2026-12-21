@@ -137,6 +137,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 .rp-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rp-ph img{width:100%;height:120px;object-fit:cover;border:1px solid #A7A09A}
 .rep .ok,.rep .bad,.rep .warn{color:inherit;font-weight:700}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px;page-break-inside:avoid}.sg p{margin:0}.sg-h{font-size:12px;font-weight:700;color:#7A0C1C}.sg-h span{font-weight:500;color:#9A4A55;font-size:10px}.sg-n{font-size:12.5px;font-weight:700;margin-top:6px!important}.sg-t{font-size:11px;color:#55524D}.sg-l{display:flex;align-items:flex-end;gap:8px;font-size:10.5px;color:#55524D;margin-top:20px!important}.sg-l i{flex:1;border-bottom:1px dotted #8A847E;height:1px}
+.sg{grid-template-columns:minmax(0,360px)}.sg-l b{font-size:11.5px;color:#1a1a1a}.sg-img{margin-top:8px!important}.sg-img img{height:58px;width:auto;margin-bottom:-6px}
 .rtool{position:sticky;top:0;z-index:30;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
 @media print{html,body{background:#fff!important}.rep{zoom:1!important;width:auto!important;box-shadow:none;border-radius:0;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep tr{page-break-inside:avoid}.rp-sig,.rp-big{page-break-inside:avoid}.rtool{display:none!important}}
 @media print{body{padding:0;background:#fff}.noprint,nav.tabs,.fab{display:none!important}.rep{padding:0;max-width:none}@page{size:A4;margin:14mm}}
@@ -219,7 +220,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.2';
+var VERSION = '3.3';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -792,15 +793,15 @@ function vReport(id){
 
 
 /* ---------------- printable reports ---------------- */
-var SIGN={prep:['عزام سعيد اللهيبي','مدير إدارة السلامة والصحة المهنية'],appr:['م. عاصم تركستاني','مدير المصنع']};
+var SIGN={prep:['عزام سعيد اللهيبي','مدير إدارة السلامة والصحة المهنية'],img:'sign-azzam.png'};
 function rpHead(ar,en,no,type){var t=new Date();
   return '<table class="of-head"><tr><td class="of-logo" rowspan="2"><img src="manaf-logo.png" alt="Manaf"></td><td class="of-title" colspan="4"><span style="display:inline-flex;vertical-align:-7px;margin-left:8px">'+emblem(26)+'</span>'+ar+'<span class="en">'+en+'</span></td></tr>'+
    '<tr><td><span>النوع / Type</span><b>'+(type||'تقرير سلامة')+'</b></td><td><span>رقم التقرير / Report No.</span><b class="mono">'+no+'</b></td><td><span>الإصدار / المراجعة</span><b class="mono">01/00</b></td><td><span>تاريخ التقرير / Report Date</span><b>'+fd(t)+'</b></td></tr></table><div class="sp"></div>';}
 function rpSec(ar,en,cols){return '<tr><th colspan="'+(cols||1)+'" class="sec">'+ar+'<span class="en">'+en+'</span></th></tr>';}
 function th(ar,en,st){return '<th'+(st?' style="'+st+'"':'')+'>'+ar+'<span class="en">'+en+'</span></th>';}
-function rpSign(){var p=[setting('preparedBy',SIGN.prep[0]),setting('preparedTitle',SIGN.prep[1])],a=[setting('approvedBy',SIGN.appr[0]),setting('approvedTitle',SIGN.appr[1])];
-  var box=function(ar,en,n,t){return '<div class="sg-b"><p class="sg-h">'+ar+' <span>'+en+'</span></p><p class="sg-n">'+n+'</p><p class="sg-t">'+t+'</p><p class="sg-l">التوقيع / Signature<i></i></p><p class="sg-l">التاريخ / Date<i></i></p></div>';};
-  return '<div class="sg">'+box('الإعداد','Prepared by',p[0],p[1])+box('الاعتماد','Approved by',a[0],a[1])+'</div>';}
+function rpSign(){var n=setting('preparedBy',SIGN.prep[0]),t=setting('preparedTitle',SIGN.prep[1]);
+  return '<div class="sg"><div class="sg-b"><p class="sg-h">الإعداد والاعتماد <span>Prepared &amp; Approved by</span></p><p class="sg-n">'+esc(n)+'</p><p class="sg-t">'+esc(t)+'</p>'+
+   '<p class="sg-l sg-img">التوقيع / Signature<img src="'+SIGN.img+'" alt="توقيع"></p><p class="sg-l">التاريخ / Date<b>'+fd(new Date())+'</b></p></div></div>';}
 function rpFoot(no){var t=new Date();return '<div class="rp-foot"><span>شركة مناف للصناعات الغذائية | قسم السلامة والأمن | نموذج خاضع للتحكم</span><span>تقرير إلكتروني من نظام مكافحة الحريق — '+no+' · أُنشئ '+fd(t)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)+'</span></div>';}
 function rpNo(pfx){var t=today();return pfx+'-'+t.getFullYear()+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2);}
 function rpLvl(i){var L=lvByName(i.level);return '<span class="rp-pill" style="background:'+L.bg+';color:'+L.fg+'">'+esc(i.level)+' · '+i.score+'</span>';}
