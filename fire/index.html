@@ -219,7 +219,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '3.1';
+var VERSION = '3.2';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -542,16 +542,33 @@ function vLogin(){return '<div class="login">'+emblem(76)+'<h1 style="margin-top
 function doLogin(b){var v=$('#pin').value.trim();if(!v)return;S.pin=v;busy(b,true);api('ping').then(function(){localStorage.setItem('firePin',v);return load();}).catch(function(e){S.pin='';busy(b,false);toast(e.message==='PIN'?'الرمز غير صحيح':'تعذر الاتصال');});}
 
 /* ---------------- home ---------------- */
+var SCHED_ID='VISIT-SCHED';
+function visitSched(ym){var L=(S.data.log||[]),r=null;for(var i=0;i<L.length;i++){var x=L[i];if(x.issueId===SCHED_ID&&String(x.note||'').indexOf(ym+'|')===0)r=String(x.note).split('|')[1]||null;}return r?pd(r):null;}
 function nextVisitInfo(){
   var t=today(),vs=S.data.visits||[],ym=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);};
   var doneThis=vs.some(function(v){return String(v.date).slice(0,7)===ym(t);});
-  var thisV=new Date(t.getFullYear(),t.getMonth(),vDay()),late=false,target;
-  if(doneThis)target=new Date(t.getFullYear(),t.getMonth()+1,vDay());
-  else if(t<=addDays(thisV,vWin()))target=thisV;
-  else{target=thisV;late=true;}
+  var thisV=new Date(t.getFullYear(),t.getMonth(),vDay()),late=false,target,base;
+  if(doneThis)base=new Date(t.getFullYear(),t.getMonth()+1,vDay());else base=thisV;
+  var cyc=ym(base),ov=visitSched(cyc);
   var last=vs.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));})[0];
+  if(ov){target=ov;late=!doneThis&&t>ov;return {target:target,late:late,inWin:false,d:days(t,target),last:last,base:base,moved:true,cyc:cyc};}
+  target=base;
+  if(!doneThis&&t>addDays(thisV,vWin()))late=true;
   var inWin=!doneThis&&t>=addDays(thisV,-vWin())&&t<=addDays(thisV,vWin());
-  return {target:target,late:late,inWin:inWin,d:days(t,target),last:last};}
+  return {target:target,late:late,inWin:inWin,d:days(t,target),last:last,base:base,moved:false,cyc:cyc};}
+function openSched(){var nv=nextVisitInfo();
+  var m=document.createElement('div');m.className='modal';m.id='ptm';m.onclick=function(e){if(e.target===m)closePT();};
+  m.innerHTML='<div class="sheet" style="padding:16px"><div style="width:40px;height:4px;border-radius:2px;background:#D6D3CD;margin:0 auto 12px"></div>'+
+   '<div class="between"><b style="font-size:17px">تغيير موعد الزيارة</b><button class="chip" style="height:34px" onclick="closePT()">إغلاق</button></div>'+
+   '<p class="muted" style="margin:8px 0 14px;font-size:13px;line-height:1.7">زيارة شهر '+MONTHS[nv.base.getMonth()]+' · موعدها الأساسي '+fd(nv.base)+(nv.moved?' · <b style="color:var(--ink)">معدّل حالياً إلى '+fd(nv.target)+'</b>':'')+'</p>'+
+   '<label for="sd" style="display:block;font-size:12px;margin-bottom:4px" class="muted">الموعد الجديد</label><input id="sd" class="inp" type="date" value="'+iso(nv.target)+'">'+
+   '<label for="sr" style="display:block;font-size:12px;margin:12px 0 4px" class="muted">السبب (اختياري)</label><input id="sr" class="inp" placeholder="مثلاً: طلب المقاول التأجيل">'+
+   '<button class="btn" style="margin-top:16px" onclick="saveSched(this,\''+nv.cyc+'\')">حفظ الموعد</button>'+
+   (nv.moved?'<button class="btn sec" style="margin-top:10px" onclick="saveSched(this,\''+nv.cyc+'\',true)">رجّعه للموعد الأساسي ('+fd(nv.base)+')</button>':'')+'</div>';
+  document.body.appendChild(m);document.body.style.overflow='hidden';}
+function saveSched(btn,cyc,reset){var d=reset?'':($('#sd').value||'');if(!reset&&!d){toast('اختر التاريخ');return;}
+  var why=reset?'':($('#sr').value||'').trim();busy(btn,true);
+  api('addNote',{id:SCHED_ID,note:cyc+'|'+d+(why?'|'+why:'')}).then(function(){closePT();toast(reset?'رجع للموعد الأساسي':'تم تغيير الموعد إلى '+fd(pd(d)));return load(true);}).catch(function(e){busy(btn,false);toast('تعذر الحفظ: '+e.message);});}
 function vHome(){
   var op=openIssues(),pen=0,worst={};
   op.forEach(function(i){var l=lvByName(i.level);pen+=l.pen;var g=i.group||'';if(!worst[g]||l.pen>worst[g].pen)worst[g]=l;});
@@ -559,6 +576,7 @@ function vHome(){
   var late=op.filter(isLate).length,parts=op.filter(isParts).length;
   var rc=ready>=90?'#1F7A4D':ready>=70?'#D98A00':'#B42318',dash=Math.round(239*ready/100);
   var nv=nextVisitInfo(),vtxt=nv.late?'متأخرة '+plural(-nv.d)+' عن موعدها':nv.inWin?'ضمن نافذة الزيارة الحين':(nv.d===0?'اليوم':'بعد '+plural(nv.d));
+  var mvNote=nv.moved?'موعد معدّل · الأساسي كان '+fd(nv.base):'';
   var cnt={};realAssets().forEach(function(a){cnt[a.group]=(cnt[a.group]||0)+1;});
   var ext=S.data.assets.filter(function(a){return a.expiry;}).map(function(a){return pd(a.expiry);}).sort(function(a,b){return a-b;});
   var soon=S.data.assets.filter(function(a){var e=pd(a.expiry);return e&&days(today(),e)<=60;});
@@ -575,8 +593,8 @@ function vHome(){
    '<a class="kpi" href="#/issues?f=parts" style="background:#E8F0FB;border-color:#C9DAF2"><span class="ki">'+ico('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>','#1D5FA8')+'</span><span style="font-size:12px;color:#174C87">بانتظار قطع غيار</span><b style="color:#1D5FA8">'+parts+'</b></a></section>';
   h+='<section class="card vcard hm-visit" style="margin-top:12px;padding:16px 18px"><div class="row" style="gap:12px"><span class="gi" style="background:var(--redbg)">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>','#C8102E')+'</span><div style="flex:1"><p style="margin:0;font-size:12px" class="muted">الزيارة الشهرية'+(nv.late?'':' الجاية')+'</p>'+
    '<p style="margin:2px 0 0;font-size:17px;font-weight:700">'+fd(nv.target)+' · <span style="color:'+(nv.late?'#C8102E':'#1F7A4D')+'">'+vtxt+'</span></p>'+
-   '<p style="margin:2px 0 0;font-size:12px" class="muted">'+esc(setting('contractor',''))+' · الموعد '+vDay()+' من كل شهر (±'+vWin()+' أيام)</p></div></div>'+
-   '<a href="#/visit/new" class="btn dark" style="margin-top:14px;height:46px;font-size:14px">سجّل نتيجة زيارة</a></section>';
+   '<p style="margin:2px 0 0;font-size:12px" class="muted">'+esc(setting('contractor',''))+' · '+(mvNote||'الموعد '+vDay()+' من كل شهر (±'+vWin()+' أيام)')+'</p></div></div>'+
+   '<div class="row" style="margin-top:14px;gap:8px"><a href="#/visit/new" class="btn dark" style="height:46px;font-size:14px;flex:1">سجّل نتيجة زيارة</a><button class="btn sec" style="height:46px;font-size:14px;width:auto;padding:0 16px;flex:none" onclick="openSched()">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>')+'تغيير الموعد</button></div></section>';
   h+='<div class="hm-sys"><h2>حالة أنظمة الحماية</h2><section class="card list" style="overflow:hidden">';
   GROUPS.forEach(function(g){var w=worst[g.k],n=op.filter(function(i){return i.group===g.k;}).length,sub=(cnt[g.k]||0)+' عنصر';
     if(g.k==='FE'&&ext.length)sub+=' · تنتهي '+fd(ext[0]);
@@ -716,7 +734,7 @@ function saveRisk(btn,id){var r=S.ui.rk,score=r.s*r.l,L=lv(score);busy(btn,true)
 function vVisits(){
   var nv=nextVisitInfo(),vs=(S.data.visits||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
   var h='<header style="padding:24px 20px 8px"><h1>الزيارات الشهرية</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+esc(setting('contractor',''))+' · '+vDay()+' من كل شهر (±'+vWin()+' أيام)</p></header>';
-  h+='<section class="card pad" style="margin-top:8px"><p style="margin:0;font-size:12px" class="muted">'+(nv.late?'زيارة هذا الشهر متأخرة':'الزيارة الجاية')+'</p><p style="margin:2px 0 12px;font-size:17px;font-weight:600;color:'+(nv.late?'#B42318':'inherit')+'">'+fd(nv.target)+'</p><a class="btn" href="#/visit/new">سجّل نتيجة زيارة</a></section>';
+  h+='<section class="card pad" style="margin-top:8px"><p style="margin:0;font-size:12px" class="muted">'+(nv.late?'زيارة هذا الشهر متأخرة':'الزيارة الجاية')+'</p><p style="margin:2px 0 '+(nv.moved?'2px':'12px')+';font-size:17px;font-weight:600;color:'+(nv.late?'#B42318':'inherit')+'">'+fd(nv.target)+'</p>'+(nv.moved?'<p class="muted" style="margin:0 0 12px;font-size:12px">موعد معدّل · الأساسي كان '+fd(nv.base)+'</p>':'')+'<div class="row" style="gap:8px"><a class="btn" style="flex:1" href="#/visit/new">سجّل نتيجة زيارة</a><button class="btn sec" style="width:auto;padding:0 16px;flex:none" onclick="openSched()">'+ico('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>')+'تغيير الموعد</button></div></section>';
   h+='<p class="lab">الزيارات السابقة</p>';
   h+=vs.length?'<section class="card list" style="overflow:hidden">'+vs.map(function(v){var r={};try{r=JSON.parse(v.results||'{}');}catch(e){}var fl=Object.keys(r).filter(function(k){return r[k]&&r[k].flag;}).length;
     return '<a class="item between" href="#/report/'+encodeURIComponent(v.id)+'"><div><p style="margin:0;font-size:14px;font-weight:600">'+fd(v.date)+'</p><p style="margin:0;font-size:12px" class="muted">'+esc(v.technician||'—')+' · ضغط الخط '+esc(v.linePressure||'—')+' بار</p></div><span class="pill" style="'+(fl?'background:#FFF4DE;color:#7A4700':'background:#E7F4EC;color:#1F7A4D')+'">'+(fl?fl+' ملاحظة':'كله سليم')+'</span></a>';}).join('')+'</section>'
