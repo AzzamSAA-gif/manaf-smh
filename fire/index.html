@@ -260,7 +260,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '5.0';
+var VERSION = '5.1';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -964,7 +964,7 @@ function vRepIssues(){
     '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px"><input type="checkbox" '+(ph?'checked':'')+' onchange="location.replace(\''+url({ph:ph?'':'1'})+'\')" style="width:18px;height:18px;accent-color:#C8102E">مع الصور (قبل وبعد)</label>';
   var no=rpNo('FPI'),late=list.filter(isLate).length,closedN=list.filter(function(i){return i.stage==='closed';}).length;
   var h=rpTool('#/reports',tools)+'<div class="rep">'+rpHead('تقرير مشكلات نظام مكافحة الحريق','Fire Protection Issues Report',no);
-  h+='<table class="rp-big">'+rpSec('ملخص · '+cur[1]+' · '+(g?groupName(g):'كل الأنظمة'),'Summary · '+RF_EN[cur[0]],4)+'<tr><td>عدد المشاكل<span class="en">Total</span><b>'+list.length+'</b></td><td>متأخرة عن المهلة<span class="en">Overdue</span><b>'+late+'</b></td><td>بانتظار قطع غيار<span class="en">Awaiting Parts</span><b>'+list.filter(isParts).length+'</b></td><td>مغلقة<span class="en">Closed</span><b>'+closedN+'</b></td></tr></table><div class="sp"></div>';
+  h+='<table class="rp-big">'+rpSec('ملخص','Summary',4)+'<tr><td>عدد المشاكل<span class="en">Total</span><b>'+list.length+'</b></td><td>متأخرة عن المهلة<span class="en">Overdue</span><b>'+late+'</b></td><td>بانتظار قطع غيار<span class="en">Awaiting Parts</span><b>'+list.filter(isParts).length+'</b></td><td>مغلقة<span class="en">Closed</span><b>'+closedN+'</b></td></tr></table><div class="sp"></div>';
   if(!ph)h+='<table>'+rpSec('قائمة المشاكل','Issues List',6)+(list.length?issueHead()+issueRows(list,true):'<tr><td colspan="6" class="c">لا توجد مشاكل بهذا التصنيف / No issues</td></tr>')+'</table>';
   else h+='<table>'+rpSec('قائمة المشاكل مع الصور','Issues with Photos',1)+'</table>'+list.map(function(i,ix){var a=i.asset?assetBy(i.asset):null;
       return '<table style="margin-top:-1px;page-break-inside:avoid"><tr><td style="width:60%"><b>'+(ix+1)+'. <span class="mono">'+esc(i.id)+'</span></b> · '+esc(groupName(i.group))+(i.asset?' · <b class="mono">'+esc(i.asset)+'</b>':'')+(a?'<span class="en">'+esc(a.type)+' · '+esc(a.group==='FE'?locAr(a):a.location)+'</span>':'')+'</td><td style="width:40%">'+STAGES[i.stage]+'</td></tr>'+
