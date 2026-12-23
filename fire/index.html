@@ -278,7 +278,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '5.3';
+var VERSION = '5.4';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -751,7 +751,7 @@ var IF=[['all','المفتوحة',function(i){return i.stage!=='closed';}],['vh'
  ['late','متأخرة',isLate],['parts','قطع غيار',function(i){return i.stage!=='closed'&&isParts(i);}],['closed','مغلقة',function(i){return i.stage==='closed';}]];
 function vIssues(){
   var f=qp('f')||'all',q=(S.ui.iq||'').trim().toLowerCase(),all=S.data.issues||[],cur=IF.filter(function(x){return x[0]===f;})[0]||IF[0];
-  var list=all.filter(cur[2]).filter(function(i){return !q||(i.id+' '+i.asset+' '+i.title+' '+i.assetLabel).toLowerCase().indexOf(q)>=0;})
+  var list=all.filter(cur[2]).filter(function(i){return !q||(i.id+' '+i.asset+' '+i.title+' '+liveLabel(i)).toLowerCase().indexOf(q)>=0;})
    .sort(function(a,b){return f==='closed'?String(b.closed).localeCompare(String(a.closed)):(lvByName(b.level).pen-lvByName(a.level).pen||String(a.created).localeCompare(String(b.created)));});
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المشاكل</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+openIssues().length+' مفتوحة · '+all.filter(function(i){return i.stage==='closed';}).length+' مغلقة</p></div>'+
    '<div class="row"><a href="#/rep/issues?f='+(qp('f')==='closed'?'closed':qp('f')==='late'?'late':qp('f')==='parts'?'parts':'open')+'" class="icon-btn" aria-label="تقرير PDF" title="تقرير PDF">'+ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>')+'</a><a href="#/new" class="icon-btn" style="background:var(--red);border:0" aria-label="مشكلة جديدة">'+ico(I_PLUS,'#fff')+'</a></div></header>';
@@ -761,12 +761,60 @@ function vIssues(){
   return h;}
 
 /* ---------------- new issue ---------------- */
+/* ---------------- linked devices · panel messages ---------------- */
+function noteSegs(a){return String(a&&a.note||'').split(/\s*·\s*/).filter(Boolean);}
+function linkedDevs(id){return S.data.assets.filter(function(a){return !isLoop(a)&&noteSegs(a).indexOf(id)>=0;});}
+function liveLabel(i){var a=i.asset?assetBy(i.asset):null;return a?(a.type+' · '+(a.group==='FE'?locAr(a):a.location)):(i.assetLabel||'');}
+function devRange(devs){var by={};devs.forEach(function(a){var m=a.code.match(/^FA-L(\d)-D(\d+)$/);if(m)(by[m[1]]=by[m[1]]||[]).push(+m[2]);});
+  return Object.keys(by).map(function(l){var n=by[l].sort(function(x,y){return x-y;}),o=[],st=n[0],pv=n[0];for(var k=1;k<=n.length;k++){if(n[k]!==pv+1){o.push(st===pv?st:st+'–'+pv);st=n[k];}pv=n[k];}return 'لوب '+l+': '+o.join('، ');}).join(' · ');}
+function runSeq(items,fn,label){return new Promise(function(res,rej){var i=0,done=0,act=0,N=items.length,err=false;if(!N)return res();
+  function next(){while(!err&&act<4&&i<N){(function(it){act++;fn(it).then(function(){act--;done++;toast(label+' '+done+' / '+N);if(done===N)res();else next();}).catch(function(e){if(!err){err=true;rej(e);}});})(items[i++]);}}next();});}
+function devSave(a,f){return api('saveAsset',{asset:Object.assign({},a,f),update:true});}
+function markDevs(devs,id,tag){return runSeq(devs,function(a){var sg=noteSegs(a);if(sg.indexOf(id)<0){if(tag)sg.push(tag);sg.push(id);}return devSave(a,{status:'عطل',note:sg.join(' · ')});},'ربط الأجهزة');}
+function releaseDevs(btn,id){var devs=linkedDevs(id),open=openIssues().map(function(i){return i.id;});busy(btn,true);
+  runSeq(devs,function(a){var sg=noteSegs(a),k=sg.indexOf(id);if(k>=0){sg.splice(k,1);if(k>0&&!/[\u0600-\u06FF]/.test(sg[k-1])&&!/^ISS-\d+$/.test(sg[k-1]))sg.splice(k-1,1);}
+    var still=sg.some(function(x){return open.indexOf(x)>=0;});return devSave(a,{status:still?a.status:'سليم',note:sg.join(' · ')});},'إرجاع الأجهزة')
+  .then(function(){return api('addNote',{id:id,note:'رجعت '+devs.length+' جهاز سليم ('+devRange(devs)+')'});})
+  .then(function(){toast('رجعت '+devs.length+' جهاز سليم');return load(true);}).catch(function(e){busy(btn,false);toast('تعذر: '+e.message);});}
+function linkedBox(i){var devs=linkedDevs(i.id);if(!devs.length)return '';var bad=devs.filter(function(a){return a.status!=='سليم';}).length,lm=devs[0].code.match(/^FA-L(\d)/),fl=lm&&mapHasLoop(lm[1]);
+  var h='<p class="lab">الأجهزة المرتبطة بالمشكلة</p><section class="card pad"><div class="between"><b style="font-size:15px">'+devs.length+' جهاز</b><span class="pill" style="background:'+(bad?'var(--redbg)':'#E7F4EC')+';color:'+(bad?'#B42318':'#14583A')+'">'+(bad?bad+' عطل':'كلها سليمة')+'</span></div>'+
+   '<p style="margin:6px 0 0;font-size:13px;line-height:1.7" class="muted">'+esc(devRange(devs))+'</p>';
+  if(fl)h+='<a class="btn sec" style="margin-top:10px" href="#/map?f='+fl+'&loop='+lm[1]+'">الأجهزة على الخريطة</a>';
+  if(i.stage==='closed'&&bad)h+='<button class="btn" style="margin-top:10px;background:#1F7A4D" onclick="releaseDevs(this,\''+i.id+'\')">المشكلة انقفلت · رجّع الـ '+bad+' جهاز سليم</button>';
+  else if(bad)h+='<p style="margin:8px 0 0;font-size:12px" class="muted">لما تقفل المشكلة يطلع لك زر يرجّعها كلها سليم بضغطة.</p>';
+  return h+'</section>';}
+function dupWarn(a){if(!a)return '';var lp=(a.code.match(/^FA-L(\d)/)||[])[1];
+  var L=openIssues().filter(function(i){return i.asset===a.code||(lp&&!isLoop(a)&&i.asset==='FA-L'+lp)||(!isLoop(a)&&linkedDevs(i.id).some(function(d){return d.code===a.code;}));});
+  if(!L.length)return '';
+  return '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF4E5;border:1px solid #F5C98B;font-size:12.5px;line-height:1.7"><b style="color:#8A4B00">⚠ فيه مشكلة مفتوحة على '+(isLoop(a)?'نفس اللوب':'نفس الجهاز أو لوبه')+'</b>'+
+   L.map(function(i){return '<a href="#/issue/'+encodeURIComponent(i.id)+'" style="display:block;color:inherit"><b>'+esc(i.id)+'</b> · '+esc(issueType(i)?(issueType(i).en||issueType(i).ar):i.title)+'</a>';}).join('')+'<span class="muted">تأكد إنها مو نفس المشكلة قبل الحفظ.</span></div>';}
+function pmNorm(x){return String(x||'').toLowerCase().replace(/\bat card x\b/g,'').replace(/\bx\b/g,'').replace(/[^a-z0-9\/ ]+/g,' ').replace(/\s+/g,' ').trim();}
+function parsePanel(msg){var q=normQ(msg),r={},m;
+  m=q.match(/(?:loop|lp|card|لوب|لووب)\s*[:#-]?\s*(\d)(?!\d)/)||q.match(/(?:^|[^a-z])l\s*(\d)(?!\d)/);if(m)r.loop=m[1];
+  m=q.match(/(?:device|dev|address|addr|جهاز|عنوان)\s*[:#-]?\s*(\d{1,3})(?!\d)/)||q.match(/(?:^|[^a-z])d\s*(\d{1,3})(?!\d)/);if(m)r.dev=+m[1];
+  if(!r.loop||!r.dev){var c=parseCode(msg);if(c&&/^FA-L\d-D/.test(c)){r.loop=c.charAt(4);r.dev=+c.slice(-3);}}
+  return r;}
+function bestPT(key,msg){var nm=pmNorm(msg),b=null;(PTYPES[key]||[]).forEach(function(x){if(!x[0])return;var e=pmNorm(x[0]);if(e&&nm.indexOf(e)>=0&&(!b||e.length>b.e.length))b={x:x,e:e};});return b&&b.x;}
+function applyPanel(){var n=S.ui.n,el=$('#pm'),msg=(el?el.value:n.pm||'').trim();n.pm=msg;if(!msg){toast('الصق أو اكتب رسالة اللوحة');return;}
+  var r=parsePanel(msg),code=r.loop?(r.dev?'FA-L'+r.loop+'-D'+pad(r.dev):'FA-L'+r.loop):(/panel|mains|battery|charger|earth|system fault/i.test(msg)?'FA-PNL':''),a=code?assetBy(code):null;
+  if(r.loop&&r.dev&&!a)toast('لوب '+r.loop+' جهاز '+r.dev+' مو موجود في السجل');
+  if(a){n.asset=a.code;n.group='FA';}else n.group='FA';
+  var x=bestPT(ptKey(n,a),msg);
+  if(!x&&a&&!isLoop(a)&&r.loop){var y=bestPT('FA_LOOP',msg),L2=assetBy('FA-L'+r.loop);if(y&&L2){x=y;n.asset=L2.code;n.title='عند جهاز '+r.dev+' ('+a.location+')';a=L2;}}
+  if(x){n.type=ptLabel(x);n.s=x[2];n.l=x[3];n.mk=null;}
+  if(!n.desc)n.desc='رسالة اللوحة: '+msg;
+  if(!a&&!x){toast('ما قدرت أقرأها · اكتب مثل: Lost Device Loop 4 Device 26');}else toast('تم: '+(a?a.code:'—')+(x?' · '+x[0]:''));
+  render();}
 function vNew(code){
   var n=S.ui.n;if(!n||n.fresh!==location.hash){n=S.ui.n={fresh:location.hash,asset:code||'',q:'',src:'ملاحظة يومية',type:'',tq:'',title:'',desc:'',s:3,l:2,photo:''};}
   var a=n.asset?assetBy(n.asset):null,score=n.s*n.l,L=lv(score);
   var h=hdr('مشكلة جديدة','تسجيل سريع · أي وقت','#/issues');
+  if(!a||n.pm)h+='<p class="lab">رسالة شاشة اللوحة · اختياري</p><div class="card pad"><div class="row"><label for="pm" class="sr">رسالة اللوحة</label><input id="pm" class="inp" dir="ltr" style="text-align:left" placeholder="Lost Device · Loop 4 · Device 26" value="'+esc(n.pm||'')+'" onkeydown="if(event.key===\'Enter\')applyPanel()"><button class="btn dark" style="width:84px;flex:none" onclick="applyPanel()">اقرأ</button></div><p class="muted" style="margin:6px 2px 0;font-size:12px;line-height:1.6">اكتب أو الصق رسالة اللوحة، ويعبّي لك الجهاز ونوع المشكلة.</p></div>';
   h+='<p class="lab">العنصر</p><div class="card pad">';
-  if(a){h+='<div class="row" style="padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg)"><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+esc(a.code)+' · '+esc(a.type)+'</p><p style="margin:0;font-size:12px" class="muted">'+esc(a.system)+' · '+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</p></div><button class="chip" onclick="S.ui.n.asset=\'\';render()">تغيير</button></div>';}
+  if(a){h+='<div class="row" style="padding:10px 12px;border-radius:12px;border:1.5px solid var(--red);background:var(--redbg)"><div style="flex:1;min-width:0"><p style="margin:0;font-size:14px;font-weight:600">'+esc(a.code)+' · '+esc(a.type)+'</p><p style="margin:0;font-size:12px" class="muted">'+esc(a.system)+' · '+esc(a.location)+(a.detail?' · '+esc(a.detail):'')+'</p></div><button class="chip" onclick="S.ui.n.asset=\'\';render()">تغيير</button></div>'+dupWarn(a);
+    if(isLoop(a)){var mx=loopDev(a.code.slice(-1));if(!n.mk||!n.mk.touched)n.mk={on:/Lost Device|Loop stopped|Slave devices lost|disabled/i.test(n.type||''),from:(n.mk&&n.mk.from)||1,to:(n.mk&&n.mk.to)||mx};
+      h+='<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)"><label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" '+(n.mk.on?'checked':'')+' onchange="S.ui.n.mk.on=this.checked;S.ui.n.mk.touched=1;render()"> علّم أجهزة اللوب "عطل" وتنربط بالمشكلة</label>'+
+       (n.mk.on?'<div class="row" style="margin-top:8px;font-size:13px">من جهاز <input class="inp" type="number" min="1" max="'+mx+'" style="width:72px;height:38px" value="'+n.mk.from+'" oninput="S.ui.n.mk.from=+this.value;S.ui.n.mk.touched=1"> إلى <input class="inp" type="number" min="1" max="'+mx+'" style="width:72px;height:38px" value="'+n.mk.to+'" oninput="S.ui.n.mk.to=+this.value;S.ui.n.mk.touched=1"></div><p class="muted" style="margin:6px 0 0;font-size:11.5px">ولما تقفل المشكلة ترجّعها سليمة بضغطة.</p>':'')+'</div>';}}
   else{h+='<label for="aq" class="sr">ابحث بالكود أو الموقع</label><input id="aq" class="inp" placeholder="مثل: لوب 2 جهاز 45 · BLR 3 · غرفة المضخات" value="'+esc(n.q)+'" oninput="S.ui.n.q=this.value;assetResults()"><div id="ares"></div>'+
      '<p style="margin:8px 4px 0;font-size:12px" class="muted">أو اختر النظام بدون عنصر محدد:</p><div class="chips" style="margin-top:6px">'+GROUPS.map(function(g){return '<button class="chip'+(n.group===g.k?' on':'')+'" onclick="S.ui.n.group=\''+g.k+'\';render()">'+g.name+'</button>';}).join('')+'</div>'+loopPick(n);}
   h+='</div>';
@@ -807,7 +855,12 @@ function saveNew(btn){
   var p=n.photo?uploadPhoto(n.photo,'before-'+Date.now()+'.jpg'):Promise.resolve('');
   p.then(function(url){return api('createIssue',{issue:{source:n.src,asset:a?a.code:'',assetLabel:a?(a.type+' · '+a.location):'',group:a?a.group:n.group,title:tt,description:n.desc.trim(),
     severity:n.s,likelihood:n.l,score:score,level:L.name,due:dueFor(L.name,created),photoBefore:url}});})
-  .then(function(r){S.ui.n=null;toast('تم حفظ '+r.id);return load(true).then(function(){location.replace('#/issue/'+r.id);});})
+  .then(function(r){var mk=n.mk,lp=a&&isLoop(a)?a.code.slice(-1):'';
+    var go=function(){S.ui.n=null;toast('تم حفظ '+r.id);return load(true).then(function(){location.replace('#/issue/'+r.id);});};
+    if(!lp||!mk||!mk.on)return go();
+    var f=Math.max(1,mk.from||1),t2=Math.min(loopDev(lp),mk.to||loopDev(lp)),devs=S.data.assets.filter(function(d){var m=d.code.match(/^FA-L(\d)-D(\d+)$/);return m&&m[1]===lp&&+m[2]>=f&&+m[2]<=t2;});
+    var x=PTYPES.FA_LOOP.filter(function(y){return ptLabel(y)===n.type;})[0];
+    return markDevs(devs,r.id,x&&x[0]?x[0].replace(/\s*at card x/i,''):'').then(go);})
   .catch(function(e){busy(btn,false);toast('ما انحفظت: '+e.message);});}
 
 /* ---------------- issue detail ---------------- */
@@ -829,6 +882,7 @@ function vIssue(id){
   var st=function(label,idx,note,isLast){var s=idx<pos?'done':idx===pos?'cur':'todo';
     return '<div class="step"><div class="c"><span class="b" style="'+(s==='done'?'background:#1F7A4D;color:#fff':s==='cur'?'background:#B42318;color:#fff':'background:#fff;color:#6F6A62;border:1.5px solid #D6D2CB')+'">'+(s==='done'?'✓':'')+'</span>'+(isLast?'':'<span class="l" style="background:'+(s==='done'?'#1F7A4D':'#E6E3DD')+'"></span>')+'</div><div style="flex:1;padding-bottom:14px"><p style="margin:2px 0 0;font-size:14px;font-weight:600;color:'+(s==='todo'?'#6F6A62':'inherit')+'">'+label+'</p>'+(note||'')+'</div></div>';};
   if(i.asset){var ml=mapLink(i.asset,'وين الجهاز؟ وريني مكانه على الخريطة'),lm2=String(i.asset).match(/^FA-L(\d)$/);if(!ml&&lm2&&mapHasLoop(lm2[1]))ml='<a class="btn sec" style="margin-top:8px" href="#/map?f='+mapHasLoop(lm2[1])+'&loop='+lm2[1]+'">اللوب على الخريطة</a>';if(ml)h+='<div style="margin:10px 16px 0">'+ml+'</div>';}
+  h+=linkedBox(i);
   h+='<p class="lab">مراحل المتابعة</p><section class="card" style="padding:16px 16px 4px">';
   h+=st('جديدة',0,'')+st('مبلّغ بها المقاول',1,'');
   if(usedParts||pos<2){
