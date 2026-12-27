@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '6.7';
+var VERSION = '6.8';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -1181,7 +1181,14 @@ function vAssetEdit(code){var a=assetBy(code);if(!a)return hdr('غير موجو�
   return h;}
 function aePfx(){var e=S.ui.ae,c=e.code;if(/^(HC|EL|ES)-/.test(c)&&e._area){var mp=mapPos(c);return c.split('-')[0]+'-'+e._area+'-'+(EX_FL[mp?mp.f:'GF']||'GF')+'-';}return c.replace(/\d+$/,'');}
 function aeCode(){var e=S.ui.ae,pfx=aePfx(),n=e._num||0;if(!n)return e.code;return pfx+(n<10?'0':'')+n;}
-function aePrev(){var p=$('#ae_cprev');if(!p)return;var c=aeCode(),e=S.ui.ae;p.innerHTML=c===e.code?'الكود: <b dir="ltr">'+esc(c)+'</b>':'الكود الجديد: <b dir="ltr" style="color:#B42318">'+esc(c)+'</b>'+(assetBy(c)?' · <span style="color:#B42318">مستخدم لجهاز ثاني</span>':'');}
+function aePrev(){var p=$('#ae_cprev');if(!p)return;var c=aeCode(),e=S.ui.ae;p.innerHTML=c===e.code?'الكود: <b dir="ltr">'+esc(c)+'</b>':'الكود الجديد: <b dir="ltr" style="color:#B42318">'+esc(c)+'</b>'+(assetBy(c)?'<br><span style="color:#B42318">هذا الرقم مستخدم لـ '+esc(c)+' · '+esc(assetBy(c).location||'')+'</span><br><button type="button" class="btn sec" style="height:38px;font-size:13px;margin-top:6px" onclick="aeSwap(this)">⇄ بدّل الرقمين بين الجهازين</button>':'');}
+function aeFields(){var e=S.ui.ae,f={};['type','location','detail','specs','inspection','expiry','note'].forEach(function(k){f[k]=String(e[k]||'').trim();});if(/^(HC|EL|ES)-/.test(e.code)&&e._area)f.detail=e._area+' — '+FE_AREAS[e._area]+(f.detail?' · '+f.detail:'');return f;}
+function aeSwap(btn){var e=S.ui.ae,a=assetBy(e.code),c=aeCode(),b=assetBy(c);if(!a||!b||a.code===b.code)return;var f=aeFields();if(!f.type||!f.location){toast('النوع والموقع لازم');return;}
+  if((S.data.issues||[]).some(function(i){return i.asset===a.code||i.asset===b.code;})){toast('ما ينفع التبديل: واحد منهم عليه مشاكل مسجلة');return;}
+  var pa=mapPos(a.code),pb=mapPos(b.code);busy(btn,true);
+  api('saveAsset',{asset:Object.assign({},a,f,{code:b.code}),update:true}).then(function(){return api('saveAsset',{asset:Object.assign({},b,{code:a.code}),update:true});})
+  .then(function(){return pa?api('addNote',{id:'MAP-POS',note:b.code+'|'+pa.f+'|'+pa.p[0]+'|'+pa.p[1]}):null;}).then(function(){return pb?api('addNote',{id:'MAP-POS',note:a.code+'|'+pb.f+'|'+pb.p[0]+'|'+pb.p[1]}):null;})
+  .then(function(){return load(true);}).then(function(){toast('تم التبديل: الجهاز صار '+b.code);S.ui.ae=null;location.replace('#/asset/'+encodeURIComponent(b.code));}).catch(function(er){busy(btn,false);toast('تعذر: '+er.message);});}
 AFTER['asset']=function(p){if(p[2]==='edit')aePrev();};
 function aeArea(v){var e=S.ui.ae;e._area=v;if(!e._nt){var pfx=aePfx();if(e.code.indexOf(pfx)===0){var mm=e.code.match(/(\d+)$/);e._num=mm?+mm[1]:0;}else e._num=asNext(pfx);var i=$('#ae_num');if(i)i.value=e._num;}aePrev();}
 function aeRename(a,f,nc){var D=S.data.deleted||[],reuse=D.some(function(x){return x.code===nc;}),mp=mapPos(a.code);
@@ -1189,7 +1196,7 @@ function aeRename(a,f,nc){var D=S.data.deleted||[],reuse=D.some(function(x){retu
   .then(function(){return devSave(a,{status:'محذوف',note:'أعيد ترقيمه إلى '+nc});});}
 function aeSave(btn){var a=assetBy(S.ui.ae.code);if(!a)return;var e=S.ui.ae,f={};['type','location','detail','specs','inspection','expiry','note'].forEach(function(k){f[k]=String(e[k]||'').trim();});
   if(!f.type||!f.location){toast('النوع والموقع لازم');return;}if(/^(HC|EL|ES)-/.test(a.code)&&e._area)f.detail=e._area+' — '+FE_AREAS[e._area]+(f.detail?' · '+f.detail:'');var nc=a.group==='FA'?a.code:aeCode();
-  if(nc!==a.code){if(!/^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(nc)){toast('الكود لازم حروف إنجليزية وأرقام بينها شرطة، مثل EL-ADM-GF-03');return;}if(assetBy(nc)){toast('الكود '+nc+' مستخدم لجهاز ثاني');return;}if((S.data.issues||[]).some(function(i){return i.asset===a.code;})){toast('ما ينفع تغيير الرقم: عليه مشاكل مسجلة');return;}}
+  if(nc!==a.code){if(!/^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(nc)){toast('الكود لازم حروف إنجليزية وأرقام بينها شرطة، مثل EL-ADM-GF-03');return;}if(assetBy(nc)){toast('الرقم مستخدم لـ '+nc+' · اضغط «بدّل الرقمين» تحت خانة الرقم، أو اختار رقم ثاني');return;}if((S.data.issues||[]).some(function(i){return i.asset===a.code;})){toast('ما ينفع تغيير الرقم: عليه مشاكل مسجلة');return;}}
   busy(btn,true);
   (nc!==a.code?aeRename(a,f,nc):devSave(a,f)).then(function(){return load(true);}).then(function(){toast('تم حفظ '+nc);S.ui.ae=null;location.replace('#/asset/'+encodeURIComponent(nc));}).catch(function(er){busy(btn,false);toast('تعذر الحفظ: '+er.message);});}
 function aeDel(btn){var a=assetBy(S.ui.ae.code);if(!a)return;if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='متأكد؟ اضغط مرة ثانية للحذف';return;}busy(btn,true);
