@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '7.1';
+var VERSION = '7.2';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -376,7 +376,13 @@ function parseCode(q){q=normQ(q);var m;
 function loopOnly(q){var m=normQ(q).match(/^(?:لوب|لووب|loop|l)\s*-?\s*(\d)$/);return m?m[1]:'';}
 var FE_AREAS={'PRD':'منطقة الإنتاج','ADM':'المكاتب والاستقبال','LAB':'مكاتب الجودة والمعامل','SAF':'مكتب السلامة','SEC':'غرف الأمن','BLR':'غرفة البويلر','GEN':'غرفة المولدات','ER1':'غرفة الكهرباء 1','ER2':'غرفة الكهرباء 2','ER3':'غرفة الكهرباء 3','ER4':'غرفة الكهرباء 4','CMP':'غرفة الكمبروسر','PMP':'غرفة المضخات','DSL':'غرف خزانات الديزل','GAS':'منطقة خزانات الغاز','HVC':'التكييف HVAC','CHL':'التشلر','RO':'غرفة RO','WWT':'معالجة الصرف','WHS':'المستودعات والشحن والتبريد','MSQ':'المسجد','SMK':'منطقة التدخين'};
 function feArea(a){var k=a&&a.group==='FE'?a.code.split('-')[1]:'';return FE_AREAS[k]?k:'';}
-function feAreaLabel(a){var k=feArea(a);return k?k+' — '+FE_AREAS[k]:'';}
+var LOC_AREA=[[/quality|laborator|\blab\b|first floor lab/i,'LAB'],[/lobby|ground floor offices|offices on 1st|offices aisle on 1st|ground offices|reception/i,'ADM'],
+ [/compressor/i,'CMP'],[/electric(al|ity)? room no\.? ?1\b/i,'ER1'],[/electric(al|ity)? room no\.? ?2|electric room no\. 2/i,'ER2'],[/electric(al|ity)? room 4|electrical room p2/i,'ER4'],[/electric(al|ity)? room 3/i,'ER3'],
+ [/\bahu|fahu|sarina/i,'HVC'],[/\bro\b|room ro/i,'RO'],[/pump/i,'PMP'],[/fuel room|diesel/i,'DSL'],[/generator/i,'GEN'],[/boiler/i,'BLR'],[/mosque/i,'MSQ'],[/security/i,'SEC'],[/chiller plant/i,'CHL'],[/smoking/i,'SMK'],[/wastewater/i,'WWT'],
+ [/warehouse|\bs0\d\b|\bf0\d\b|loading dock|blast freezer|shipping|chiller\/freezer/i,'WHS']];
+function locArea(l){l=String(l||'').replace(/^above\s+(the\s+)?/i,'').replace(/^over the\s+/i,'');if(!l)return '';for(var i=0;i<LOC_AREA.length;i++)if(LOC_AREA[i][0].test(l))return LOC_AREA[i][1];return 'PRD';}
+function areaOf(a){if(!a)return '';var k=feArea(a);if(k)return k;var m=a.code.match(/^(HC|EL|ES)-([A-Z][A-Z0-9]*)-/);if(m&&FE_AREAS[m[2]])return m[2];var d=detArea(a.detail).a;if(d)return d;if(a.group==='FA'&&/^FA-L\d-D/.test(a.code))return locArea(a.location);if(/^(HC|EL|ES)-/.test(a.code))return locArea(a.location);return '';}
+function feAreaLabel(a){var k=areaOf(a);return k?k+' — '+FE_AREAS[k]:'';}
 function feParts(a){var p=a.code.split('-');return {k:p[1],f:p.length===5?p[2]:'',t:p[p.length-2],n:+p[p.length-1]};}
 var FLOOR_W={'gf':'GF','g':'GF','ارضي':'GF','1f':'1F','اول':'1F','الاول':'1F','mz':'MZ','ميزانين':'MZ'};
 function feParse(q){q=normQ(q).replace(/(^|\s)(الدور|دور)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();var m=q.match(/^(?:fe\s*-?\s*)?([a-z]{2,3}\d?)(?:\s*-?\s*(gf|1f|mz|ارضي|الاول|اول|ميزانين))?(?:\s*-?\s*(dp|co|f))?(?:\s*-?\s*(\d{1,2}))?$/);if(!m)return null;var k=m[1].toUpperCase(),fl=m[2]?FLOOR_W[m[2]]:'';if(!FE_AREAS[k]&&!m[2]&&!m[3]&&m[4]&&m[4].length===1&&FE_AREAS[k+m[4]])return {k:k+m[4],f:'',t:'',n:0};if(!FE_AREAS[k])return null;return {k:k,f:fl,t:m[3]?m[3].toUpperCase():'',n:m[4]?+m[4]:0};}
@@ -699,7 +705,7 @@ function mapCenter(code,z){var M=MAPS[MV.f],p=mapFloorPos(MV.f)[code],v=$('#mapv
 function mapPick(code){S.ui.mpick=code;document.querySelectorAll('#mapc .pin.focus').forEach(function(e){e.classList.remove('focus');});var e=document.querySelector('#mapc .pin[data-c="'+code+'"]');if(e)e.classList.add('focus');
   var a=assetBy(code),is=(S.data.issues||[]).filter(function(i){return i.stage!=='closed'&&i.asset===code;}),lp=code.match(/^FA-L(\d)/),li=lp?loopIssue(lp[1]):null;
   var box=$('#mapinfo');if(!box)return;
-  box.innerHTML='<section class="card pad" style="margin:10px 16px 0"><div class="between"><div style="min-width:0"><p style="margin:0;font-size:12px" class="muted">'+esc(a?a.type:'جهاز')+'</p><p style="margin:2px 0 0;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace" dir="ltr">'+code+'</p><p style="margin:2px 0 0;font-size:13px">'+esc(a?a.location:'')+(a&&a.detail?' <span class="muted">· '+esc(a.detail)+'</span>':'')+'</p></div>'+
+  box.innerHTML='<section class="card pad" style="margin:10px 16px 0"><div class="between"><div style="min-width:0"><p style="margin:0;font-size:12px" class="muted">'+esc(a?a.type:'جهاز')+'</p><p style="margin:2px 0 0;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace" dir="ltr">'+code+'</p><p style="margin:2px 0 0;font-size:13px">'+esc(a?a.location:'')+(a&&a.detail?' <span class="muted">· '+esc(a.detail)+'</span>':'')+'</p>'+(a&&areaOf(a)?'<p style="margin:3px 0 0;font-size:12px;font-weight:600;color:#7A0C1C">'+feAreaLabel(a)+'</p>':'')+'</div>'+
    (devBad(code)?'<span class="pill" style="background:#FDECEA;color:#B42318">عطل</span>':'<span class="pill" style="background:#E7F4EC;color:#1F7A4D">سليم</span>')+'</div>'+
    (is.length?'<p style="margin:8px 0 0;font-size:13px">'+is.map(function(i){return '<a href="#/issue/'+i.id+'" style="color:var(--red);font-weight:600">'+i.id+'</a> '+esc(i.title.slice(0,60));}).join('<br>')+'</p>':'')+
    (li?'<p style="margin:8px 0 0;font-size:12.5px;color:#8F1B12">⚠ على اللوب كامل: <a href="#/issue/'+li.id+'" style="font-weight:700">'+li.id+'</a></p>':'')+
