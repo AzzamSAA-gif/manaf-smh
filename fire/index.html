@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '7.5';
+var VERSION = '7.6';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -637,6 +637,7 @@ var EXIT_SEED=[['EX-D1','GF',80.08,17.12,'door','Emergency Exit'],['EX-D2','GF',
 var EXS_SRC=null,EXS=null;
 function exits(){var L=(S.data&&S.data.log)||[];if(EXS_SRC===L)return EXS;EXS_SRC=L;var o={};EXIT_SEED.forEach(function(e){o[e[0]]={id:e[0],f:e[1],p:[e[2],e[3]],t:e[4],n:e[5]};});
   L.forEach(function(x){if(x.issueId!=='MAP-EXIT')return;var a=String(x.note||'').split('|');if(a[1]==='DEL'){delete o[a[0]];return;}if(a.length<6)return;o[a[0]]={id:a[0],f:a[1],p:[+a[2],+a[3]],t:a[4],n:a[5],area:a[6]||'',num:+(a[7]||0)};});EXS=o;return o;}
+var EX_FAM={door:'E',stair:'E',final:'E',exit:'N',entry:'N',both:'N',ap:'A'},EX_FAMN={E:'أبواب الطوارئ',N:'الأبواب العادية',A:'نقاط التجمع'};
 var EXT_C={door:'ED',stair:'ST',final:'FX',ap:'AP',exit:'XT',entry:'EN',both:'IO'},EX_FL={GF:'GF',FF:'1F',AC:'1F',OB:'GF'};
 function exCode(e){return e&&e.area&&e.num?'EX-'+e.area+'-'+(EX_FL[e.f]||'GF')+'-'+(EXT_C[e.t]||'ED')+'-'+(e.num<10?'0':'')+e.num:'';}
 var AREA_ORDER=['ADM','LAB','PRD'].concat(Object.keys(FE_AREAS).filter(function(k){return k!=='ADM'&&k!=='LAB'&&k!=='PRD';}));
@@ -660,7 +661,7 @@ function asAdd(btn){var f=qp('f')||'GF',L=AS_T[qp('addas')],ar=($('#asa')||{}).v
   api('saveAsset',{asset:{code:code,group:L.g,system:L.sys,type:isFE?FE_TY[ft][0]:L.type,location:loc,detail:isFE?FE_AREAS[ar]+' ('+ar+')':ar+' — '+FE_AREAS[ar]+' · '+FL_NAME[f],specs:isFE?FE_TY[ft][1]:L.specs,inspection:L.insp,status:'سليم',note:'أضيف من الخريطة'}})
   .then(function(){return api('addNote',{id:'MAP-POS',note:code+'|'+f+'|'+p[0]+'|'+p[1]});}).then(function(){return load(true);})
   .then(function(){toast('تمت إضافة '+code);location.replace('#/map?f='+f+'&code='+encodeURIComponent(code));}).catch(function(e){busy(btn,false);toast('تعذر الحفظ: '+e.message);});}
-function exNextNum(area,f,t,skip){var m=0,o=exits();for(var k in o){var e=o[k];if(k!==skip&&e.area&&e.num>m)m=e.num;}return m+1;}
+function exNextNum(area,f,t,skip){var m=0,o=exits(),fm=EX_FAM[t]||'E';for(var k in o){var e=o[k];if(k!==skip&&e.area&&(EX_FAM[e.t]||'E')===fm&&e.num>m)m=e.num;}return m+1;}
 function exIco(t){var x=EXT[t]||EXT.door;return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>';}
 function exPick(id){var e=exits()[id];if(!e)return;document.querySelectorAll('#mapc .focus').forEach(function(z){z.classList.remove('focus');});var el=document.querySelector('#mapc .exm[data-x="'+id+'"]');if(el)el.classList.add('focus');var box=$('#mapinfo');if(!box)return;var T=EXT[e.t]||EXT.door;
   box.innerHTML='<section class="card pad" style="margin:10px 16px 0"><div class="between"><div style="min-width:0"><p style="margin:0;font-size:12px;font-weight:700;color:'+T[1]+'">'+T[0]+'</p>'+(exCode(e)?'<p style="margin:2px 0 0;font-size:15px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace" dir="ltr">'+exCode(e)+'</p>':'')+'<p style="margin:2px 0 0;font-size:16px;font-weight:700">'+esc(e.n||T[0])+'</p>'+(e.area?'':'<p style="margin:4px 0 0;font-size:12px;color:#B45309">بدون كود · اختر المنطقة تحت</p>')+'<p class="muted" style="margin:2px 0 0;font-size:12px">'+MAPS[e.f].name+(/^EX-D/.test(id)?' · من الرسمة المعمارية':/^EX-(S|AP)/.test(id)?' · من رسمة الأمن والسلامة':'')+'</p></div><span class="exm" style="position:static;margin:0;transform:none;--xc:'+T[1]+'">'+exIco(e.t)+'</span></div>'+
@@ -668,24 +669,24 @@ function exPick(id){var e=exits()[id];if(!e)return;document.querySelectorAll('#m
 function exQuickArea(sel,id){var e=exits()[id];if(!e)return;var ar=sel.value;sel.disabled=true;var num=ar?(e.area===ar&&e.num?e.num:exNextNum(ar,e.f,e.t,id)):0;
   api('addNote',{id:'MAP-EXIT',note:[id,e.f,e.p[0],e.p[1],e.t,e.n||EXT[e.t][0]].concat(ar?[ar,num]:[]).join('|')}).then(function(){return load(true);})
   .then(function(){EXS_SRC=null;toast(ar?'الكود: EX-'+ar+'-'+(EX_FL[e.f]||'GF')+'-'+EXT_C[e.t]+'-'+(num<10?'0':'')+num:'انشال الكود');render();setTimeout(function(){exPick(id);},150);}).catch(function(er){sel.disabled=false;toast(er.message);});}
-function exDupOf(id,un){var EO=exits();for(var k in EO){var e=EO[k];if(k!==id&&e.area&&e.num===un)return e;}return null;}
-function exPrev(){var p=$('#exprev');if(!p)return;var id=qp('addex'),un=+(($('#exnum')||{}).value||0),d=un>0?exDupOf(id,un):null;
-  p.innerHTML=d?'<span style="color:#B42318">الرقم '+un+' مستخدم لـ '+esc(exCode(d)||'')+' · '+esc(d.n||'')+'</span><br><button type="button" class="btn sec" style="height:38px;font-size:13px;margin-top:6px" onclick="exSwap(this)">⇄ بدّل الرقمين بين البابين</button>':'';}
-function exSwap(btn){var f=qp('f')||'GF',id=qp('addex'),old=exits()[id],p=MV&&MV.tmp||(old&&old.f===f?old.p:null),t=(S.ui.ext||{}).t||'door',n=(($('#exn')||{}).value||'').trim().replace(/\|/g,'/'),ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),d=exDupOf(id,un);
+function exDupOf(id,un,t){var EO=exits(),fm=EX_FAM[t]||'E';for(var k in EO){var e=EO[k];if(k!==id&&e.area&&(EX_FAM[e.t]||'E')===fm&&e.num===un)return e;}return null;}
+function exPrev(){var p=$('#exprev');if(!p)return;var id=qp('addex'),un=+(($('#exnum')||{}).value||0),t=(S.ui.ext||{}).t||'door',d=un>0?exDupOf(id,un,t):null;
+  p.innerHTML=d?'<span style="color:#B42318">الرقم '+un+' في '+EX_FAMN[EX_FAM[t]||'E']+' مستخدم لـ '+esc(exCode(d)||'')+' · '+esc(d.n||'')+'</span><br><button type="button" class="btn sec" style="height:38px;font-size:13px;margin-top:6px" onclick="exSwap(this)">⇄ بدّل الرقمين بين البابين</button>':'';}
+function exSwap(btn){var f=qp('f')||'GF',id=qp('addex'),old=exits()[id],p=MV&&MV.tmp||(old&&old.f===f?old.p:null),t=(S.ui.ext||{}).t||'door',n=(($('#exn')||{}).value||'').trim().replace(/\|/g,'/'),ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),d=exDupOf(id,un,t);
   if(!old||!p||!d){toast('احفظ الباب أول');return;}if(!ar){toast('اختر المنطقة');return;}
   var on=old.num||0;busy(btn,true);
-  var dn=on||(function(){var m=0,o=exits();for(var k in o){if(k!==d.id&&o[k].area&&o[k].num>m)m=o[k].num;}return Math.max(m,un)+1;})();
+  if((EX_FAM[old.t]||'E')!==(EX_FAM[t]||'E'))on=0;var dn=on||(function(){var m=0,o=exits(),fm=EX_FAM[t]||'E';for(var k in o){if(k!==d.id&&o[k].area&&(EX_FAM[o[k].t]||'E')===fm&&o[k].num>m)m=o[k].num;}return Math.max(m,un)+1;})();
   api('addNote',{id:'MAP-EXIT',note:[id,f,p[0],p[1],t,n||EXT[t][0],ar,un].join('|')})
   .then(function(){return api('addNote',{id:'MAP-EXIT',note:[d.id,d.f,d.p[0],d.p[1],d.t,d.n||EXT[d.t][0],d.area,dn].join('|')});})
   .then(function(){return load(true);}).then(function(){EXS_SRC=null;toast('تم التبديل: الباب صار رقم '+un+' والثاني رقم '+dn);location.replace('#/map?f='+f+'&ex=1');}).catch(function(e){busy(btn,false);toast('تعذر: '+e.message);});}
 function exSave(btn){var f=qp('f')||'GF',id=qp('addex'),old=exits()[id],p=MV&&MV.tmp||(old&&old.f===f?old.p:null),t=(S.ui.ext||{}).t||'door',n=(($('#exn')||{}).value||'').trim().replace(/\|/g,'/');
   if(!p){toast('اضغط على مكان المخرج في الخريطة');return;}if(!old)id='EX-'+Date.now().toString(36).toUpperCase();busy(btn,true);
-  var ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),num=ar?(un>0?un:(old&&old.area===ar&&old.t===t&&EX_FL[old.f]===EX_FL[f]&&old.num?old.num:exNextNum(ar,f,t,id))):0;
-  if(ar&&un>0){var EO=exits(),dup=null;for(var kk in EO){var ee=EO[kk];if(kk!==id&&ee.area&&ee.num===un)dup=ee;}if(dup){busy(btn,false);exPrev();toast('الرقم '+un+' مستخدم · اضغط «بدّل الرقمين» تحت خانة الرقم، أو اختار رقم ثاني');return;}}
+  var ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),num=ar?(un>0?un:(old&&old.area&&(EX_FAM[old.t]||'E')===(EX_FAM[t]||'E')&&old.num?old.num:exNextNum(ar,f,t,id))):0;
+  if(ar&&un>0){var dup=exDupOf(id,un,t);if(dup){busy(btn,false);exPrev();toast('الرقم '+un+' مستخدم · اضغط «بدّل الرقمين» تحت خانة الرقم، أو اختار رقم ثاني');return;}}
   api('addNote',{id:'MAP-EXIT',note:[id,f,p[0],p[1],t,n||EXT[t][0]].concat(ar?[ar,num]:[]).join('|')}).then(function(){return load(true);}).then(function(){toast('تم حفظ '+(ar?'EX-'+ar+'-'+(EX_FL[f]||'GF')+'-'+EXT_C[t]+'-'+(num<10?'0':'')+num:(n||EXT[t][0])));location.replace('#/map?f='+f+'&ex=1');}).catch(function(e){busy(btn,false);toast('تعذر الحفظ: '+e.message);});}
 function exDel(btn,id){var e=exits()[id];if(!e)return;if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='متأكد؟ اضغط مرة ثانية';return;}busy(btn,true);
   api('addNote',{id:'MAP-EXIT',note:id+'|DEL'}).then(function(){return load(true);}).then(function(){toast('انحذف');location.replace('#/map?f='+e.f+'&ex=1');}).catch(function(er){busy(btn,false);toast(er.message);});}
-function exSetType(t){S.ui.ext=S.ui.ext||{};S.ui.ext.t=t;document.querySelectorAll('.extype button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});var tm=$('#mptmp');if(tm)tm.style.setProperty('--c',EXT[t][1]);}
+function exSetType(t){S.ui.ext=S.ui.ext||{};S.ui.ext.t=t;setTimeout(exPrev,0);document.querySelectorAll('.extype button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});var tm=$('#mptmp');if(tm)tm.style.setProperty('--c',EXT[t][1]);}
 function vMap(){
   var f=qp('f')||'GF',M=MAPS[f]||MAPS.GF,lp=qp('loop'),code=qp('code'),place=qp('place'),POS=mapFloorPos(f),ex=qp('ex'),addex=qp('addex'),addas=AS_T[qp('addas')]?qp('addas'):'',lay=addas||(place?layOf(place):code?layOf(code):(qp('lay')||'fa')),LY=LAYS[lay]||LAYS.fa,EXF=Object.keys(exits()).map(function(k){return exits()[k];}).filter(function(e){return e.f===f;});
   var loops=[];Object.keys(POS).forEach(function(k){if(!/^FA-L\d/.test(k))return;var n=k.split('-')[1].slice(1);if(loops.indexOf(n)<0)loops.push(n);});loops.sort();
