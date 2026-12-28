@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '7.4';
+var VERSION = '7.5';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -668,10 +668,20 @@ function exPick(id){var e=exits()[id];if(!e)return;document.querySelectorAll('#m
 function exQuickArea(sel,id){var e=exits()[id];if(!e)return;var ar=sel.value;sel.disabled=true;var num=ar?(e.area===ar&&e.num?e.num:exNextNum(ar,e.f,e.t,id)):0;
   api('addNote',{id:'MAP-EXIT',note:[id,e.f,e.p[0],e.p[1],e.t,e.n||EXT[e.t][0]].concat(ar?[ar,num]:[]).join('|')}).then(function(){return load(true);})
   .then(function(){EXS_SRC=null;toast(ar?'الكود: EX-'+ar+'-'+(EX_FL[e.f]||'GF')+'-'+EXT_C[e.t]+'-'+(num<10?'0':'')+num:'انشال الكود');render();setTimeout(function(){exPick(id);},150);}).catch(function(er){sel.disabled=false;toast(er.message);});}
+function exDupOf(id,un){var EO=exits();for(var k in EO){var e=EO[k];if(k!==id&&e.area&&e.num===un)return e;}return null;}
+function exPrev(){var p=$('#exprev');if(!p)return;var id=qp('addex'),un=+(($('#exnum')||{}).value||0),d=un>0?exDupOf(id,un):null;
+  p.innerHTML=d?'<span style="color:#B42318">الرقم '+un+' مستخدم لـ '+esc(exCode(d)||'')+' · '+esc(d.n||'')+'</span><br><button type="button" class="btn sec" style="height:38px;font-size:13px;margin-top:6px" onclick="exSwap(this)">⇄ بدّل الرقمين بين البابين</button>':'';}
+function exSwap(btn){var f=qp('f')||'GF',id=qp('addex'),old=exits()[id],p=MV&&MV.tmp||(old&&old.f===f?old.p:null),t=(S.ui.ext||{}).t||'door',n=(($('#exn')||{}).value||'').trim().replace(/\|/g,'/'),ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),d=exDupOf(id,un);
+  if(!old||!p||!d){toast('احفظ الباب أول');return;}if(!ar){toast('اختر المنطقة');return;}
+  var on=old.num||0;busy(btn,true);
+  var dn=on||(function(){var m=0,o=exits();for(var k in o){if(k!==d.id&&o[k].area&&o[k].num>m)m=o[k].num;}return Math.max(m,un)+1;})();
+  api('addNote',{id:'MAP-EXIT',note:[id,f,p[0],p[1],t,n||EXT[t][0],ar,un].join('|')})
+  .then(function(){return api('addNote',{id:'MAP-EXIT',note:[d.id,d.f,d.p[0],d.p[1],d.t,d.n||EXT[d.t][0],d.area,dn].join('|')});})
+  .then(function(){return load(true);}).then(function(){EXS_SRC=null;toast('تم التبديل: الباب صار رقم '+un+' والثاني رقم '+dn);location.replace('#/map?f='+f+'&ex=1');}).catch(function(e){busy(btn,false);toast('تعذر: '+e.message);});}
 function exSave(btn){var f=qp('f')||'GF',id=qp('addex'),old=exits()[id],p=MV&&MV.tmp||(old&&old.f===f?old.p:null),t=(S.ui.ext||{}).t||'door',n=(($('#exn')||{}).value||'').trim().replace(/\|/g,'/');
   if(!p){toast('اضغط على مكان المخرج في الخريطة');return;}if(!old)id='EX-'+Date.now().toString(36).toUpperCase();busy(btn,true);
   var ar=(($('#exa')||{}).value||''),un=+(($('#exnum')||{}).value||0),num=ar?(un>0?un:(old&&old.area===ar&&old.t===t&&EX_FL[old.f]===EX_FL[f]&&old.num?old.num:exNextNum(ar,f,t,id))):0;
-  if(ar&&un>0){var EO=exits(),dup=null;for(var kk in EO){var ee=EO[kk];if(kk!==id&&ee.area&&ee.num===un)dup=ee;}if(dup){busy(btn,false);toast('الرقم '+un+' مستخدم لـ '+(dup.n||exCode(dup)));return;}}
+  if(ar&&un>0){var EO=exits(),dup=null;for(var kk in EO){var ee=EO[kk];if(kk!==id&&ee.area&&ee.num===un)dup=ee;}if(dup){busy(btn,false);exPrev();toast('الرقم '+un+' مستخدم · اضغط «بدّل الرقمين» تحت خانة الرقم، أو اختار رقم ثاني');return;}}
   api('addNote',{id:'MAP-EXIT',note:[id,f,p[0],p[1],t,n||EXT[t][0]].concat(ar?[ar,num]:[]).join('|')}).then(function(){return load(true);}).then(function(){toast('تم حفظ '+(ar?'EX-'+ar+'-'+(EX_FL[f]||'GF')+'-'+EXT_C[t]+'-'+(num<10?'0':'')+num:(n||EXT[t][0])));location.replace('#/map?f='+f+'&ex=1');}).catch(function(e){busy(btn,false);toast('تعذر الحفظ: '+e.message);});}
 function exDel(btn,id){var e=exits()[id];if(!e)return;if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='متأكد؟ اضغط مرة ثانية';return;}busy(btn,true);
   api('addNote',{id:'MAP-EXIT',note:id+'|DEL'}).then(function(){return load(true);}).then(function(){toast('انحذف');location.replace('#/map?f='+e.f+'&ex=1');}).catch(function(er){busy(btn,false);toast(er.message);});}
@@ -696,7 +706,7 @@ function vMap(){
   if(addex){var oe=exits()[addex];S.ui.exnTyped=0;S.ui.ext={t:(S.ui.ext&&S.ui.ext.id===addex&&S.ui.ext.t)||(oe?oe.t:'door'),id:addex};
     h+='<div class="mapplace" id="mplace"><div style="flex:1;min-width:0"><b>'+(oe?'تعديل '+esc(oe.n):'إضافة مدخل أو مخرج')+'</b><span id="mpmsg">'+(oe?'اضغط على المكان الجديد، أو عدّل الاسم والنوع واحفظ':'كبّر الخريطة واضغط على مكان المخرج')+'</span>'+
      '<div class="extype">'+Object.keys(EXT).map(function(k){return '<button data-t="'+k+'" class="'+(S.ui.ext.t===k?'on':'')+'" onclick="exSetType(\''+k+'\')"><i style="background:'+EXT[k][1]+'"></i>'+EXT[k][0]+'</button>';}).join('')+'</div>'+
-     '<label for="exa" class="sr">المنطقة</label><select id="exa" class="inp" style="margin-top:8px;height:42px"><option value="">المنطقة (للتكويد)…</option>'+areaOpts(oe&&oe.area)+'</select>'+'<label for="exnum" class="sr">الرقم</label><input id="exnum" class="inp" type="number" min="1" inputmode="numeric" style="margin-top:8px;height:42px" placeholder="الرقم (اتركه فاضي يطلع تلقائي)" value="'+(oe&&oe.num?oe.num:'')+'">'+'<label for="exn" class="sr">اسم المخرج</label><input id="exn" class="inp" list="locdl" autocomplete="off" dir="ltr" style="margin-top:8px;height:42px;text-align:left" placeholder="Name, e.g. West Emergency Door" value="'+esc(oe?oe.n:'')+'" oninput="S.ui.exnTyped=1">'+locDL()+'<div id="exnear" class="chips" style="margin-top:8px"></div></div>'+
+     '<label for="exa" class="sr">المنطقة</label><select id="exa" class="inp" style="margin-top:8px;height:42px"><option value="">المنطقة (للتكويد)…</option>'+areaOpts(oe&&oe.area)+'</select>'+'<label for="exnum" class="sr">الرقم</label><input id="exnum" class="inp" type="number" min="1" inputmode="numeric" style="margin-top:8px;height:42px" placeholder="الرقم (اتركه فاضي يطلع تلقائي)" value="'+(oe&&oe.num?oe.num:'')+'" oninput="exPrev()"><p id="exprev" style="margin:6px 2px 0;font-size:12.5px"></p>'+'<label for="exn" class="sr">اسم المخرج</label><input id="exn" class="inp" list="locdl" autocomplete="off" dir="ltr" style="margin-top:8px;height:42px;text-align:left" placeholder="Name, e.g. West Emergency Door" value="'+esc(oe?oe.n:'')+'" oninput="S.ui.exnTyped=1">'+locDL()+'<div id="exnear" class="chips" style="margin-top:8px"></div></div>'+
      '<div class="row" style="gap:6px;flex:none"><a class="btn sec" style="height:42px;width:auto;padding:0 14px;font-size:13px" href="#/map?f='+f+'&ex=1" onclick="location.replace(this.getAttribute(\'href\'));return false">إلغاء</a><button class="btn" id="mpsave" style="height:42px;width:auto;padding:0 16px;font-size:13px;background:#16A34A" '+(oe?'':'disabled')+' onclick="exSave(this)">حفظ المخرج</button></div></div>';}
   else if(ex)h+='<div style="margin:0 16px 10px" class="row"><a class="btn" style="height:44px;font-size:14px;background:#16A34A" href="#/map?f='+f+'&ex=1&addex=new" onclick="location.replace(this.getAttribute(\'href\'));return false">+ أضف مدخل أو مخرج</a></div>';
   if(place){var pa=assetBy(place);h+='<div class="mapplace" id="mplace"><div style="flex:1;min-width:0"><b>تحديد مكان '+esc(place)+'</b><span>'+esc(pa?pa.type+' · '+pa.location:'')+'</span><span id="mpmsg">كبّر الخريطة واضغط على مكان الجهاز الصحيح</span></div><div class="row" style="gap:6px;flex:none"><button class="btn sec" style="height:42px;width:auto;padding:0 14px;font-size:13px" onclick="mapPlaceCancel()">إلغاء</button><button class="btn" id="mpsave" style="height:42px;width:auto;padding:0 16px;font-size:13px" disabled onclick="mapPlaceSave(this)">حفظ المكان</button></div></div>';}
