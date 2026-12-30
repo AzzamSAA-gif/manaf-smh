@@ -687,6 +687,53 @@ export function buildSite(THREE) {
     B(FX, 66.1, 67.1, 116.9, 117.5, 3.85, 3.9, glassR); B(FX, 64.8, 66.9, 114.4, 115.3, 3.5, 3.95, sofaY); B(FX, 64.8, 66.9, 114.2, 114.45, 3.5, 4.35, beige); B(FX, 67.3, 68.9, 114.4, 115.2, 3.5, 3.9, sofaG); B(FX, 67.3, 68.9, 114.2, 114.45, 3.5, 4.3, sofaG);
     B(FX, 66.6, 68.2, ly0 - 0.05, ly0, 3.5, 5.7, wood); }
 
+  /* ================= ELECTRICAL ROOMS + K2 KITCHEN FIT-OUT (GF safety drawing + device data) ================= */
+  { const I = out.inter;
+    const ss = M('#C4CAD0', null, 0, { shininess: 90, specular: new THREE.Color('#ffffff') }, true), ssDk = M('#8D949B', null, 0, { shininess: 60 }, true),
+      ssIn = M('#59606A', null, 0, { shininess: 30 }, true), hoodM = M('#CBD1D7', null, 0, { shininess: 85, specular: new THREE.Color('#f4f4f4'), flatShading: true }, true),
+      ductM = M('#A3AAB2', null, 0, { shininess: 40 }, true), mdb = M('#D5D7D2'), mdbDk = M('#3B3F45'), mdbTop = M('#C3C6C1'),
+      glassK = M('#1E2A36', null, 0, { shininess: 100 }, true), warnY = M('#E8B923');
+    const cyl = (geo, mat, P) => { const m = new THREE.InstancedMesh(geo, mat, P.length); P.forEach((p, i) => { M4.compose(V.set(X(p[0]), p[2], Z(p[1])), Q.identity(), SV.set(1, 1, 1)); m.setMatrixAt(i, M4); }); m.castShadow = true; m.receiveShadow = true; I.add(m); return m; };
+    // switchboard line-up against a wall: plinth, body, top cap, door seams, handles, meter windows, warning labels.
+    // face = side the doors look to ('+x' | '-x' | '+y' | '-y'); n = sections
+    const mdbRun = (x0, x1, y0, y1, face, n) => {
+      B(I, x0, x1, y0, y1, 0, 0.1, mdbDk); B(I, x0, x1, y0, y1, 0.1, 2.1, mdb); B(I, x0 - 0.01, x1 + 0.01, y0 - 0.01, y1 + 0.01, 2.1, 2.15, mdbTop);
+      const alongY = face[1] === 'x', a0 = alongY ? y0 : x0, a1 = alongY ? y1 : x1, st = (a1 - a0) / n, sg = face[0] === '+' ? 1 : -1,
+        f = sg > 0 ? (alongY ? x1 : y1) : (alongY ? x0 : y0), d0 = Math.min(f, f + sg * 0.012), d1 = Math.max(f, f + sg * 0.012);
+      const bx = (a, w, z0, z1, mat) => alongY ? B(I, d0, d1, a - w / 2, a + w / 2, z0, z1, mat, { cast: false }) : B(I, a - w / 2, a + w / 2, d0, d1, z0, z1, mat, { cast: false });
+      for (let k = 0; k <= n; k++) bx(a0 + k * st, 0.02, 0.12, 2.08, mdbDk);
+      for (let k = 0; k < n; k++) { const a = a0 + (k + 0.5) * st; bx(a0 + (k + 0.88) * st, 0.03, 1.0, 1.2, mdbDk); bx(a, Math.min(0.3, st * 0.5), 1.72, 1.9, glassK); bx(a, 0.12, 1.5, 1.6, warnY); } };
+    // Electricity Room 4 (ELECTRICAL PANEL ROOM): two line-ups along the east wall, fronts drawn at x 92.38
+    mdbRun(92.38, 92.88, 68.27, 69.74, '-x', 2); mdbRun(92.38, 92.88, 70.62, 72.08, '-x', 2);
+    // Electrical Room No.3: six panels, each holding one of the FT-001..006 cylinders ("inside an electrical panel")
+    mdbRun(88.8, 89.4, 82.22, 84.34, '+x', 2);    // west wall — FT-005, FT-006
+    mdbRun(90.13, 91.29, 81.86, 82.46, '+y', 2);  // north wall — FT-003, FT-004
+    mdbRun(92.15, 92.75, 82.41, 84.78, '-x', 2);  // east wall — FT-002, FT-001
+
+    // K2 kitchen: kettle rows on 1 m service walls (walls are in 3d.json), rice cookers, extract hoods + ducts
+    const rows = [[54.27, 52.99, [98.86, 100.48, 102.10, 103.64, 107.17, 108.57, 110.19, 111.73]], [57.28, 58.55, [98.77, 100.24, 101.77, 103.40, 107.26, 108.66, 110.12, 111.66]],
+      [59.81, 58.55, [98.77, 100.24, 101.77, 103.39, 107.26, 108.65, 110.13, 111.66]], [62.50, 63.80, [104.35, 105.82, 107.25, 108.66, 110.12, 111.66]]];
+    const K = []; rows.forEach(r => r[2].forEach(x => K.push([x, r[0], r[1]])));
+    cyl(new THREE.CylinderGeometry(0.2, 0.27, 0.3, 16), ssDk, K.map(k => [k[0], k[1], 0.15]));
+    cyl(new THREE.CylinderGeometry(0.61, 0.5, 0.72, 28), ss, K.map(k => [k[0], k[1], 0.66]));
+    cyl(new THREE.CylinderGeometry(0.63, 0.63, 0.05, 28), ssDk, K.map(k => [k[0], k[1], 1.0]));
+    cyl(new THREE.CylinderGeometry(0.53, 0.53, 0.012, 28), ssIn, K.map(k => [k[0], k[1], 1.03]));
+    cyl(new THREE.CylinderGeometry(0.21, 0.26, 0.2, 18), ss, K.map(k => [k[0], k[1], 1.13]));
+    IB(I, ss, K.map(k => [k[0], (k[1] + k[2]) / 2, 0.1, Math.abs(k[2] - k[1]), 1.03, 1.11]));          // service arm to the wall
+    // six rice cookers along the south wall (0.91 m cells)
+    const RC = []; for (let k = 0; k < 6; k++) RC.push(97.99 + 0.9133 * (k + 0.5));
+    IB(I, ss, RC.map(x => [x, 63.215, 0.87, 0.87, 0, 0.85]));
+    cyl(new THREE.CylinderGeometry(0.33, 0.33, 0.03, 24), ssIn, RC.map(x => [x, 63.215, 0.865]));
+    // canopy hoods over every row (stainless skirt 2.1-2.5 m, sloped top to the duct collar), extract duct into the ceiling void
+    const hoodTop = new THREE.CylinderGeometry(0.34 / Math.SQRT2, 1 / Math.SQRT2, 0.28, 4, 1); hoodTop.rotateY(Math.PI / 4);
+    [[97.95, 104.45, 53.07, 55.08], [97.95, 104.45, 56.48, 58.47], [97.95, 104.45, 58.63, 60.62], [97.90, 103.47, 62.60, 63.80],
+     [106.30, 112.42, 53.07, 55.08], [106.30, 112.42, 56.48, 58.47], [106.30, 112.42, 58.63, 60.62], [103.62, 112.42, 61.70, 63.80]].forEach(h => {
+      const cx = (h[0] + h[1]) / 2, cy = (h[2] + h[3]) / 2, lx = h[1] - h[0], ly = h[3] - h[2];
+      B(I, h[0], h[1], h[2], h[3], 2.14, 2.5, hoodM); B(I, h[0] - 0.02, h[1] + 0.02, h[2] - 0.02, h[3] + 0.02, 2.1, 2.14, ssDk, { cast: false });
+      B(I, h[0] + 0.07, h[1] - 0.07, h[2] + 0.07, h[3] - 0.07, 2.095, 2.1, ssIn, { cast: false });   // grease filters
+      const tp = new THREE.Mesh(hoodTop, hoodM); tp.scale.set(lx, 1, ly); tp.position.set(X(cx), 2.5 + 0.14, Z(cy)); put(I, tp);
+      B(I, cx - 0.24, cx + 0.24, cy - 0.24, cy + 0.24, 2.78, 4.0, ductM); B(I, cx - 0.28, cx + 0.28, cy - 0.28, cy + 0.28, 2.74, 2.82, ssDk, { cast: false }); }); }
+
   out.ceilAt = (sx, sy) => {
     for (const r of out.ceil) if (sx >= r.x0 && sx <= r.x1 && sy >= r.y0 && sy <= r.y1) return r.h;
     const m = out.ceilMosque, dx = sx - m.c[0], dy = sy - m.c[1], a = dx * m.U[0] + dy * m.U[1], b = dx * m.V[0] + dy * m.V[1];
