@@ -273,6 +273,12 @@ export function buildSite(THREE) {
   // north yard: shade structure (8 columns) and the AHU pad behind the factory with AHU-09 / AHU-10
   B(S, 74.1, 90.4, 11.5, y0, 4.6, 4.9, C.white); B(S, 74.1, 90.4, 11.45, 11.6, 4.3, 4.95, C.facadeDk);
   [74.45, 79.6, 84.8, 90.05].forEach(x => [11.85, 14.75].forEach(y => B(S, x - 0.15, x + 0.15, y - 0.15, y + 0.15, GR, 4.6, C.steel)));
+  { const dk = M('#3B4046'), fas = M('#70767D', 'seam', [0.6, 0.6]);   // CCTV "Wall 11": white screen wall with a door, deck at +2.6 with a rail, a row of dark units, dark fascia
+    B(S, 74.1, 90.4, 11.45, 11.65, GR, GR + 2.6, C.white); B(S, 75.2, 76.3, 11.39, 11.45, GR + 0.05, GR + 2.2, M('#4A5058'), { cast: false });
+    B(S, 74.1, 90.4, 11.45, y0, GR + 2.6, GR + 2.75, C.concrete);
+    const rail = []; for (let x = 74.3; x <= 90.35; x += 1.6) rail.push([x, 11.55, 0.05, 0.05, GR + 2.75, GR + 3.75]); rail.push([82.25, 11.55, 16.2, 0.05, GR + 3.7, GR + 3.76], [82.25, 11.55, 16.2, 0.04, GR + 3.2, GR + 3.24]); IB(S, C.steel, rail);
+    const un = []; for (let x = 75.2; x < 89.8; x += 1.7) un.push([x, 12.9, 1.2, 1.0, GR + 2.75, GR + 3.85]); IB(S, dk, un);
+    B(S, 74.1, 90.4, 11.38, 11.46, 3.6, 4.6, fas, { cast: false }); }
   B(S, 74.0, 91.2, 9.25, 9.45, GR, GR + 0.25, C.concrete, { cast: false }); B(S, 73.9, 74.1, 9.25, y0, GR, GR + 0.25, C.concrete, { cast: false });
   out.equip = []; out.mounts = [];
   // fire-alarm hardware on the outdoor AHUs (NFPA 72 / 90A practice): duct smoke detector housing on the supply duct with its sampling
@@ -286,7 +292,7 @@ export function buildSite(THREE) {
   [[91.5, 93.85, 'AHU-09'], [94.0, 96.0, 'AHU-10']].forEach(u => { const xa = u[0], xb = u[1], top = GR + 2.75;
     B(S, xa - 0.05, xb + 0.05, 9.7, 14.85, GR + 0.3, GR + 0.45, C.seal, { cast: false }); B(S, xa, xb, 9.8, 14.75, GR + 0.45, top, ahuM, { occ: 1 });
     B(S, xa - 0.02, xb + 0.02, 12.4, 13.4, GR + 0.45, top + 0.01, ahuD); B(S, xa + 0.2, xb - 0.2, 9.74, 9.8, GR + 0.75, GR + 2.45, C.louvre, { cast: false });
-    B(S, xa + 0.45, xb - 0.45, 13.9, 14.55, top, 4.4, C.steel); B(S, xa + 0.45, xb - 0.45, 14.55, y0 + 0.05, 3.7, 4.4, C.steel);
+    B(S, xa + 0.45, xb - 0.45, 13.9, 14.55, top, 7.6, C.steel); B(S, xa + 0.45, xb - 0.45, 14.55, y0 + 0.05, 6.9, 7.6, C.steel);
     { const W = u[2] === 'AHU-09', cx = (xa + xb) / 2, sx = W ? xa : xb, sg = W ? -1 : 1, bx = (a, b) => [Math.min(sx + sg * a, sx + sg * b), Math.max(sx + sg * a, sx + sg * b)];
       ductDet(S, 'N', cx, 13.9, 2.86);
       { const p = bx(0, 0.22); B(S, p[0], p[1], 12.85, 13.85, 0.0, 1.0, panM); const h = bx(0.22, 0.24); B(S, h[0], h[1], 13.3, 13.38, 0.35, 0.65, conM, { cast: false }); }
@@ -301,23 +307,46 @@ export function buildSite(THREE) {
   // east façade openings (from the east elevation)
   [[88.7, 89.9, 0, 2.3, C.louvreB], [93.2, 95.2, 2.2, 3.3, C.glassDk], [117.6, 119.2, 2.2, 3.3, C.glassDk], [27.0, 28.8, 0, 2.3, C.doorB], [49.0, 50.3, 0, 2.3, C.doorB], [16.4, 18.4, 1.4, 2.6, C.glassDk], [19.6, 21.6, 1.4, 2.6, C.glassDk], [34.0, 36.0, 1.4, 2.6, C.glassDk]].forEach(o => B(S, x1, x1 + 0.06, o[0], o[1], o[2], o[3], o[4], { cast: false }));
   [[27.2, 49.5], [114.4, 27.5]].forEach(p => B(S, x1, x1 + 1.4, p[1] - 1, p[1] + 1, GR, -0.02, C.concrete));
+  // east wall details seen from the chiller-yard camera: steel platform with two condensing units over the door at y ~49.6 (ship ladder on its
+  // north side, wall louvre above), refrigerant / condensate pipe along the wall, louvred double door, white tank, small windows,
+  // grey steel door with a sign box, electrical panel and a red fire-line riser
+  { const xe = x1, ya = 47.7, yb = 51.6, dH = 2.45, tH = 4.9, gry = M('#BFC5CB');
+    IB(S, C.steelB, [[xe + 1.75, ya + 0.05, 0.1, 0.1, GR, tH], [xe + 1.75, yb - 0.05, 0.1, 0.1, GR, tH], [xe + 0.15, ya + 0.05, 0.08, 0.08, dH, tH], [xe + 0.15, yb - 0.05, 0.08, 0.08, dH, tH],
+      [xe + 1.8, (ya + yb) / 2, 0.05, yb - ya, dH + 1.0, dH + 1.05], [xe + 1.8, (ya + yb) / 2, 0.05, yb - ya, dH + 0.5, dH + 0.54]]);
+    B(S, xe, xe + 1.85, ya, yb, dH - 0.1, dH, C.steelB); B(S, xe, xe + 1.95, ya - 0.1, yb + 0.1, tH, tH + 0.08, M('#D5D9DD'));
+    [ya + 1.0, yb - 1.0].forEach(y => { B(S, xe + 0.5, xe + 1.4, y - 0.5, y + 0.5, dH, dH + 0.85, M('#E8EAEC')); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 16), M('#2B2F34')); f.rotation.z = Math.PI / 2; f.position.set(X(xe + 1.415), dH + 0.43, Z(y)); S.add(f); });
+    [xe + 1.5, xe + 1.9].forEach(x => beam(S, [x, ya - 0.7, GR], [x, ya + 0.05, dH], 0.06, 0.06, C.steelB)); for (let k = 1; k < 8; k++) { const f = k / 8; B(S, xe + 1.5, xe + 1.9, ya - 0.7 + 0.75 * f - 0.03, ya - 0.7 + 0.75 * f + 0.03, GR + (dH - GR) * f - 0.02, GR + (dH - GR) * f, C.steelB, { cast: false }); }
+    B(S, xe, xe + 0.06, 48.4, 49.8, 5.15, 6.4, C.louvre, { cast: false });
+    pipeY(S, xe + 0.12, 38.0, 62.0, 3.4, 0.05, C.pipe); const hg = []; for (let y = 38.5; y < 62; y += 2.0) hg.push([xe + 0.08, y, 0.16, 0.04, 3.3, 3.45]); IB(S, C.steel, hg, false);
+    [56.6, 53.2, 45.9, 41.4].forEach(y => pipeV(S, xe + 0.12, y, 2.7, 3.4, 0.04, C.pipe));
+    B(S, xe, xe + 0.06, 57.9, 59.5, 0, 2.4, C.louvreB, { cast: false }); B(S, xe, xe + 1.4, 57.7, 59.7, GR, -0.02, C.concrete);
+    pipeV(S, xe + 0.6, 57.2, GR, GR + 1.9, 0.3, C.white); { const d = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), C.white); d.position.set(X(xe + 0.6), GR + 1.9, Z(57.2)); S.add(d); }
+    B(S, xe, xe + 0.05, 54.0, 56.0, 1.1, 1.8, C.glassDk, { cast: false }); B(S, xe, xe + 0.05, 61.7, 62.9, 0.6, 1.2, C.glassDk, { cast: false });
+    B(S, xe, xe + 0.06, 44.4, 45.5, 0, 2.3, M('#A7ACB1'), { cast: false }); B(S, xe, xe + 0.22, 44.3, 45.6, 2.4, 2.65, M('#C5C9CD')); B(S, xe, xe + 1.4, 44.0, 45.9, GR, -0.02, C.concrete);
+    B(S, xe, xe + 0.22, 42.6, 43.3, 0.4, 1.6, gry);
+    pipeV(S, xe + 0.12, 33.8, GR, 2.4, 0.05, C.red); pipeX(S, xe, xe + 0.12, 33.8, 2.4, 0.05, C.red); }
   // west façade: doors to the packing/stores corridor
   [[22.5, 24.0], [44.0, 45.5], [65.5, 67.0], [106.0, 107.5]].forEach(o => B(S, x0 - 0.06, x0, o[0], o[1], 0, 2.3, C.doorB, { cast: false }));
   B(S, x0 - 1.6, x0, 43.4, 46.1, GR, -0.02, C.concrete); for (let k = 1; k <= 3; k++) B(S, x0 - 1.6 - k * 0.3, x0 - 1.6 - (k - 1) * 0.3, 43.5, 46.0, GR, GR + 0.9 - k * 0.22, C.concrete);
   // SE stair tower
-  // SE corner: open blue steel switchback stair (plan treads at x 112.65–114.8, y 118.0–121.8) from the road to the first-floor
-  // emergency exit (red door on the east wall at y ~117), like the other external stairs; nothing is built under it
-  { const hM = GR + 2.2, hT = 3.5, tread = M('#3C4C6B');
-    const flight = (xa, xb, ya, yb, h0, h1) => { [xa + 0.04, xb - 0.04].forEach(x => beam(S, [x, ya, h0 + 0.1], [x, yb, h1 - 0.05], 0.07, 0.24, C.steelB));
-      const n = Math.round((h1 - h0) / 0.19), tr = []; for (let k = 1; k < n; k++) { const f = k / n; tr.push([(xa + xb) / 2, ya + (yb - ya) * f, xb - xa - 0.1, 0.28, h0 + (h1 - h0) * f - 0.04, h0 + (h1 - h0) * f]); } IB(S, tread, tr); };
-    flight(112.85, 113.8, 118.0, 121.8, GR, hM); flight(113.85, 114.85, 121.8, 118.0, hM, hT);
-    B(S, 112.85, 114.85, 121.8, 123.1, hM - 0.1, hM, C.steelB); B(S, 112.85, 114.85, 116.4, 118.0, hT - 0.1, hT, C.steelB);
-    IB(S, C.steelB, [[114.8, 123.05, 0.1, 0.1, GR, hM], [112.9, 123.05, 0.1, 0.1, GR, hM], [113.82, 121.82, 0.08, 0.08, GR, hM], [114.8, 121.82, 0.1, 0.1, GR, hM], [114.8, 116.45, 0.1, 0.1, GR, hT], [114.8, 117.98, 0.1, 0.1, GR, hT]]);
-    const rl = (pts) => { for (let i = 0; i < pts.length - 1; i++) beam(S, pts[i], pts[i + 1], 0.05, 0.05, C.steelB); };
-    rl([[114.85, 118.0, hT + 1.0], [114.85, 121.8, hM + 1.0], [114.85, 123.1, hM + 1.0], [112.85, 123.1, hM + 1.0]]); rl([[113.82, 118.0, GR + 1.0], [113.82, 121.8, hM + 1.0]]);
-    rl([[114.85, 118.0, hT + 1.0], [114.85, 116.4, hT + 1.0], [112.85, 116.4, hT + 1.0]]);
-    [[114.85, 120.9], [114.85, 119.9], [114.85, 118.9]].forEach((p, i) => IB(S, C.steelB, [[p[0], p[1], 0.04, 0.04, hM + (hT - hM) * (121.8 - p[1]) / 3.8, hM + (hT - hM) * (121.8 - p[1]) / 3.8 + 1.0]]));
-    B(S, x1, x1 + 0.06, 116.65, 117.55, hT, hT + 2.2, C.red, { cast: false }); B(S, x1 + 0.06, x1 + 0.1, 117.35, 117.45, hT + 0.95, hT + 1.05, C.steel, { cast: false }); }
+  // open blue steel switchback stair (CCTV: lower flight along the wall, middle landing, upper flight on the outer side back to a top
+  // landing with a red door); aT = top-landing end of the flights, aM = middle-landing end, nothing is built under it
+  const swStair = (alongX, w, nrm, aT, aM, hT, mL) => { const dir = Math.sign(aM - aT), hM = (GR + hT) / 2, tread = M('#3C4C6B'), P = (a, q, h) => alongX ? [a, q, h] : [q, a, h];
+    const Bx = (a0, a1, q0, q1, h0, h1, mat, o) => { const A0 = Math.min(a0, a1), A1 = Math.max(a0, a1), Q0 = Math.min(q0, q1), Q1 = Math.max(q0, q1); return alongX ? B(S, A0, A1, Q0, Q1, h0, h1, mat, o) : B(S, Q0, Q1, A0, A1, h0, h1, mat, o); };
+    const qi = [w + nrm * 0.1, w + nrm * 1.05], qo = [w + nrm * 1.1, w + nrm * 2.1], qf = w + nrm * 2.1, qc = w + nrm * 1.075;
+    const flight = (q, a0, a1, h0, h1) => { [q[0] + nrm * 0.04, q[1] - nrm * 0.04].forEach(qq => beam(S, P(a0, qq, h0 + 0.1), P(a1, qq, h1 - 0.05), 0.07, 0.24, C.steelB));
+      const n = Math.round(Math.abs(h1 - h0) / 0.19), tr = [], qm = (q[0] + q[1]) / 2, wq = Math.abs(q[1] - q[0]) - 0.1; for (let k = 1; k < n; k++) { const f = k / n, a = a0 + (a1 - a0) * f, hh = h0 + (h1 - h0) * f; tr.push(alongX ? [a, qm, 0.28, wq, hh - 0.04, hh] : [qm, a, wq, 0.28, hh - 0.04, hh]); } IB(S, tread, tr); };
+    flight(qi, aT, aM, GR, hM); flight(qo, aM, aT, hM, hT);
+    const tA = aT - dir * 1.6, mA = aM + dir * mL;
+    Bx(tA, aT, qi[0], qf, hT - 0.1, hT, C.steelB); Bx(aM, mA, qi[0], qf, hM - 0.1, hM, C.steelB);
+    const po = []; [[tA, qf, hT], [aT, qf, hT], [mA, qf, hM], [aM, qf, hM], [mA, qi[0], hM], [aM, qc, hM]].forEach(p => { const pp = P(p[0], p[1], 0); po.push([pp[0], pp[1], 0.1, 0.1, GR, p[2]]); }); IB(S, C.steelB, po);
+    const rl = pts => { for (let i = 0; i < pts.length - 1; i++) beam(S, pts[i], pts[i + 1], 0.05, 0.05, C.steelB); };
+    rl([P(tA, qi[0], hT + 1.0), P(tA, qf, hT + 1.0), P(aT, qf, hT + 1.0), P(aM, qf, hM + 1.0), P(mA, qf, hM + 1.0), P(mA, qi[0], hM + 1.0)]);
+    rl([P(aT, qc, GR + 1.0), P(aM, qc, hM + 1.0)]);
+    for (let k = 1; k < 4; k++) { const a = aM + (aT - aM) * k / 4, h = hM + (hT - hM) * k / 4; rl([P(a, qf, h), P(a, qf, h + 1.0)]); }
+    const dc = aT - dir * 0.8; Bx(dc - 0.5, dc + 0.5, w, w + nrm * 0.06, hT, hT + 2.2, C.red, { cast: false }); Bx(dc + 0.3, dc + 0.4, w + nrm * 0.06, w + nrm * 0.1, hT + 0.95, hT + 1.05, C.steel, { cast: false }); };
+  // SE corner (plan treads at x 112.65–114.8, y 118.0–121.8) up to the first-floor emergency exit on the east wall
+  swStair(false, x1, 1, 118.0, 121.8, 3.5, 1.3);
 
   // ---- south (main) façade, from the main elevation ----
   const fy = y1, fd = 0.5;
@@ -587,7 +616,7 @@ export function buildSite(THREE) {
     [[l1, q1], [l0, q1], [b, q1]].forEach(p => { const pp = P(p[0], p[1], 0); IB(S, C.steelB, [[pp[0], pp[1], 0.1, 0.1, GR, p[0] === b ? GR + 1.0 : hT]]); });
     beam(S, P(b, q1, hb + 1.0), P(t, q1, hT + 1.0), 0.05, 0.05, C.steelB); beam(S, P(t, q1, hT + 1.0), P(l1, q1, hT + 1.0), 0.05, 0.05, C.steelB); beam(S, P(l1, q1, hT + 1.0), P(l1, q0, hT + 1.0), 0.05, 0.05, C.steelB);
     const dc = t + dir * 0.8; if (alongX) B(S, dc - 0.5, dc + 0.5, Math.min(w, w + nrm * 0.06), Math.max(w, w + nrm * 0.06), hT, hT + 2.2, C.red, { cast: false }); else B(S, Math.min(w, w + nrm * 0.06), Math.max(w, w + nrm * 0.06), dc - 0.5, dc + 0.5, hT, hT + 2.2, C.red, { cast: false }); };
-  extStair(true, y0, -1, 69.0, 64.6, 4.2); extStair(true, y0, -1, 109.5, 104.1, 4.2); extStair(false, x0, -1, 21.8, 17.0, 4.2);
+  swStair(true, y0, -1, 64.6, 69.0, 4.2, 1.4); swStair(true, y0, -1, 104.1, 109.5, 4.2, 1.4); extStair(false, x0, -1, 21.8, 17.0, 4.2);
 
   // ---- rooftop plant on the east roof slope (seen above the eaves on the CCTV views) ----
   { const hR = x => He + (x1 - x) * sl, ru = [];
