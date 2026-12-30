@@ -285,23 +285,48 @@ export function buildSite(THREE) {
     onFace('E', 185.0, 187.0, 0.15, 2.6, C.louvre, pr[0], pr[1], pr[2], pr[3]); [[190, 192.5], [196, 198.5]].forEach(d => onFace('E', d[0], d[1], 3.0, 3.9, C.louvre, pr[0], pr[1], pr[2], pr[3]));
     onFace('N', 69.4, 71.4, 0.15, 2.4, C.mull, pr[0], pr[1], pr[2], pr[3]);
     label('خزان المياه + غرفة المضخات', 61, 193, GR + 7.5, 20); }
-  B(Ut, 109.4, 112.0, 203.6, 206.0, GR, GR + 2.6, C.util, { occ: 1 }); rectXW(109.4, 112.0, 203.6, 206.0); ceilRect(109.4, 112.0, 203.6, 206.0, GR + 2.4);
-  // Guard room, gate barrier, small kiosks, septic tank slab
-  { const xa = 23.9, xb = 29.2, ya = 205.5, yb = 212.6; room(xa, xb, ya, yb, 3.3, C.util, 0.35); ceilRect(xa, xb, ya, yb, GR + 3.1);
-    B(Ut, xa - 1.2, xb + 0.4, ya - 1.4, ya, GR + 3.0, GR + 3.25, C.white); onFace('N', 24.8, 28.4, 1.1, 2.3, C.glassDk, xa, xb, ya, yb); onFace('W', 207, 209.5, 1.1, 2.3, C.glassDk, xa, xb, ya, yb);
-    B(Ut, 15.2, 23.8, 210.6, 210.75, GR + 0.95, GR + 1.08, C.red); B(Ut, 23.4, 23.9, 210.3, 211.0, GR, GR + 1.1, C.steel); for (let x = 15.6; x < 23.5; x += 1.4) B(Ut, x, x + 0.7, 210.58, 210.77, GR + 0.95, GR + 1.08, C.white, { cast: false });
-    label('غرفة الحارس', 26.5, 209, GR + 6.4, 10); }
+  // Security rooms: sub room at the south-west gate (from the drawing) and its mirror — the main security room — at the south-east gate
+  const secRoom = (xa, xb, ya, yb, mir, gx0, gx1, gy, name) => {
+    room(xa, xb, ya, yb, 3.3, C.util, 0.35); ceilRect(xa, xb, ya, yb, GR + 3.1);
+    B(Ut, xa - 0.2, xb + 0.2, ya - 2.5, yb + 2.2, GR + 3.3, GR + 3.55, C.white); B(Ut, xa - 0.25, xb + 0.25, ya - 2.55, ya - 2.4, GR + 3.0, GR + 3.6, C.utilBand);
+    [[xa, ya - 2.3], [xb, ya - 2.3], [xa, yb + 2.0], [xb, yb + 2.0]].forEach(p => B(Ut, p[0] - 0.15, p[0] + 0.15, p[1] - 0.15, p[1] + 0.15, GR, GR + 3.3, C.utilBand));
+    onFace('N', xa + 0.6, xb - 0.6, 1.1, 2.3, C.glassDk, xa, xb, ya, yb); onFace(mir ? 'E' : 'W', ya + 0.6, yb - 1.6, 1.1, 2.3, C.glassDk, xa, xb, ya, yb); onFace(mir ? 'E' : 'W', yb - 1.4, yb - 0.4, 0.15, 2.2, C.mull, xa, xb, ya, yb);
+    // vehicle/pedestrian gate: two steel leaves between pillars, plus a lift barrier in front of the room
+    [gx0, gx1].forEach(x => B(Ut, x - 0.3, x + 0.3, gy - 0.3, gy + 0.3, GR, GR + 2.6, C.utilBand));
+    const gw = (gx1 - gx0 - 0.6) / 2; [gx0 + 0.3, gx0 + 0.3 + gw].forEach(x => { B(Ut, x, x + gw, gy - 0.04, gy + 0.04, GR + 0.1, GR + 0.16, C.steel, { cast: false }); B(Ut, x, x + gw, gy - 0.04, gy + 0.04, GR + 2.1, GR + 2.16, C.steel, { cast: false });
+      for (let k = 0.15; k < gw; k += 0.25) B(Ut, x + k, x + k + 0.04, gy - 0.03, gy + 0.03, GR + 0.1, GR + 2.16, C.steel, { cast: false }); });
+    const by = gy - 2.6, bx = mir ? xb + 0.4 : xa - 0.4; B(Ut, bx - 0.2, bx + 0.2, by - 0.2, by + 0.2, GR, GR + 1.1, C.steel);
+    const bl = gx1 - gx0; for (let k = 0; k < 6; k++) { const x0b = mir ? bx + k * bl / 6 : bx - (k + 1) * bl / 6; B(Ut, x0b, x0b + bl / 6, by - 0.06, by + 0.06, GR + 0.95, GR + 1.07, k % 2 ? C.white : C.red, { cast: false }); }
+    label(name, (xa + xb) / 2, (ya + yb) / 2, GR + 6.4, 10); };
+  secRoom(24.4, 29.1, 206.1, 210.8, false, 17.0, 23.0, 210.8, 'غرفة الأمن الفرعية');
+  secRoom(108.15, 112.85, 200.7, 205.4, true, 114.25, 120.25, 205.0, 'غرفة الأمن الرئيسية');
   room(18.2, 21.7, 184.5, 189.8, 2.4, M('#A3AAB4', 'shutter', [1, 0.3])); ceilRect(18.2, 21.7, 184.5, 189.8, GR + 2.3);
   B(Ut, 33.4, 41.2, 197.9, 201.9, GR, GR + 0.25, C.concrete, { cast: false });
-  // perimeter fence along the south boundary
-  { const a = [30, 210.4], b = [124, 204.5], n = 32; for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; B(Ut, x - 0.06, x + 0.06, y - 0.06, y + 0.06, GR, GR + 2.2, C.steel); }
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; [0.6, 1.4, 2.1].forEach(h => RB(Ut, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, len, 0.05, ang, GR + h, GR + h + 0.06, C.steel, { cast: false })); }
+  // perimeter fence along the south boundary (gaps for the security rooms and the south-east gate)
+  { const a = [30, 210.4], b = [124, 204.5], yAt = x => a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    [[29.1, 108.15], [112.85, 113.95], [120.55, 124]].forEach(sg => { const xa = sg[0], xb = sg[1], ya = yAt(xa), yb = yAt(xb), n = Math.max(1, Math.round((xb - xa) / 3));
+      for (let i = 0; i <= n; i++) { const x = xa + (xb - xa) * i / n; B(Ut, x - 0.06, x + 0.06, yAt(x) - 0.06, yAt(x) + 0.06, GR, GR + 2.2, C.steel); }
+      const len = Math.hypot(xb - xa, yb - ya), ang = Math.atan2(yb - ya, xb - xa) * 180 / Math.PI; [0.6, 1.4, 2.1].forEach(h => RB(Ut, (xa + xb) / 2, (ya + yb) / 2, len, 0.05, ang, GR + h, GR + h + 0.06, C.steel, { cast: false })); }); }
 
   out.ceilAt = (sx, sy) => {
     for (const r of out.ceil) if (sx >= r.x0 && sx <= r.x1 && sy >= r.y0 && sy <= r.y1) return r.h;
     const m = out.ceilMosque, dx = sx - m.c[0], dy = sy - m.c[1], a = dx * m.U[0] + dy * m.U[1], b = dx * m.V[0] + dy * m.V[1];
     for (const r of m.rects) if (a >= r[0] && a <= r[1] && b >= r[2] && b <= r[3]) return r[4];
     return null; };
+  // keep a device inside the utility building it belongs to (nearest footprint within 3 m), inset from the walls
+  out.snapIn = (sx, sy, mg) => { mg = mg || 0.45; let best = null;
+    for (const r of out.ceil) { if (r.x0 < 27.5 && r.x1 > 112) continue; const dx = Math.max(r.x0 - sx, 0, sx - r.x1), dy = Math.max(r.y0 - sy, 0, sy - r.y1), d = Math.hypot(dx, dy);
+      if (d < 3 && (!best || d < best.d)) best = { d, f: () => [Math.min(Math.max(sx, r.x0 + mg), r.x1 - mg), Math.min(Math.max(sy, r.y0 + mg), r.y1 - mg)] }; }
+    const m = out.ceilMosque, dx = sx - m.c[0], dy = sy - m.c[1], a = dx * m.U[0] + dy * m.U[1], b = dx * m.V[0] + dy * m.V[1];
+    for (const r of m.rects) { const da = Math.max(r[0] - a, 0, a - r[1]), db = Math.max(r[2] - b, 0, b - r[3]), d = Math.hypot(da, db);
+      if (d < 3 && (!best || d < best.d)) best = { d, f: () => { const A = Math.min(Math.max(a, r[0] + mg), r[1] - mg), Bb = Math.min(Math.max(b, r[2] + mg), r[3] - mg); return [m.c[0] + A * m.U[0] + Bb * m.V[0], m.c[1] + A * m.U[1] + Bb * m.V[1]]; } }; }
+    return best ? best.f() : [sx, sy]; };
+  // footprint outlines on the ground (stay visible when the buildings are hidden)
+  { const p = [], h = GR + 0.05, seg = (a, b) => p.push(X(a[0]), h, Z(a[1]), X(b[0]), h, Z(b[1]));
+    out.ceil.forEach(r => { if (r.x0 < 27.5 && r.x1 > 112) return; const c = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; for (let i = 0; i < 4; i++) seg(c[i], c[(i + 1) % 4]); });
+    const m = out.ceilMosque; m.rects.forEach(r => { const c = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]].map(q => [m.c[0] + q[0] * m.U[0] + q[1] * m.V[0], m.c[1] + q[0] * m.U[1] + q[1] * m.V[1]]); for (let i = 0; i < 4; i++) seg(c[i], c[(i + 1) % 4]); });
+    [[44.9, 68.6, 184.0, 202.1]].forEach(r => { const c = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]]; for (let i = 0; i < 4; i++) seg(c[i], c[(i + 1) % 4]); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); out.ground.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xF59E0B }))); }
   out.GR = GR;
   return out;
 }
