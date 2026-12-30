@@ -48,6 +48,8 @@ export function buildSite(THREE) {
     // large-square steel gate grid (transparent background)
     grid: () => tex('grid', 32, 32, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h); }),
     // panel joints for the chiller-yard and utility walls
+    // 600 x 600 mm suspended-ceiling tiles in a light T-bar grid
+    ceil60: () => tex('ceil60', 64, 64, (g, w, h) => { speck(g, w, h, 12, 260); g.fillStyle = '#B4BAC1'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); }),
     panel: () => tex('panel', 64, 64, (g, w, h) => { speck(g, w, h, 18, 500); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, 0, 1, h); g.fillRect(0, 0, w, 1); }),
   };
   const MC = {};
@@ -541,6 +543,16 @@ export function buildSite(THREE) {
     ['مبنى الإدارة', 'المسجد', 'مبنى المولدات', 'مبنى الغلايات', 'منطقة العمال', 'مواقف الزوار', 'الشحن والتحميل', 'الخروج'].forEach((t, i) => { const y = 206 + i * 100; g.fillStyle = '#245C9C'; g.fillRect(4, y, 248, 92); g.fillStyle = '#fff'; g.beginPath(); g.arc(40, y + 46, 22, 0, Math.PI * 2); g.fill(); g.fillStyle = '#245C9C'; g.font = "bold 28px Arial"; g.fillText(i > 3 && i < 7 ? '↑' : '←', 40, y + 56); g.fillStyle = '#fff'; g.font = "bold 26px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.textAlign = 'right'; g.fillText(t, 240, y + 56); g.textAlign = 'center'; });
     const t = new THREE.CanvasTexture(sc); t.colorSpace = THREE.SRGBColorSpace; const pm = new THREE.MeshLambertMaterial({ map: t }), body = new THREE.Mesh(boxG(1.45, 6.0, 0.5), [C.white, C.white, C.white, C.white, pm, pm]);
     body.position.set(X(128.15), GR + 0.2 + 3.6, Z(119.6)); put(St, body); B(St, 127.4, 128.9, 119.3, 119.9, GR + 0.2, GR + 0.6, C.white); }
+
+  /* ================= SUSPENDED CEILING (600 x 600) BETWEEN THE GROUND AND FIRST FLOORS + FIRST-FLOOR SLAB ================= */
+  { const FFg = out.ffx = new THREE.Group(), cM = M('#F3F4F2', 'ceil60', [0.6, 0.6], { side: THREE.DoubleSide }), fM = M('#DCE1E6', 'plaster', 3), sM = M('#C9CDD3');
+    const shp = (pts, holes) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(X(p[0]), -Z(p[1])))); (holes || []).forEach(hp => s.holes.push(new THREE.Path(hp.map(p => new THREE.Vector2(X(p[0]), -Z(p[1])))))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return g; };
+    const rect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]], wStair = rect(59.6, 61.3, 118.2, 121.8);
+    const cg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 119.0], [64.6, 119.0], [64.6, 122.75], [27.2, 122.75]], [rect(69.1, 71.25, 111.3, 115.6), wStair]);
+    const cm = new THREE.Mesh(cg, cM); cm.position.y = 3.0; cm.receiveShadow = true; FFg.add(cm);
+    const fg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 111.3], [69.1, 111.3], [69.1, 113.8], [64.45, 113.8], [64.45, 122.75], [27.2, 122.75]], [wStair]);
+    const fm = new THREE.Mesh(fg, fM); fm.position.y = 3.5; fm.receiveShadow = true; FFg.add(fm);
+    const fb = new THREE.Mesh(fg, sM); fb.position.y = 3.28; FFg.add(fb); }
 
   /* ================= MAIN LOBBY INTERIOR (from the Reception / Reception-up CCTV views) ================= */
   { const I = out.inter = new THREE.Group(), FX = I;
