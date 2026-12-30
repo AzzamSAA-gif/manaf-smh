@@ -160,8 +160,20 @@ export function buildSite(THREE) {
   // north dock doors, seals, canopy, stairs, personnel doors
   [32.3, 37.6, 42.9].forEach(cx => { B(S, cx - 1.75, cx + 1.75, y0 - 0.35, y0, -0.2, 3.5, C.seal); B(S, cx - 1.5, cx + 1.5, y0 - 0.37, y0 - 0.3, 0, 3.2, C.shutter); B(S, cx - 1.6, cx + 1.6, y0 - 0.6, y0, GR, 0, C.concrete);
     [-1.1, 1.1].forEach(d => B(S, cx + d - 0.2, cx + d + 0.2, y0 - 0.55, y0 - 0.35, -0.5, -0.1, C.seal)); });
-  B(S, 72.9, 96.7, 9.6, y0, 4.9, 5.25, C.white); B(S, 72.9, 96.7, 9.55, 9.75, 4.5, 5.3, C.facadeDk);
-  [73.2, 80.6, 88.4, 96.4].forEach(x => B(S, x - 0.17, x + 0.17, 9.7, 10.04, GR, 4.9, C.steel));
+  // north yard: shade structure (8 columns) and the AHU pad behind the factory with AHU-09 / AHU-10
+  B(S, 74.1, 90.4, 11.5, y0, 4.6, 4.9, C.white); B(S, 74.1, 90.4, 11.45, 11.6, 4.3, 4.95, C.facadeDk);
+  [74.45, 79.6, 84.8, 90.05].forEach(x => [11.85, 14.75].forEach(y => B(S, x - 0.15, x + 0.15, y - 0.15, y + 0.15, GR, 4.6, C.steel)));
+  B(S, 74.0, 91.2, 9.25, 9.45, GR, GR + 0.25, C.concrete, { cast: false }); B(S, 73.9, 74.1, 9.25, y0, GR, GR + 0.25, C.concrete, { cast: false });
+  out.equip = [];
+  B(S, 91.2, 96.2, 9.35, y0, GR, GR + 0.3, C.concrete);
+  const ahuM = M('#E9ECF0', 'ribs', [1.15, 1.15]), ahuD = M('#D3D8DE');
+  [[91.5, 93.85, 'AHU-09'], [94.0, 96.0, 'AHU-10']].forEach(u => { const xa = u[0], xb = u[1], top = GR + 2.75;
+    B(S, xa - 0.05, xb + 0.05, 9.7, 14.85, GR + 0.3, GR + 0.45, C.seal, { cast: false }); B(S, xa, xb, 9.8, 14.75, GR + 0.45, top, ahuM, { occ: 1 });
+    B(S, xa - 0.02, xb + 0.02, 12.4, 13.4, GR + 0.45, top + 0.01, ahuD); B(S, xa + 0.2, xb - 0.2, 9.74, 9.8, GR + 0.75, GR + 2.45, C.louvre, { cast: false });
+    B(S, xa + 0.45, xb - 0.45, 13.9, 14.55, top, 4.4, C.steel); B(S, xa + 0.45, xb - 0.45, 14.55, y0 + 0.05, 3.7, 4.4, C.steel);
+    out.equip.push({ x0: xa, x1: xb, y0: 9.8, y1: 14.75, h: top }); rectXW(xa, xb, 9.8, 14.75); });
+  label('AHU-09 · AHU-10', 93.7, 12.2, GR + 4.4, 8);
+  out.equipAt = (sx, sy) => { for (const e of out.equip) if (sx >= e.x0 - 0.3 && sx <= e.x1 + 0.3 && sy >= e.y0 - 0.3 && sy <= e.y1 + 0.3) return e.h; return null; };
   [[63.2, 69.0], [102.5, 109.5]].forEach(s => { B(S, s[0], s[1], 12.7, y0, GR, -0.02, C.concrete); for (let k = 1; k <= 4; k++) B(S, s[0] + 0.1, s[1] - 0.1, 12.7 - k * 0.3, 12.7 - (k - 1) * 0.3, GR, GR + 0.9 - k * 0.18, C.concrete); });
   [66.1, 105.2, 101.6].forEach(x => B(S, x - 0.6, x + 0.6, y0 - 0.06, y0, 0, 2.3, C.mull));
   // east façade openings (from the east elevation)
