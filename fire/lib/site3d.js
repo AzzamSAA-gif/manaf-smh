@@ -298,15 +298,26 @@ export function buildSite(THREE) {
   out.mountAt = (type, loc, sx, sy) => { const L = String(loc || '').trim(), T = String(type || ''); for (const u of out.mounts) { if (!u.re.test(L) || Math.hypot(sx - u.cx, sy - u.cy) > 8) continue; const p = /module|interface/i.test(T) ? u.mod : /detector/i.test(T) ? u.det : null; if (p) return p; } return null; };
   out.equipAt = (sx, sy) => { for (const e of out.equip) if (sx >= e.x0 - 0.3 && sx <= e.x1 + 0.3 && sy >= e.y0 - 0.3 && sy <= e.y1 + 0.3) return e.h; return null; };
 
-  [66.1, 105.2, 101.6].forEach(x => B(S, x - 0.6, x + 0.6, y0 - 0.06, y0, 0, 2.3, C.doorB));
   // east façade openings (from the east elevation)
-  [[88.7, 89.9, 0, 2.3, C.louvreB], [121.2, 122.6, 0, 2.3, C.louvreB], [93.2, 95.2, 2.2, 3.3, C.glassDk], [117.6, 119.2, 2.2, 3.3, C.glassDk], [27.0, 28.8, 0, 2.3, C.doorB], [49.0, 50.3, 0, 2.3, C.doorB], [16.4, 18.4, 1.4, 2.6, C.glassDk], [19.6, 21.6, 1.4, 2.6, C.glassDk], [34.0, 36.0, 1.4, 2.6, C.glassDk]].forEach(o => B(S, x1, x1 + 0.06, o[0], o[1], o[2], o[3], o[4], { cast: false }));
+  [[88.7, 89.9, 0, 2.3, C.louvreB], [93.2, 95.2, 2.2, 3.3, C.glassDk], [117.6, 119.2, 2.2, 3.3, C.glassDk], [27.0, 28.8, 0, 2.3, C.doorB], [49.0, 50.3, 0, 2.3, C.doorB], [16.4, 18.4, 1.4, 2.6, C.glassDk], [19.6, 21.6, 1.4, 2.6, C.glassDk], [34.0, 36.0, 1.4, 2.6, C.glassDk]].forEach(o => B(S, x1, x1 + 0.06, o[0], o[1], o[2], o[3], o[4], { cast: false }));
   [[27.2, 49.5], [114.4, 27.5]].forEach(p => B(S, x1, x1 + 1.4, p[1] - 1, p[1] + 1, GR, -0.02, C.concrete));
   // west façade: doors to the packing/stores corridor
   [[22.5, 24.0], [44.0, 45.5], [65.5, 67.0], [106.0, 107.5]].forEach(o => B(S, x0 - 0.06, x0, o[0], o[1], 0, 2.3, C.doorB, { cast: false }));
   B(S, x0 - 1.6, x0, 43.4, 46.1, GR, -0.02, C.concrete); for (let k = 1; k <= 3; k++) B(S, x0 - 1.6 - k * 0.3, x0 - 1.6 - (k - 1) * 0.3, 43.5, 46.0, GR, GR + 0.9 - k * 0.22, C.concrete);
   // SE stair tower
-  B(S, x1, 114.85, 115.0, y1, GR, 7.7, C.plaster, { occ: 1 }); B(S, x1, 114.95, 114.9, y1 + 0.05, 7.7, 7.95, C.facadeDk); B(S, 114.85, 114.9, 116.5, 121.5, 1.0, 7.0, C.glassDk, { cast: false });
+  // SE corner: open blue steel switchback stair (plan treads at x 112.65–114.8, y 118.0–121.8) from the road to the first-floor
+  // emergency exit (red door on the east wall at y ~117), like the other external stairs; nothing is built under it
+  { const hM = GR + 2.2, hT = 3.5, tread = M('#3C4C6B');
+    const flight = (xa, xb, ya, yb, h0, h1) => { [xa + 0.04, xb - 0.04].forEach(x => beam(S, [x, ya, h0 + 0.1], [x, yb, h1 - 0.05], 0.07, 0.24, C.steelB));
+      const n = Math.round((h1 - h0) / 0.19), tr = []; for (let k = 1; k < n; k++) { const f = k / n; tr.push([(xa + xb) / 2, ya + (yb - ya) * f, xb - xa - 0.1, 0.28, h0 + (h1 - h0) * f - 0.04, h0 + (h1 - h0) * f]); } IB(S, tread, tr); };
+    flight(112.85, 113.8, 118.0, 121.8, GR, hM); flight(113.85, 114.85, 121.8, 118.0, hM, hT);
+    B(S, 112.85, 114.85, 121.8, 123.1, hM - 0.1, hM, C.steelB); B(S, 112.85, 114.85, 116.4, 118.0, hT - 0.1, hT, C.steelB);
+    IB(S, C.steelB, [[114.8, 123.05, 0.1, 0.1, GR, hM], [112.9, 123.05, 0.1, 0.1, GR, hM], [113.82, 121.82, 0.08, 0.08, GR, hM], [114.8, 121.82, 0.1, 0.1, GR, hM], [114.8, 116.45, 0.1, 0.1, GR, hT], [114.8, 117.98, 0.1, 0.1, GR, hT]]);
+    const rl = (pts) => { for (let i = 0; i < pts.length - 1; i++) beam(S, pts[i], pts[i + 1], 0.05, 0.05, C.steelB); };
+    rl([[114.85, 118.0, hT + 1.0], [114.85, 121.8, hM + 1.0], [114.85, 123.1, hM + 1.0], [112.85, 123.1, hM + 1.0]]); rl([[113.82, 118.0, GR + 1.0], [113.82, 121.8, hM + 1.0]]);
+    rl([[114.85, 118.0, hT + 1.0], [114.85, 116.4, hT + 1.0], [112.85, 116.4, hT + 1.0]]);
+    [[114.85, 120.9], [114.85, 119.9], [114.85, 118.9]].forEach((p, i) => IB(S, C.steelB, [[p[0], p[1], 0.04, 0.04, hM + (hT - hM) * (121.8 - p[1]) / 3.8, hM + (hT - hM) * (121.8 - p[1]) / 3.8 + 1.0]]));
+    B(S, x1, x1 + 0.06, 116.65, 117.55, hT, hT + 2.2, C.red, { cast: false }); B(S, x1 + 0.06, x1 + 0.1, 117.35, 117.45, hT + 0.95, hT + 1.05, C.steel, { cast: false }); }
 
   // ---- south (main) façade, from the main elevation ----
   const fy = y1, fd = 0.5;
