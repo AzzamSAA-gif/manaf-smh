@@ -76,6 +76,7 @@ export function buildSite(THREE) {
     trussB: M('#2C4E9C', 'truss', [4, 1], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), meshB: M('#2D55A8', 'mesh', [0.12, 0.12], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
     meshS: M('#8E949C', 'mesh', [0.12, 0.12], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), wallP: M('#ECE7DE', 'panel', [2.5, 1.2]), green: M('#1F8A3E'), plastic: M('#ECEDE8', 'shutter', [1, 0.25]),
     razor: M('#7E848C', 'coil', [1.4, 1.3], { transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), gridB: M('#2A4C9E', 'grid', [0.3, 0.3], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
+    glassDoor: M('#9CC2DA', null, 0, { transparent: true, opacity: 0.5, shininess: 110, specular: new THREE.Color('#ffffff'), depthWrite: false }, true),
     lamp: M('#FFF7D6', null, 0, { emissive: new THREE.Color('#FFE9A8'), emissiveIntensity: 0.6 }), pole: M('#9AA1A9', null, 0, { shininess: 60 }, true),
   };
 
@@ -261,7 +262,6 @@ export function buildSite(THREE) {
   blk(97.9, 112.0, GR, 8.3, 1.2, 1.2);               // D
   // dispatch docks + canopy
   [30.3, 34.4, 38.6].forEach(cx => { B(S, cx - 1.5, cx + 1.5, fy, fy + 0.3, -0.2, 3.2, C.seal); B(S, cx - 1.3, cx + 1.3, fy + 0.3, fy + 0.36, 0, 2.9, C.shutter); });
-  B(S, 40.9, 42.5, fy, fy + 0.06, 0, 2.3, C.louvre, { cast: false });
   B(S, 28.2, 41.2, fy, fy + 2.8, 3.55, 3.85, C.white); B(S, 28.2, 41.2, fy + 2.7, fy + 2.85, 3.3, 3.9, C.facadeDk);
   // entrance block: pilasters, top beam with sign, curtain wall, doors, canopy, steps
   const ey = fy + 0.9;
@@ -281,7 +281,7 @@ export function buildSite(THREE) {
     const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
     const pm = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.6), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(68.6), 5.6, Z(fy + 0.43)); S.add(pm); }
   // blue-framed glass entrance doors
-  B(S, 68.9, 71.3, fy + 0.26, fy + 0.4, 0, 2.7, C.doorB); B(S, 69.05, 71.15, fy + 0.4, fy + 0.44, 0.05, 2.55, C.glassDk, { cast: false });
+
   [[4.6, -0.55], [4.0, -0.25], [3.4, 0]].forEach(s => { const c = new THREE.Mesh(new THREE.CylinderGeometry(s[0], s[0], s[1] - GR + 0.02, 32, 1, false, -Math.PI / 2, Math.PI), s[0] === 4.0 ? C.paverB : C.paverR); c.position.set(X(xr), (s[1] + GR) / 2, Z(ey)); put(S, c); });
   B(S, 66.2, 73.3, fy, ey, GR, 0, C.paverR);
   // façade windows: two storeys of offices behind blocks B, C and D (aerial + night photos), doors
@@ -293,8 +293,11 @@ export function buildSite(THREE) {
   [[99.4, 100.8], [102.2, 103.6], [105.0, 106.4], [107.8, 109.2]].forEach(o => W2(o[0], o[1], 4.8, 6.2));
   IB(S, C.glassDk, win, false);
   IB(S, C.alum, win.map(w => [w[0], w[1] + 0.01, w[2] + 0.2, 0.04, w[4] - 0.12, w[4] - 0.02]), false);
-  B(S, 56.4, 57.4, fy + fd, fy + fd + 0.05, 0, 2.2, C.red, { cast: false }); B(S, 45.9, 47.0, fy + fd, fy + fd + 0.05, 0, 2.3, C.doorB, { cast: false });
-  B(S, 109.0, 111.2, fy + fd, fy + fd + 0.05, 0, 2.4, C.louvreB, { cast: false }); B(S, 99.0, 103.0, fy + fd, fy + fd + 0.05, 1.4, 2.2, C.louvreB, { cast: false });
+  // glass doors on the front (all glazed, slim blue aluminium frames) at the entrances / exits of the safety drawing
+  const gDoor = (xa, xb, yf, h) => { h = h || 2.4; const fr = 0.07, two = xb - xa > 1.3; B(S, xa, xb, yf, yf + 0.05, 0.02, h, C.glassDoor, { cast: false });
+    IB(S, C.doorB, [[(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, h, h + fr], [(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, 0, fr], [xa - fr / 2, yf + 0.06, fr, 0.07, 0, h + fr], [xb + fr / 2, yf + 0.06, fr, 0.07, 0, h + fr]].concat(two ? [[(xa + xb) / 2, yf + 0.06, fr, 0.07, 0, h]] : []).concat([[(xa + xb) / 2 + (two ? -0.12 : (xb - xa) * 0.35), yf + 0.1, 0.03, 0.04, 0.9, 1.25]]), false); };
+  gDoor(68.9, 71.3, fy + 0.43, 2.7); gDoor(62.9, 63.85, fy + 0.43, 2.5); gDoor(57.8, 58.8, fy + fd + 0.01); gDoor(97.3, 98.3, fy + fd + 0.13); gDoor(109.0, 111.2, fy + fd + 0.01); gDoor(41.2, 42.25, fy + 0.01);
+  B(S, 99.0, 103.0, fy + fd, fy + fd + 0.05, 1.4, 2.2, C.louvreB, { cast: false });
   B(S, x0, x1, fy, fy + 0.04, GR, GR + 0.35, C.base, { cast: false });
   label('مبنى المصنع الرئيسي', xr, 60, Hr + 3.2, 24); label('المدخل الرئيسي', 70.1, 127, 10.6, 13); label('رصيف الاستلام', 37.6, 9, 6.4, 12); label('رصيف التحميل', 34.4, 127, 5.4, 12);
 
