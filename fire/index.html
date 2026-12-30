@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '9.0';
+var VERSION = '9.1';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -317,7 +317,7 @@ var CHECKS = [
   {k:'fa',name:'لوحة الإنذار والأجهزة',g:'FA'},{k:'pumps',name:'المضخات الثلاث ولوحاتها',g:'WS'},{k:'tank',name:'خزان مياه الحريق',g:'WS'},
   {k:'valves',name:'صمام الإنذار ومحابس الزون',g:'WS'},{k:'spr',name:'الرشاشات',g:'SP'},{k:'hose',name:'صناديق الحريق',g:'SP'},
   {k:'siamese',name:'وصلة الدفاع المدني',g:'SP'},{k:'ext',name:'الطفايات اليدوية',g:'FE'},{k:'dcs',name:'Dry Chemical Suppression',g:'FX'},
-  {k:'kitchen',name:'هود المطبخ والـAerosol',g:'FX'},{k:'trace',name:'Fire Trace',g:'FX'},{k:'em',name:'إنارة الطوارئ ولوحات المخارج',g:'EL'}];
+  {k:'kitchen',name:'هود المطبخ (Kitchen Hood)',g:'FX'},{k:'trace',name:'Fire Trace',g:'FX'},{k:'em',name:'إنارة الطوارئ ولوحات المخارج',g:'EL'}];
 var SOURCES = ['ملاحظة يومية','زيارة شهرية','بلاغ من قسم'];
 
 /* ---------------- state ---------------- */
@@ -1240,12 +1240,12 @@ function vRepIssues(){
   return h;}
 /* ---------------- assets ---------------- */
 function vAssets(){
-  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),lp=qp('loop'),ar=qp('area'),q=(S.ui.aq||'').trim().toLowerCase();
+  var g=qp('g')||S.ui.ag||'FA',f=qp('f'),lp=qp('loop'),ar=qp('area'),sy=qp('sys'),q=(S.ui.aq||'').trim().toLowerCase();
   var showAll=localStorage.getItem('fireShowAll')==='1';
-  if(S.ui.ag!==g||S.ui.alp!==lp+ar)S.ui.alim=100;S.ui.ag=g;S.ui.alp=lp+ar;var lim=showAll?1e9:(S.ui.alim||100);
+  if(S.ui.ag!==g||S.ui.alp!==lp+ar+sy)S.ui.alim=100;S.ui.ag=g;S.ui.alp=lp+ar+sy;var lim=showAll?1e9:(S.ui.alim||100);
   var sf=q?smartFind(q):null;
   var list=sf?sf.list:S.data.assets.filter(function(a){return f==='exp'?(a.expiry&&days(today(),pd(a.expiry))<=60):(g==='ALL'||a.group===g);})
-   .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0||a.code==='FA-L'+lp;}).filter(function(a){return !(g==='FE'&&ar&&f!=='exp')||feArea(a)===ar;});
+   .filter(function(a){return !(g==='FA'&&lp&&f!=='exp')||a.code.indexOf('FA-L'+lp+'-')===0||a.code==='FA-L'+lp;}).filter(function(a){return !(g==='FE'&&ar&&f!=='exp')||feArea(a)===ar;}).filter(function(a){return !(g==='FX'&&sy&&f!=='exp')||a.system===sy;});
   if(!sf&&g==='FA')list=list.filter(isLoop).concat(list.filter(function(a){return !isLoop(a);}));
   var h='<header style="padding:24px 20px 8px" class="between"><div><h1>سجل المكونات</h1><p style="margin:2px 0 0;font-size:13px" class="muted">'+realAssets().length+' عنصر</p></div><div class="row"><a class="icon-btn" href="#/map" aria-label="الخريطة" title="خريطة الأجهزة">'+ico('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>')+'</a><a class="icon-btn" href="#/settings" aria-label="الإعدادات">'+ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')+'</a><a class="icon-btn" style="background:var(--ink);border:0" href="#/asset/new" aria-label="إضافة عنصر">'+ico(I_PLUS,'#fff')+'</a></div></header>';
   h+='<div class="chips" style="margin:10px 16px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">'+[{k:'ALL',name:'الكل · '+realAssets().length}].concat(GROUPS).map(function(x){return '<a class="chip'+(x.k===g&&f!=='exp'&&!q?' on':'')+'" style="display:flex;align-items:center;gap:6px" onclick="S.ui.aq=\'\'" href="#/assets?g='+x.k+'">'+(GI[x.k]?gIco(x.k,null,17):'')+x.name+'</a>';}).join('')+'</div>';
@@ -1257,6 +1257,10 @@ function vAssets(){
   if(f==='exp')h+='<p class="lab" style="margin-top:0">تنتهي خلال 60 يوم أو انتهت</p>';
   if(g==='FA'&&f!=='exp'&&!q){var lc=function(n){return S.data.assets.filter(function(a){return a.code.indexOf('FA-L'+n+'-')===0;}).length;};
     h+='<div class="chips" style="margin:0 16px 10px">'+['','1','2','3','4','5','6'].map(function(n){return '<a class="chip'+(lp===n?' on':'')+'" style="display:flex;align-items:center" href="#/assets?g=FA'+(n?'&loop='+n:'')+'">'+(n?(loopIssue(n)?'<span style="width:8px;height:8px;border-radius:4px;background:var(--red);display:inline-block;margin-left:6px"></span>':'')+'L'+n+' · '+lc(n):'كل اللوبات')+'</a>';}).join('')+'</div>';}
+  if(g==='FX'&&f!=='exp'&&!q){var SY={},SO=[];S.data.assets.forEach(function(a){if(a.group!=='FX')return;if(!SY[a.system]){SY[a.system]={n:0,t:a.type,bad:0};SO.push(a.system);}SY[a.system].n++;if(devBad(a.code))SY[a.system].bad++;});
+    var FXI={'Dry Chemical Suppression System':['Generators & Electrical Rooms','#B45309'],'Kitchen Hood Fire Suppression System':['Kitchen K2 · Wet Chemical','#7C3AED'],'Fire Trace':['Electrical Panels','#0E7490']};
+    var tl=function(href,on,name,sub,n,c,bad){return '<a href="'+href+'" style="display:flex;flex-direction:column;justify-content:space-between;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid '+(on?c:'var(--line)')+';border-inline-start:5px solid '+c+';background:'+(on?c:'#fff')+';color:'+(on?'#fff':'var(--ink)')+';text-decoration:none"><div class="between" style="gap:6px"><b style="font-size:13.5px;line-height:1.3">'+esc(name)+'</b><span style="font-size:13px;font-weight:700;opacity:.8">'+n+'</span></div><span style="font-size:12px;opacity:.75;margin-top:4px">'+esc(sub)+(bad?' · <b style="color:'+(on?'#fff':'#B42318')+'">'+bad+' مشكلة</b>':'')+'</span></a>';};
+    h+='<p class="muted" style="margin:2px 20px 8px;font-size:12px">الأنظمة الموجودة عندنا — اضغط على النظام تشوف وحداته</p><div style="margin:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">'+tl('#/assets?g=FX',!sy,'كل الأنظمة',SO.length+' أنظمة',SO.reduce(function(t,k){return t+SY[k].n;},0),'#C8102E',0)+SO.map(function(k){var I=FXI[k]||[SY[k].t||'','#475569'];return tl('#/assets?g=FX&sys='+encodeURIComponent(k),sy===k,k,I[0],SY[k].n,I[1],SY[k].bad);}).join('')+'</div>';}
   if(g==='FE'&&f!=='exp'&&!q){var ac=function(k){return S.data.assets.filter(function(a){return feArea(a)===k;}).length;},tot=S.data.assets.filter(function(a){return a.group==='FE';}).length;
     var tile=function(href,on,code,name,n){return '<a href="'+href+'" style="display:flex;flex-direction:column;justify-content:space-between;min-height:62px;padding:9px 11px;border-radius:12px;border:1px solid '+(on?'var(--red)':'var(--line)')+';background:'+(on?'var(--red)':'#fff')+';color:'+(on?'#fff':'var(--ink)')+';text-decoration:none"><div class="between"><b style="font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.5px">'+code+'</b><span style="font-size:12px;font-weight:700;opacity:.7">'+n+'</span></div><span style="font-size:12px;font-weight:600;line-height:1.35;margin-top:3px">'+name+'</span></a>';};
     h+='<p class="muted" style="margin:2px 20px 8px;font-size:12px">مناطق الطفايات — اضغط على المنطقة تشوف طفاياتها</p><div style="margin:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px">'+tile('#/assets?g=FE',!ar,'الكل','كل المناطق',tot)+Object.keys(FE_AREAS).filter(ac).map(function(k){return tile('#/assets?g=FE&area='+k,ar===k,k,FE_AREAS[k],ac(k));}).join('')+'</div>';}
