@@ -734,6 +734,11 @@ export function buildSite(THREE) {
       const tp = new THREE.Mesh(hoodTop, hoodM); tp.scale.set(lx, 1, ly); tp.position.set(X(cx), 2.5 + 0.14, Z(cy)); put(I, tp);
       B(I, cx - 0.24, cx + 0.24, cy - 0.24, cy + 0.24, 2.78, 4.0, ductM); B(I, cx - 0.28, cx + 0.28, cy - 0.28, cy + 0.28, 2.74, 2.82, ssDk, { cast: false }); }); }
 
+  // 3D-only display positions (the sheet data is untouched): FE-PRD-CO-03 belongs to Electricity Room 4 but its map
+  // point sits on the room's east wall line, so it was pushed into the corridor — shown inside, in the gap between the
+  // two switchboard line-ups opposite the door (user)
+  out.fixAt = { 'FE-PRD-CO-03': [92.5, 70.18] };
+
   out.ceilAt = (sx, sy) => {
     for (const r of out.ceil) if (sx >= r.x0 && sx <= r.x1 && sy >= r.y0 && sy <= r.y1) return r.h;
     const m = out.ceilMosque, dx = sx - m.c[0], dy = sy - m.c[1], a = dx * m.U[0] + dy * m.U[1], b = dx * m.V[0] + dy * m.V[1];
