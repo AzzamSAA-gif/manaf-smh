@@ -246,7 +246,9 @@ export function buildSite(THREE) {
     B(out.site, x - 1.25, x + 1.25, 1.5, 4.4, GR + 0.6, GR + 3.2, M(['#E5E7EB', '#D1D5DB', '#F9FAFB'][i])); B(out.site, x - 1.1, x + 1.1, 1.4, 1.5, GR + 1.9, GR + 2.9, C.glassDk); B(out.site, x - 1.2, x + 1.2, 1.5, 14.5, GR, GR + 1.0, C.seal, { cast: false }); });
 
   /* ================= MAIN FACTORY BUILDING ================= */
-  const S = out.shell, x0 = 26.75, x1 = 112.75, y0 = 15.0, y1 = 123.2, t = 0.45, xr = (x0 + x1) / 2, He = 8.4, Hr = 11.1, Hc = 4.1;
+  const S = out.shell, x0 = 26.75, x1 = 112.75, y0 = 15.0, y1 = 123.2, t = 0.45, xr = (x0 + x1) / 2, He = 7.5, Hr = 11.1, Hc = 4.1, FFZ = 4.1;
+  // levels above the factory FFL (= road +0.90), from the architectural + shop-drawing elevations: band and first floor +4.10 (road +5.00),
+  // eave +7.50 (road +8.40), ridge +11.10 (road +12.00); utility buildings keep their road-based levels (GR + …)
   const gable = h => [[x0, h], [x1, h], [x1, He], [xr, Hr], [x0, He]];
   // west & east walls: plaster base, metal cladding above
   [[x0, x0 + t], [x1 - t, x1]].forEach(w => { B(S, w[0], w[1], y0, y1, GR, Hc, C.plaster, { occ: 1 }); B(S, w[0], w[1], y0, y1, Hc, He, C.clad, { occ: 1 }); B(S, w[0] - 0.08, w[1] + 0.08, y0 - 0.08, y1 + 0.08, He, He + 0.18, C.facadeDk);
@@ -346,26 +348,26 @@ export function buildSite(THREE) {
     for (let k = 1; k < 4; k++) { const a = aM + (aT - aM) * k / 4, h = hM + (hT - hM) * k / 4; rl([P(a, qf, h), P(a, qf, h + 1.0)]); }
     const dc = aT - dir * 0.8; Bx(dc - 0.5, dc + 0.5, w, w + nrm * 0.06, hT, hT + 2.2, C.red, { cast: false }); Bx(dc + 0.3, dc + 0.4, w + nrm * 0.06, w + nrm * 0.1, hT + 0.95, hT + 1.05, C.steel, { cast: false }); };
   // SE corner (plan treads at x 112.65–114.8, y 118.0–121.8) up to the first-floor emergency exit on the east wall
-  swStair(false, x1, 1, 118.0, 121.8, 3.5, 1.3);
+  swStair(false, x1, 1, 118.0, 121.8, FFZ, 1.3);
 
   // ---- south (main) façade, from the main elevation ----
-  const fy = y1, fd = 0.5;
+  const fy = y1, fd = 0.5, FT = He + 0.1, FP = FT + 0.5;   // façade parapet top +7.60, entrance frame +8.10
   const blk = (xa, xb, ha, hb, rl, rr) => EW(S, rrect(xa, xb, ha, hb, rl, rr), fy, fy + fd, C.facade, { occ: 1 });
-  blk(27.8, 44.8, 3.9, 8.3, 1.2, 1.2);               // A — over the dispatch docks
-  blk(45.5, 60.2, GR, 8.3, 1.2, 0);                  // B
-  blk(80.0, 97.1, GR, 8.3, 0, 1.2);                  // C
-  blk(97.9, 112.0, GR, 8.3, 1.2, 1.2);               // D
+  blk(27.8, 44.8, 3.9, FT, 1.2, 1.2);               // A — over the dispatch docks
+  blk(45.5, 60.2, GR, FT, 1.2, 0);                  // B
+  blk(80.0, 97.1, GR, FT, 0, 1.2);                  // C
+  blk(97.9, 112.0, GR, FT, 1.2, 1.2);               // D
   // dispatch docks + canopy
   [30.3, 34.4, 38.6].forEach(cx => { B(S, cx - 1.5, cx + 1.5, fy, fy + 0.3, -0.2, 3.2, C.seal); B(S, cx - 1.3, cx + 1.3, fy + 0.3, fy + 0.36, 0, 2.9, C.shutter); });
   B(S, 28.2, 41.2, fy, fy + 2.8, 3.55, 3.85, C.white); B(S, 28.2, 41.2, fy + 2.7, fy + 2.85, 3.3, 3.9, C.facadeDk);
   // entrance block: pilasters, top beam with sign, curtain wall, doors, canopy, steps
   const ey = fy + 0.9;
   // brown pilaster bands framing the glass and the block joints (aerial view)
-  B(S, 60.2, 62.6, fy, ey, GR, 8.9, C.brown, { occ: 1 }); B(S, 77.6, 80.0, fy, ey, GR, 8.9, C.brown, { occ: 1 }); B(S, 62.6, 77.6, fy, ey, 8.4, 8.9, C.facade, { occ: 1 });
-  B(S, 44.8, 45.5, fy, fy + fd + 0.12, GR, 8.5, C.brown, { occ: 1 }); B(S, 97.1, 97.9, fy, fy + fd + 0.12, GR, 8.5, C.brown, { occ: 1 });
+  B(S, 60.2, 62.6, fy, ey, GR, FP, C.brown, { occ: 1 }); B(S, 77.6, 80.0, fy, ey, GR, FP, C.brown, { occ: 1 }); B(S, 62.6, 77.6, fy, ey, FT, FP, C.facade, { occ: 1 });
+  B(S, 44.8, 45.5, fy, fy + fd + 0.12, GR, FT + 0.1, C.brown, { occ: 1 }); B(S, 97.1, 97.9, fy, fy + fd + 0.12, GR, FT + 0.1, C.brown, { occ: 1 });
   // dark glass curtain wall with a light aluminium grid
-  { const gl = new THREE.Mesh(new THREE.PlaneGeometry(15, 8.4), C.glass); gl.position.set(X(70.1), 4.2, Z(fy + 0.32)); S.add(gl);
-    const mu = []; for (let x = 62.6; x <= 77.61; x += 1.25) mu.push([x, fy + 0.33, 0.08, 0.16, 0, 8.4]); for (let h = 0; h <= 8.41; h += 1.05) mu.push([70.1, fy + 0.33, 15, 0.14, h - 0.04, h + 0.04]);
+  { const gl = new THREE.Mesh(new THREE.PlaneGeometry(15, FT), C.glass); gl.position.set(X(70.1), FT / 2, Z(fy + 0.32)); S.add(gl);
+    const mu = []; for (let x = 62.6; x <= 77.61; x += 1.25) mu.push([x, fy + 0.33, 0.08, 0.16, 0, FT]); for (let h = 0; h <= FT + 0.01; h += FT / 7) mu.push([70.1, fy + 0.33, 15, 0.14, h - 0.04, h + 0.04]);
     IB(S, C.alum, mu, false); }
   // company logo on the glass: مناف / manaf, the green bars mark and the full company name
   { const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 512; const g = sc.getContext('2d'); g.clearRect(0, 0, 1024, 512);
@@ -374,7 +376,7 @@ export function buildSite(THREE) {
     g.fillStyle = '#7BC043'; [[680, 120], [716, 170], [752, 210], [788, 240], [824, 260], [860, 270]].forEach((b, i) => { g.beginPath(); g.moveTo(b[0], 300); g.lineTo(b[0] + 24, 300); g.lineTo(b[0] + 24, 300 - b[1] + 10); g.lineTo(b[0], 300 - b[1]); g.closePath(); g.fill(); });
     g.fillStyle = '#FFFFFF'; g.direction = 'rtl'; g.textAlign = 'center'; g.font = "bold 76px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.fillText('شركة مناف الغذاء الصناعية', 512, 430);
     const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.6), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(68.6), 5.6, Z(fy + 0.43)); S.add(pm); }
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 4.4), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(68.6), 5.0, Z(fy + 0.43)); S.add(pm); }
   // blue-framed glass entrance doors
 
   // façade windows: two storeys of offices behind blocks B, C and D (aerial + night photos), doors
@@ -647,8 +649,8 @@ export function buildSite(THREE) {
     const cg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 119.0], [64.6, 119.0], [64.6, 122.75], [27.2, 122.75]], [rect(69.1, 71.25, 111.3, 115.6), wStair]);
     const cm = new THREE.Mesh(cg, cM); cm.position.y = 3.0; cm.receiveShadow = true; FFg.add(cm);
     const fg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 111.3], [69.1, 111.3], [69.1, 113.8], [64.45, 113.8], [64.45, 122.75], [27.2, 122.75]], [wStair]);
-    const fm = new THREE.Mesh(fg, fM); fm.position.y = 3.5; fm.receiveShadow = true; FFg.add(fm);
-    const fb = new THREE.Mesh(fg, sM); fb.position.y = 3.28; FFg.add(fb); }
+    const fm = new THREE.Mesh(fg, fM); fm.position.y = FFZ; fm.receiveShadow = true; FFg.add(fm);
+    const fb = new THREE.Mesh(fg, sM); fb.position.y = FFZ - 0.22; FFg.add(fb); }
 
   /* ================= MAIN LOBBY INTERIOR (from the Reception / Reception-up CCTV views) ================= */
   { const I = out.inter = new THREE.Group(), FX = I;
@@ -662,12 +664,12 @@ export function buildSite(THREE) {
       g.fillStyle = '#3F3F42'; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = k % 2 ? 34 : 78; g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); } g.closePath(); g.fill();
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshLambertMaterial({ map: t })); m.rotation.x = -Math.PI / 2; m.position.set(X(67.6), 0.022, Z(119.7)); m.receiveShadow = true; I.add(m); }
     // U-shaped granite stair to the first floor against the east wall (GF plan: x 69.1–71.3, y 111.3–115.5)
-    const st1 = [], st2 = [], n = 10, run = 0.33, rise = 0.175;
-    for (let k = 0; k < n; k++) { st1.push([70.7, 115.5 - (k + 0.5) * run, 1.0, run, 0, (k + 1) * rise]); st2.push([69.6, 112.2 + (k + 0.5) * run, 1.0, run, 1.75 + k * rise - 0.22, 1.75 + (k + 1) * rise]); }
-    IB(I, C.granite, st1); IB(I, C.granite, st2); B(I, 69.1, lx1, 111.3, 112.2, 1.55, 1.75, C.granite);
+    const st1 = [], st2 = [], n = 11, run = 0.3, rise = FFZ / 22, LH = n * rise;   // 2 x 11 risers (186 mm) to the first floor
+    for (let k = 0; k < n; k++) { st1.push([70.7, 115.5 - (k + 0.5) * run, 1.0, run, 0, (k + 1) * rise]); st2.push([69.6, 112.2 + (k + 0.5) * run, 1.0, run, LH + k * rise - 0.22, LH + (k + 1) * rise]); }
+    IB(I, C.granite, st1); IB(I, C.granite, st2); B(I, 69.1, lx1, 111.3, 112.2, LH - 0.2, LH, C.granite);
     const quad = (grp, p, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([].concat(...[0, 1, 2, 0, 2, 3].map(i => [X(p[i][0]), p[i][2], Z(p[i][1])])), 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); grp.add(m); return m; };
-    quad(I, [[70.18, 115.5, 0.1], [70.18, 112.2, 1.85], [70.18, 112.2, 2.75], [70.18, 115.5, 1.0]], glassR); quad(I, [[69.08, 112.2, 1.85], [69.08, 115.5, 3.6], [69.08, 115.5, 4.5], [69.08, 112.2, 2.75]], glassR);
-    beam(I, [70.18, 115.5, 1.02], [70.18, 112.2, 2.77], 0.05, 0.05, C.alum); beam(I, [69.08, 112.2, 2.77], [69.08, 115.5, 4.52], 0.05, 0.05, C.alum);
+    quad(I, [[70.18, 115.5, 0.1], [70.18, 112.2, LH + 0.1], [70.18, 112.2, LH + 1.0], [70.18, 115.5, 1.0]], glassR); quad(I, [[69.08, 112.2, LH + 0.1], [69.08, 115.5, FFZ + 0.1], [69.08, 115.5, FFZ + 1.0], [69.08, 112.2, LH + 1.0]], glassR);
+    beam(I, [70.18, 115.5, 1.02], [70.18, 112.2, LH + 1.02], 0.05, 0.05, C.alum); beam(I, [69.08, 112.2, LH + 1.02], [69.08, 115.5, FFZ + 1.02], 0.05, 0.05, C.alum);
     // reception desk, flag, feature walls
     B(I, 64.8, 66.9, 116.2, 117.0, 0.02, 1.05, wood); B(I, 64.75, 66.95, 116.15, 117.05, 1.05, 1.12, C.white); B(I, 64.8, 65.4, 117.0, 118.2, 0.02, 1.05, wood);
     pipeV(I, 69.0, 116.6, 0.02, 2.6, 0.03, C.gold); { const f = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.6, 12), C.green); f.position.set(X(69.0), 1.6, Z(116.6)); I.add(f); const k = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), C.gold); k.position.set(X(69.0), 2.66, Z(116.6)); I.add(k); }
@@ -680,12 +682,12 @@ export function buildSite(THREE) {
     quad(I, [[68.4, 121.0, 0.02], [68.4, 122.75, 0.02], [68.4, 122.75, 2.7], [68.4, 121.0, 2.7]], glassR); quad(I, [[68.4, 121.0, 0.02], [71.2, 121.0, 0.02], [71.2, 121.0, 2.7], [68.4, 121.0, 2.7]], glassR);
     IB(I, C.doorB, [[68.4, 121.0, 0.08, 0.08, 0, 2.75], [68.4, 122.7, 0.08, 0.08, 0, 2.75], [71.2, 121.0, 0.08, 0.08, 0, 2.75], [69.8, 121.0, 2.8, 0.08, 2.65, 2.75], [68.4, 121.85, 0.08, 1.75, 2.65, 2.75], [69.8, 121.0, 0.06, 0.06, 0, 2.7]], false);
     // first-floor gallery around the double-height void, glass + stainless railing, furniture, double door
-    B(FX, lx0, 69.1, ly0, 119.0, 3.25, 3.5, C.marble); B(FX, 69.1, lx1, 115.5, 119.0, 3.25, 3.5, C.marble); B(FX, lx0, lx1, 118.95, 119.1, 3.05, 3.5, C.granite);
-    quad(FX, [[64.6, 119.02, 3.5], [lx1, 119.02, 3.5], [lx1, 119.02, 4.5], [64.6, 119.02, 4.5]], glassR); B(FX, 64.6, lx1, 118.98, 119.06, 4.46, 4.54, C.alum);
-    { const pp = []; for (let x = 64.6; x <= lx1 + 0.01; x += 1.13) pp.push([x, 119.02, 0.05, 0.05, 3.5, 4.5]); IB(FX, C.alum, pp, false); }
-    [[65.4, 118.1], [66.6, 118.1], [67.8, 118.1]].forEach(c => { B(FX, c[0] - 0.38, c[0] + 0.38, c[1] - 0.38, c[1] + 0.38, 3.5, 3.95, velvet); B(FX, c[0] - 0.38, c[0] + 0.38, c[1] - 0.48, c[1] - 0.3, 3.5, 4.35, velvet); });
-    B(FX, 66.1, 67.1, 116.9, 117.5, 3.85, 3.9, glassR); B(FX, 64.8, 66.9, 114.4, 115.3, 3.5, 3.95, sofaY); B(FX, 64.8, 66.9, 114.2, 114.45, 3.5, 4.35, beige); B(FX, 67.3, 68.9, 114.4, 115.2, 3.5, 3.9, sofaG); B(FX, 67.3, 68.9, 114.2, 114.45, 3.5, 4.3, sofaG);
-    B(FX, 66.6, 68.2, ly0 - 0.05, ly0, 3.5, 5.7, wood); }
+    B(FX, lx0, 69.1, ly0, 119.0, 3.85, 4.1, C.marble); B(FX, 69.1, lx1, 115.5, 119.0, 3.85, 4.1, C.marble); B(FX, lx0, lx1, 118.95, 119.1, 3.65, 4.1, C.granite);
+    quad(FX, [[64.6, 119.02, 4.1], [lx1, 119.02, 4.1], [lx1, 119.02, 5.1], [64.6, 119.02, 5.1]], glassR); B(FX, 64.6, lx1, 118.98, 119.06, 5.06, 5.14, C.alum);
+    { const pp = []; for (let x = 64.6; x <= lx1 + 0.01; x += 1.13) pp.push([x, 119.02, 0.05, 0.05, 4.1, 5.1]); IB(FX, C.alum, pp, false); }
+    [[65.4, 118.1], [66.6, 118.1], [67.8, 118.1]].forEach(c => { B(FX, c[0] - 0.38, c[0] + 0.38, c[1] - 0.38, c[1] + 0.38, 4.1, 4.55, velvet); B(FX, c[0] - 0.38, c[0] + 0.38, c[1] - 0.48, c[1] - 0.3, 4.1, 4.95, velvet); });
+    B(FX, 66.1, 67.1, 116.9, 117.5, 4.45, 4.5, glassR); B(FX, 64.8, 66.9, 114.4, 115.3, 4.1, 4.55, sofaY); B(FX, 64.8, 66.9, 114.2, 114.45, 4.1, 4.95, beige); B(FX, 67.3, 68.9, 114.4, 115.2, 4.1, 4.5, sofaG); B(FX, 67.3, 68.9, 114.2, 114.45, 4.1, 4.9, sofaG);
+    B(FX, 66.6, 68.2, ly0 - 0.05, ly0, 4.1, 6.3, wood); }
 
   /* ================= ELECTRICAL ROOMS + K2 KITCHEN FIT-OUT (GF safety drawing + device data) ================= */
   { const I = out.inter;
