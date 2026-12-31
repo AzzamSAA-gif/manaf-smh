@@ -46,6 +46,7 @@ export function buildSite(THREE) {
       const hx = (cx, cy, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.closePath(); g.stroke(); };
       g.strokeStyle = '#A8432C'; g.lineWidth = 8; [[64, 64], [0, 0], [128, 0], [0, 128], [128, 128]].forEach(c => hx(c[0], c[1], 26)); g.fillStyle = '#A3472F'; [[64, 0], [64, 128], [0, 64], [128, 64]].forEach(c => { g.beginPath(); g.arc(c[0], c[1], 6, 0, 7); g.fill(); }); }),
     hpanel: () => tex('hpanel', 8, 64, (g, w, h) => { speck(g, w, h, 10, 40); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, w, 2); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 2, w, 1); }),
+    vpanel: () => tex('vpanel', 64, 8, (g, w, h) => { speck(g, w, h, 10, 40); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, 0, 2, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(2, 0, 1, h); }),
     // concertina razor wire (transparent background)
     coil: () => tex('coil', 64, 32, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 2; for (let k = -1; k < 5; k++) { g.beginPath(); g.ellipse(k * 16 + 8, 16, 11, 14, 0.5, 0, Math.PI * 2); g.stroke(); } }),
     // large-square steel gate grid (transparent background)
@@ -63,8 +64,8 @@ export function buildSite(THREE) {
     return (MC[k] = phong ? new THREE.MeshPhongMaterial(p) : new THREE.MeshLambertMaterial(p));
   };
   const C = {
-    plaster: M('#E4DCCB', 'plaster', 3), base: M('#B3A68E', 'plaster', 2), brown: M('#8F4E36', 'plaster', 3), clad: M('#E3E6EA', 'hpanel', [1, 1]),
-    facade: M('#EEF0F2', 'hpanel', [1, 1.15]), facadeDk: M('#D9CFBE', 'plaster', 3), roof: M('#E9EBED', 'seam', [0.6, 0.6]),
+    plaster: M('#E4DCCB', 'plaster', 3), base: M('#B3A68E', 'plaster', 2), brown: M('#8F4E36', 'plaster', 3), clad: M('#E6E9EC', 'vpanel', [1.0, 1]),
+    facade: M('#F0F1F3', 'vpanel', [1.15, 1]), facadeDk: M('#D9CFBE', 'plaster', 3), roof: M('#E9EBED', 'seam', [0.6, 0.6]),
     glass: M('#14263A', null, 0, { transparent: true, opacity: .9, shininess: 110, specular: new THREE.Color('#ffffff'), depthWrite: false }, true),
     glassDk: M('#2C4257', null, 0, { shininess: 80, specular: new THREE.Color('#9fb6cc') }, true),
     mull: M('#3A4049'), shutter: M('#A9B0B9', 'shutter', [1, 0.12]), louvre: M('#8C929B', 'louvre', [1, 0.18]), seal: M('#1F2328'),
@@ -242,7 +243,7 @@ export function buildSite(THREE) {
     RB(out.site, sx, sy, 4.5, 1.85, ang, GR + 0.3, GR + 1.05, col); const a = ang * Math.PI / 180; RB(out.site, sx - Math.cos(a) * 0.3, sy - Math.sin(a) * 0.3, 2.4, 1.65, ang, GR + 1.05, GR + 1.55, C.glassDk);
     RB(out.site, sx, sy, 4.3, 1.9, ang, GR, GR + 0.32, C.seal, { cast: false }); };
   [[30.0, 157.6, 0], [30.0, 160.2, 0], [30.0, 165.4, 0], [30.0, 170.6, 0], [41.7, 157.6, 0], [41.7, 162.8, 0], [41.7, 170.6, 0], [30.0, 186.0, 0], [40.6, 188.4, 0], [67.0, 177.2, 0], [99.5, 180.8, 180], [40.6, 180.5, 0]].forEach((c, i) => car(c[0], c[1], c[2], i));
-  [32.5, 37.8, 43.2].forEach((x, i) => { B(out.site, x - 1.25, x + 1.25, 4.6, 14.7, GR + 1.1, GR + 4.0, M('#F3F4F6')); B(out.site, x - 1.27, x + 1.27, 6, 13.5, GR + 2.2, GR + 2.6, M(['#B91C1C', '#1D4ED8', '#047857'][i]));
+  [].forEach((x, i) => { B(out.site, x - 1.25, x + 1.25, 4.6, 14.7, GR + 1.1, GR + 4.0, M('#F3F4F6')); B(out.site, x - 1.27, x + 1.27, 6, 13.5, GR + 2.2, GR + 2.6, M(['#B91C1C', '#1D4ED8', '#047857'][i]));
     B(out.site, x - 1.25, x + 1.25, 1.5, 4.4, GR + 0.6, GR + 3.2, M(['#E5E7EB', '#D1D5DB', '#F9FAFB'][i])); B(out.site, x - 1.1, x + 1.1, 1.4, 1.5, GR + 1.9, GR + 2.9, C.glassDk); B(out.site, x - 1.2, x + 1.2, 1.5, 14.5, GR, GR + 1.0, C.seal, { cast: false }); });
 
   /* ================= MAIN FACTORY BUILDING ================= */
@@ -250,12 +251,23 @@ export function buildSite(THREE) {
   // levels above the factory FFL (= road +0.90), from the architectural + shop-drawing elevations: band and first floor +4.10 (road +5.00),
   // eave +7.50 (road +8.40), ridge +11.10 (road +12.00); utility buildings keep their road-based levels (GR + …)
   const gable = h => [[x0, h], [x1, h], [x1, He], [xr, Hr], [x0, He]];
-  // west & east walls: plaster base, metal cladding above
-  [[x0, x0 + t], [x1 - t, x1]].forEach(w => { B(S, w[0], w[1], y0, y1, GR, Hc, C.plaster, { occ: 1 }); B(S, w[0], w[1], y0, y1, Hc, He, C.clad, { occ: 1 }); B(S, w[0] - 0.08, w[1] + 0.08, y0 - 0.08, y1 + 0.08, He, He + 0.18, C.facadeDk);
-    B(S, w[0] - 0.03, w[1] + 0.03, y0, y1, GR, GR + 0.35, C.base, { cast: false }); B(S, w[0] - 0.05, w[1] + 0.05, y0, y1, Hc - 0.12, Hc + 0.05, C.facadeDk, { cast: false }); });
+  const plinth = M('#A9A69E', 'plaster', 2), acp = M('#C4C9CE', 'vpanel', [1.3, 1]), bronze = M('#8B7457', 'plaster', 3);
+  // east wall: beige plaster base + white panels above; west wall (site photos): white panels down to a 0.6 m concrete plinth, beige only where the
+  // south dock base wraps the corner
+  [[x0, x0 + t], [x1 - t, x1]].forEach((w, i) => { const yb = 121.0;
+    if (i === 0) { B(S, w[0], w[1], y0, yb, GR, GR + 0.6, plinth, { occ: 1 }); B(S, w[0], w[1], y0, yb, GR + 0.6, He, C.clad, { occ: 1 }); B(S, w[0], w[1], yb, y1, GR, Hc, C.plaster, { occ: 1 }); B(S, w[0], w[1], yb, y1, Hc, He, C.clad, { occ: 1 }); }
+    else { B(S, w[0], w[1], y0, y1, GR, Hc, C.plaster, { occ: 1 }); B(S, w[0], w[1], y0, y1, Hc, He, C.clad, { occ: 1 }); B(S, w[0] - 0.05, w[1] + 0.05, y0, y1, Hc - 0.12, Hc + 0.05, C.facadeDk, { cast: false }); }
+    B(S, w[0] - 0.08, w[1] + 0.08, y0 - 0.08, y1 + 0.08, He, He + 0.18, C.facadeDk); B(S, w[0] - 0.03, w[1] + 0.03, y0, y1, GR, GR + 0.35, C.base, { cast: false }); });
+  // white PVC rainwater downpipes every ~6 m on the two eave walls (photos), kept clear of doors and windows
+  { const dp = [], free = (y, R) => !R.some(r => y > r[0] - 0.4 && y < r[1] + 0.4);
+    const RW = [[22.5, 24.0], [44.0, 45.5], [65.5, 67.0], [106.0, 107.5]], RE = [[16.4, 18.4], [19.6, 21.6], [27.0, 28.8], [34.0, 36.0], [44.0, 45.9], [47.7, 51.6], [57.7, 59.7], [61.6, 67.6], [88.7, 89.9], [93.2, 95.2], [116.4, 123.2]];
+    for (let y = 19.0; y < 121; y += 6.2) { if (free(y, RW)) dp.push([x0 - 0.09, y, 0.11, 0.11, GR + 0.2, He - 0.15]); if (free(y, RE)) dp.push([x1 + 0.09, y, 0.11, 0.11, GR + 0.2, He - 0.15]); }
+    IB(S, C.white, dp, false); }
   // north gable wall
-  B(S, x0, x1, y0, y0 + t, GR, Hc, C.plaster, { occ: 1 }); EW(S, poly(gable(Hc)), y0, y0 + t, C.clad, { occ: 1 }); B(S, x0, x1, y0 - 0.03, y0 + t, GR, GR + 0.35, C.base, { cast: false });
-  B(S, x0, x1, y0 - 0.05, y0 + t, Hc - 0.12, Hc + 0.05, C.facadeDk, { cast: false });
+  { const xn = 59.2;   // beige plaster base only along the dock end (photos); further east white panels down to a concrete plinth
+    B(S, x0, xn, y0, y0 + t, GR, Hc, C.plaster, { occ: 1 }); B(S, xn, x1, y0, y0 + t, GR, GR + 0.6, plinth, { occ: 1 }); B(S, xn, x1, y0, y0 + t, GR + 0.6, Hc, C.clad, { occ: 1 });
+    EW(S, poly(gable(Hc)), y0, y0 + t, C.clad, { occ: 1 }); B(S, x0, x1, y0 - 0.03, y0 + t, GR, GR + 0.35, C.base, { cast: false });
+    B(S, x0, xn, y0 - 0.05, y0 + t, Hc - 0.12, Hc + 0.05, C.facadeDk, { cast: false }); }
   // south gable wall (behind the façade) with the curtain-wall opening
   B(S, x0, 62.6, y1 - t, y1, GR, He, C.plaster, { occ: 1 }); B(S, 77.6, x1, y1 - t, y1, GR, He, C.plaster, { occ: 1 }); EW(S, poly([[x0, He], [x1, He], [xr, Hr]]), y1 - t, y1, C.plaster, { occ: 1 });
   B(S, 62.6, 77.6, y1 - t, y1, GR, 0, C.base);
@@ -268,19 +280,29 @@ export function buildSite(THREE) {
   ceilRect(x0, x1, y0, y1, He - 0.3);
   XW(xr, 123.22, x1 - x0, 0); out.xw[out.xw.length - 1][3] = 10; XW(xr, 15.22, x1 - x0, 0); XW(26.97, (y0 + y1) / 2, y1 - y0, 90); XW(112.52, (y0 + y1) / 2, y1 - y0, 90); out.xw.slice(-3).forEach(w => w[3] = 5);
   // north dock doors, seals, canopy, stairs, personnel doors
-  [32.3, 37.6, 42.9].forEach(cx => { B(S, cx - 1.75, cx + 1.75, y0 - 0.35, y0, -0.2, 3.5, C.seal); B(S, cx - 1.5, cx + 1.5, y0 - 0.37, y0 - 0.3, 0, 3.2, M('#2D56A8', 'shutter', [1, 0.12])); B(S, cx - 1.6, cx + 1.6, y0 - 0.6, y0, GR, 0, C.concrete);
-    [-1.1, 1.1].forEach(d => B(S, cx + d - 0.2, cx + d + 0.2, y0 - 0.55, y0 - 0.35, -0.5, -0.1, C.seal)); });
-  B(S, 47.4, 50.6, y0 - 0.37, y0 - 0.3, 0, 3.3, M('#2D56A8', 'shutter', [1, 0.12])); B(S, 51.4, 52.4, y0 - 0.06, y0, 0, 2.2, C.red, { cast: false });
+  const shN = M('#2D56A8', 'shutter', [1, 0.12]);   // NW dock end (site photos), from the corner: pink door + steel steps, roller shutter, 2 levellers
+  [36.6, 40.6].forEach(cx => { B(S, cx - 1.75, cx + 1.75, y0 - 0.35, y0, -0.2, 3.5, C.seal); B(S, cx - 1.5, cx + 1.5, y0 - 0.37, y0 - 0.3, 0, 3.2, shN); B(S, cx - 1.6, cx + 1.6, y0 - 0.6, y0, GR, 0, C.concrete);
+    B(S, cx - 1.0, cx + 1.0, y0 - 0.66, y0 - 0.6, -0.16, 0.0, C.steelB); [-1.1, 1.1].forEach(d => B(S, cx + d - 0.2, cx + d + 0.2, y0 - 0.55, y0 - 0.35, -0.5, -0.1, C.seal)); });
+  B(S, 30.4, 33.6, y0 - 0.07, y0 - 0.02, 0, 3.3, shN, { cast: false }); B(S, 30.3, 33.7, y0 - 0.14, y0, 3.3, 3.45, C.steelB); B(S, 30.3, 33.7, y0 - 0.6, y0, GR, 0, C.concrete);
+  B(S, 27.9, 28.9, y0 - 0.06, y0, 0, 2.2, C.red, { cast: false });
+  { const st = M('#9AA1A8'); for (let k = 0; k < 4; k++) B(S, 27.75, 29.05, y0 - 0.25 - (4 - k) * 0.28, y0 - 0.25 - (3 - k) * 0.28, GR + k * 0.225 + 0.15, GR + (k + 1) * 0.225, st); B(S, 27.75, 29.05, y0 - 0.25, y0, -0.06, 0, st);
+    IB(S, C.white, [[27.75, y0 - 0.3, 0.05, 0.05, 0, 1.0], [29.05, y0 - 0.3, 0.05, 0.05, 0, 1.0], [27.75, y0 - 1.3, 0.05, 0.05, GR, GR + 1.0], [29.05, y0 - 1.3, 0.05, 0.05, GR, GR + 1.0]]);
+    beam(S, [27.75, y0 - 1.3, GR + 1.0], [27.75, y0 - 0.3, 1.0], 0.04, 0.04, C.white); beam(S, [29.05, y0 - 1.3, GR + 1.0], [29.05, y0 - 0.3, 1.0], 0.04, 0.04, C.white); }
+  // galvanised steel truss frame standing against the north wall between the docks and the middle stair (photos)
+  { const gs = M('#B7BCC1', null, 0, { shininess: 50 }, true), fa = 45.0, fb = 56.4, ya = y0 - 1.0, yb = y0 - 0.15, hT = GR + 4.0, nb = 3, P = [];
+    for (let k = 0; k <= nb; k++) { const x = fa + (fb - fa) * k / nb; [ya, yb].forEach(y => P.push([x, y, 0.1, 0.1, GR, hT])); P.push([x, (ya + yb) / 2, 0.08, yb - ya, hT - 0.1, hT]); }
+    [GR + 1.6, GR + 2.8, hT - 0.05].forEach(h => [ya, yb].forEach(y => P.push([(fa + fb) / 2, y, fb - fa, 0.08, h - 0.05, h + 0.05]))); IB(S, gs, P);
+    for (let k = 0; k < nb; k++) { const x = fa + (fb - fa) * k / nb, x2 = fa + (fb - fa) * (k + 1) / nb; [[GR + 1.6, GR + 2.8], [GR + 2.8, hT]].forEach(z => { beam(S, [x, ya, z[0]], [x2, ya, z[1]], 0.06, 0.06, gs); beam(S, [x2, ya, z[0]], [x, ya, z[1]], 0.06, 0.06, gs); }); }
+    pipeX(S, fa + 0.6, fb - 0.6, (ya + yb) / 2, GR + 2.2, 0.16, C.alum); }
   { const pal = []; [[53.2, 11.6], [54.6, 11.6], [56.0, 11.6], [53.2, 10.2], [54.6, 10.2]].forEach((q, i) => pal.push([q[0], q[1], 1.2, 1.0, GR, GR + 0.9 + (i % 3) * 0.45])); IB(S, M('#22262B'), pal); IB(S, M('#2D56A8'), [[57.6, 11.6, 1.2, 1.0, GR, GR + 1.2]]); IB(S, C.white, [[59.0, 11.6, 1.2, 1.0, GR, GR + 0.8]]); }
   // north yard: shade structure (8 columns) and the AHU pad behind the factory with AHU-09 / AHU-10
-  B(S, 74.1, 90.4, 11.5, y0, 4.6, 4.9, C.white); B(S, 74.1, 90.4, 11.45, 11.6, 4.3, 4.95, C.facadeDk);
+  B(S, 74.1, 90.4, 11.5, y0, 4.72, 4.8, M('#C9CDD1', 'seam', [0.6, 0.6])); B(S, 74.1, 90.4, 11.45, 11.58, 4.58, 4.82, C.steel);
   [74.45, 79.6, 84.8, 90.05].forEach(x => [11.85, 14.75].forEach(y => B(S, x - 0.15, x + 0.15, y - 0.15, y + 0.15, GR, 4.6, C.steel)));
   { const dk = M('#3B4046'), fas = M('#70767D', 'seam', [0.6, 0.6]);   // CCTV "Wall 11": white screen wall with a door, deck at +2.6 with a rail, a row of dark units, dark fascia
-    B(S, 74.1, 90.4, 11.45, 11.65, GR, GR + 2.6, C.white); B(S, 75.2, 76.3, 11.39, 11.45, GR + 0.05, GR + 2.2, M('#4A5058'), { cast: false });
+    B(S, 74.1, 90.4, 11.45, 11.65, GR, GR + 2.6, C.plaster); B(S, 75.2, 76.3, 11.39, 11.45, GR + 0.05, GR + 2.2, M('#4A5058'), { cast: false });
     B(S, 74.1, 90.4, 11.45, y0, GR + 2.6, GR + 2.75, C.concrete);
-    const rail = []; for (let x = 74.3; x <= 90.35; x += 1.6) rail.push([x, 11.55, 0.05, 0.05, GR + 2.75, GR + 3.75]); rail.push([82.25, 11.55, 16.2, 0.05, GR + 3.7, GR + 3.76], [82.25, 11.55, 16.2, 0.04, GR + 3.2, GR + 3.24]); IB(S, C.steel, rail);
     const un = []; for (let x = 75.2; x < 89.8; x += 1.7) un.push([x, 12.9, 1.2, 1.0, GR + 2.75, GR + 3.85]); IB(S, dk, un);
-    B(S, 74.1, 90.4, 11.38, 11.46, 3.6, 4.6, fas, { cast: false }); }
+  }
   B(S, 74.0, 91.2, 9.25, 9.45, GR, GR + 0.25, C.concrete, { cast: false }); B(S, 73.9, 74.1, 9.25, y0, GR, GR + 0.25, C.concrete, { cast: false });
   out.equip = []; out.mounts = [];
   // fire-alarm hardware on the outdoor AHUs (NFPA 72 / 90A practice): duct smoke detector housing on the supply duct with its sampling
@@ -290,19 +312,26 @@ export function buildSite(THREE) {
     else { B(grp, cx - 0.12, cx, cy - 0.19, cy + 0.19, h - 0.11, h + 0.11, detM); B(grp, cx - 0.135, cx - 0.12, cy - 0.17, cy + 0.17, h - 0.09, h + 0.09, covM, { cast: false }); B(grp, cx - 0.145, cx - 0.135, cy + 0.11, cy + 0.14, h + 0.03, h + 0.06, ledM, { cast: false }); } };
   const cond = (grp, pts) => { for (let i = 0; i < pts.length - 1; i++) beam(grp, pts[i], pts[i + 1], 0.035, 0.035, conM); };
   B(S, 91.2, 96.2, 9.35, y0, GR, GR + 0.3, C.concrete);
+  // concrete portal frame carrying AHU-09 / AHU-10 at the east end of the walled enclosure (photos): deck, deep front beam, two columns, fan housing below
+  const LIFT = 3.2, AG = new THREE.Group(); AG.position.y = LIFT; S.add(AG);
+  { const pc = C.plaster, DT = GR + 0.3 + LIFT, fan = M('#D8CDB5');
+    B(S, 91.0, 96.4, 9.3, y0, DT - 0.3, DT, pc, { occ: 1 }); B(S, 91.0, 96.4, 9.3, 9.75, DT - 0.8, DT - 0.3, pc);
+    [[91.0, 91.5], [95.9, 96.4]].forEach(c => B(S, c[0], c[1], 9.3, 9.8, GR, DT - 0.3, pc, { occ: 1 }));
+    const fh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.4, 24), fan); fh.rotation.z = Math.PI / 2; fh.position.set(X(93.7), GR + 1.25, Z(12.2)); put(S, fh);
+    B(S, 92.6, 94.8, 13.0, y0, GR + 0.3, GR + 2.0, fan); B(S, 91.6, 95.8, 9.9, 14.8, GR + 0.3, GR + 0.4, C.concrete, { cast: false }); }
   const ahuM = M('#E9ECF0', 'ribs', [1.15, 1.15]), ahuD = M('#D3D8DE');
   [[91.5, 93.85, 'AHU-09'], [94.0, 96.0, 'AHU-10']].forEach(u => { const xa = u[0], xb = u[1], top = GR + 2.75;
-    B(S, xa - 0.05, xb + 0.05, 9.7, 14.85, GR + 0.3, GR + 0.45, C.seal, { cast: false }); B(S, xa, xb, 9.8, 14.75, GR + 0.45, top, ahuM, { occ: 1 });
-    B(S, xa - 0.02, xb + 0.02, 12.4, 13.4, GR + 0.45, top + 0.01, ahuD); B(S, xa + 0.2, xb - 0.2, 9.74, 9.8, GR + 0.75, GR + 2.45, C.louvre, { cast: false });
-    B(S, xa + 0.45, xb - 0.45, 13.9, 14.55, top, 7.6, C.steel); B(S, xa + 0.45, xb - 0.45, 14.55, y0 + 0.05, 6.9, 7.6, C.steel);
+    B(AG, xa - 0.05, xb + 0.05, 9.7, 14.85, GR + 0.3, GR + 0.45, C.seal, { cast: false }); B(AG, xa, xb, 9.8, 14.75, GR + 0.45, top, ahuM, { occ: 1 });
+    B(AG, xa - 0.02, xb + 0.02, 12.4, 13.4, GR + 0.45, top + 0.01, ahuD); B(AG, xa + 0.2, xb - 0.2, 9.74, 9.8, GR + 0.75, GR + 2.45, C.louvre, { cast: false });
+    B(S, xa + 0.45, xb - 0.45, 13.9, 14.55, top + LIFT, 7.4, C.steel); B(S, xa + 0.45, xb - 0.45, 14.55, y0 + 0.05, 6.7, 7.4, C.steel);
     { const W = u[2] === 'AHU-09', cx = (xa + xb) / 2, sx = W ? xa : xb, sg = W ? -1 : 1, bx = (a, b) => [Math.min(sx + sg * a, sx + sg * b), Math.max(sx + sg * a, sx + sg * b)];
-      ductDet(S, 'N', cx, 13.9, 2.86);
-      { const p = bx(0, 0.22); B(S, p[0], p[1], 12.85, 13.85, 0.0, 1.0, panM); const h = bx(0.22, 0.24); B(S, h[0], h[1], 13.3, 13.38, 0.35, 0.65, conM, { cast: false }); }
-      { const p = bx(0, 0.14); B(S, p[0], p[1], 14.05, 14.45, 0.3, 0.7, modM); const l = bx(0.14, 0.15); B(S, l[0], l[1], 14.1, 14.4, 0.58, 0.65, labM, { cast: false }); }
-      cond(S, [[cx, 13.84, 2.75], [cx, 13.84, top + 0.03], [sx + sg * 0.04, 13.84, top + 0.03], [sx + sg * 0.04, 14.25, top + 0.03], [sx + sg * 0.07, 14.25, 0.7]]); cond(S, [[sx + sg * 0.07, 14.08, 0.45], [sx + sg * 0.07, 13.85, 0.45]]);
-      out.mounts.push({ re: W ? /AHU-0?9$/i : /AHU-10$/i, cx: cx, cy: 12.3, det: { x: cx - 0.05, y: 13.74, z: 2.85, s: 0.3 }, mod: { x: sx + sg * 0.17, y: 14.25, z: 0.45, s: 0.3 } }); }
-    out.equip.push({ x0: xa, x1: xb, y0: 9.8, y1: 14.75, h: top }); rectXW(xa, xb, 9.8, 14.75); });
-  label('AHU-09 · AHU-10', 93.7, 12.2, GR + 4.4, 8);
+      ductDet(AG, 'N', cx, 13.9, 2.86);
+      { const p = bx(0, 0.22); B(AG, p[0], p[1], 12.85, 13.85, 0.0, 1.0, panM); const h = bx(0.22, 0.24); B(AG, h[0], h[1], 13.3, 13.38, 0.35, 0.65, conM, { cast: false }); }
+      { const p = bx(0, 0.14); B(AG, p[0], p[1], 14.05, 14.45, 0.3, 0.7, modM); const l = bx(0.14, 0.15); B(AG, l[0], l[1], 14.1, 14.4, 0.58, 0.65, labM, { cast: false }); }
+      cond(AG, [[cx, 13.84, 2.75], [cx, 13.84, top + 0.03], [sx + sg * 0.04, 13.84, top + 0.03], [sx + sg * 0.04, 14.25, top + 0.03], [sx + sg * 0.07, 14.25, 0.7]]); cond(AG, [[sx + sg * 0.07, 14.08, 0.45], [sx + sg * 0.07, 13.85, 0.45]]);
+      out.mounts.push({ re: W ? /AHU-0?9$/i : /AHU-10$/i, cx: cx, cy: 12.3, det: { x: cx - 0.05, y: 13.74, z: 2.85 + LIFT, s: 0.3 }, mod: { x: sx + sg * 0.17, y: 14.25, z: 0.45 + LIFT, s: 0.3 } }); }
+    out.equip.push({ x0: xa, x1: xb, y0: 9.8, y1: 14.75, h: top + LIFT }); rectXW(xa, xb, 9.8, 14.75); });
+  label('AHU-09 · AHU-10', 93.7, 12.2, GR + 4.4 + LIFT, 8);
   out.mountAt = (type, loc, sx, sy) => { const L = String(loc || '').trim(), T = String(type || ''); for (const u of out.mounts) { if (!u.re.test(L) || Math.hypot(sx - u.cx, sy - u.cy) > 8) continue; const p = /module|interface/i.test(T) ? u.mod : /detector/i.test(T) ? u.det : null; if (p) return p; } return null; };
   out.equipAt = (sx, sy) => { for (const e of out.equip) if (sx >= e.x0 - 0.3 && sx <= e.x1 + 0.3 && sy >= e.y0 - 0.3 && sy <= e.y1 + 0.3) return e.h; return null; };
 
@@ -352,22 +381,26 @@ export function buildSite(THREE) {
 
   // ---- south (main) façade, from the main elevation ----
   const fy = y1, fd = 0.5, FT = He + 0.1, FP = FT + 0.5;   // façade parapet top +7.60, entrance frame +8.10
-  const blk = (xa, xb, ha, hb, rl, rr) => EW(S, rrect(xa, xb, ha, hb, rl, rr), fy, fy + fd, C.facade, { occ: 1 });
-  blk(27.8, 44.8, 3.9, FT, 1.2, 1.2);               // A — over the dispatch docks
-  blk(45.5, 60.2, GR, FT, 1.2, 0);                  // B
-  blk(80.0, 97.1, GR, FT, 0, 1.2);                  // C
-  blk(97.9, 112.0, GR, FT, 1.2, 1.2);               // D
-  // dispatch docks + canopy
-  [30.3, 34.4, 38.6].forEach(cx => { B(S, cx - 1.5, cx + 1.5, fy, fy + 0.3, -0.2, 3.2, C.seal); B(S, cx - 1.3, cx + 1.3, fy + 0.3, fy + 0.36, 0, 2.9, C.shutter); });
-  B(S, 28.2, 41.2, fy, fy + 2.8, 3.55, 3.85, C.white); B(S, 28.2, 41.2, fy + 2.7, fy + 2.85, 3.3, 3.9, C.facadeDk);
-  // entrance block: pilasters, top beam with sign, curtain wall, doors, canopy, steps
+  // blocks: white vertical sandwich panels, square corners, light-grey aluminium composite band along the top (site photos)
+  const bandB = FT - 1.15, EB = FT - 0.6;   // band bottom on the side blocks; entrance: curtain wall up to EB, raised grey band EB → FP
+  const blk = (xa, xb, ha, hb) => { B(S, xa, xb, fy, fy + fd, ha, bandB, C.facade, { occ: 1 }); B(S, xa - 0.04, xb + 0.04, fy, fy + fd + 0.06, bandB, hb, acp, { occ: 1 }); };
+  blk(27.8, 44.8, 3.9, FT); blk(45.5, 60.2, GR, FT); blk(80.0, 97.1, GR, FT); blk(97.9, 112.0, GR, FT);
+  B(S, 26.6, 27.8, fy - 0.12, fy + fd + 0.06, GR, FT, acp, { occ: 1 }); B(S, 112.0, 112.9, fy - 0.12, fy + fd + 0.06, GR, FT, acp, { occ: 1 });   // grey corner trims
+  // SW dispatch docks (photos): 2 levellers with black fabric shelters, a roller shutter, a blue double door with steps — no canopy
+  { const shB = M('#2D56A8', 'shutter', [1, 0.12]);
+    [29.4, 32.9].forEach(cx => { B(S, cx - 1.7, cx + 1.7, fy, fy + 0.5, -0.3, 3.5, C.seal); B(S, cx - 1.25, cx + 1.25, fy + 0.5, fy + 0.56, 0, 3.0, shB); B(S, cx - 1.05, cx + 1.05, fy + 0.56, fy + 0.62, -0.16, 0, C.steelB); });
+    B(S, 35.2, 37.8, fy, fy + 0.06, 0, 3.2, shB, { cast: false }); B(S, 35.1, 37.9, fy, fy + 0.14, 3.2, 3.35, C.steelB);
+    B(S, 40.0, 41.8, fy, fy + 0.06, 0.02, 2.4, C.doorB, { cast: false }); B(S, 40.88, 40.92, fy + 0.06, fy + 0.08, 0.02, 2.4, M('#1E3D7A'), { cast: false });
+    [[0.9, GR, GR + 0.3], [0.6, GR + 0.3, GR + 0.6], [0.3, GR + 0.6, 0]].forEach(st => B(S, 39.7, 42.1, fy, fy + st[0], st[1], st[2], C.concrete)); }
+  // entrance block: narrow bronze pilasters, glazed returns set at an angle, recessed blue curtain wall, raised grey band
   const ey = fy + 0.9;
-  // brown pilaster bands framing the glass and the block joints (aerial view)
-  B(S, 60.2, 62.6, fy, ey, GR, FP, C.brown, { occ: 1 }); B(S, 77.6, 80.0, fy, ey, GR, FP, C.brown, { occ: 1 }); B(S, 62.6, 77.6, fy, ey, FT, FP, C.facade, { occ: 1 });
-  B(S, 44.8, 45.5, fy, fy + fd + 0.12, GR, FT + 0.1, C.brown, { occ: 1 }); B(S, 97.1, 97.9, fy, fy + fd + 0.12, GR, FT + 0.1, C.brown, { occ: 1 });
-  // dark glass curtain wall with a light aluminium grid
-  { const gl = new THREE.Mesh(new THREE.PlaneGeometry(15, FT), C.glass); gl.position.set(X(70.1), FT / 2, Z(fy + 0.32)); S.add(gl);
-    const mu = []; for (let x = 62.6; x <= 77.61; x += 1.25) mu.push([x, fy + 0.33, 0.08, 0.16, 0, FT]); for (let h = 0; h <= FT + 0.01; h += FT / 7) mu.push([70.1, fy + 0.33, 15, 0.14, h - 0.04, h + 0.04]);
+  B(S, 60.2, 61.2, fy, ey, GR, FP, bronze, { occ: 1 }); B(S, 79.0, 80.0, fy, ey, GR, FP, bronze, { occ: 1 }); B(S, 61.2, 79.0, fy, ey, EB, FP, acp, { occ: 1 });
+  B(S, 44.8, 45.5, fy, fy + fd + 0.12, GR, FT + 0.1, bronze, { occ: 1 }); B(S, 97.1, 97.9, fy, fy + fd + 0.12, GR, FT + 0.1, bronze, { occ: 1 });
+  [[61.2, ey, 63.1, fy + 0.32], [77.1, fy + 0.32, 79.0, ey]].forEach(c => { const dx = c[2] - c[0], dy = c[3] - c[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI, cx = (c[0] + c[2]) / 2, cy = (c[1] + c[3]) / 2;
+    RB(S, cx, cy, len, 0.1, ang, GR, EB, C.facade, { occ: 1 }); RB(S, cx, cy, len - 0.7, 0.16, ang, 0.4, EB - 1.2, C.glass); RB(S, cx, cy, len - 0.6, 0.12, ang, EB - 1.25, EB - 1.15, C.alum); });
+  // blue reflective curtain wall with a light aluminium grid
+  { const cw = 14.0, gl = new THREE.Mesh(new THREE.PlaneGeometry(cw, EB), C.glass); gl.position.set(X(70.1), EB / 2, Z(fy + 0.32)); S.add(gl);
+    const mu = []; for (let k = 0; k <= 11; k++) mu.push([63.1 + k * cw / 11, fy + 0.33, 0.08, 0.16, 0, EB]); for (let k = 0; k <= 7; k++) { const h = k * EB / 7; mu.push([70.1, fy + 0.33, cw, 0.14, h - 0.04, h + 0.04]); }
     IB(S, C.alum, mu, false); }
   // company logo on the glass: مناف / manaf, the green bars mark and the full company name
   { const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 512; const g = sc.getContext('2d'); g.clearRect(0, 0, 1024, 512);
@@ -376,7 +409,7 @@ export function buildSite(THREE) {
     g.fillStyle = '#7BC043'; [[680, 120], [716, 170], [752, 210], [788, 240], [824, 260], [860, 270]].forEach((b, i) => { g.beginPath(); g.moveTo(b[0], 300); g.lineTo(b[0] + 24, 300); g.lineTo(b[0] + 24, 300 - b[1] + 10); g.lineTo(b[0], 300 - b[1]); g.closePath(); g.fill(); });
     g.fillStyle = '#FFFFFF'; g.direction = 'rtl'; g.textAlign = 'center'; g.font = "bold 76px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.fillText('شركة مناف الغذاء الصناعية', 512, 430);
     const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 4.4), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(68.6), 5.0, Z(fy + 0.43)); S.add(pm); }
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 4.4), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(68.6), 4.75, Z(fy + 0.43)); S.add(pm); }
   // blue-framed glass entrance doors
 
   // façade windows: two storeys of offices behind blocks B, C and D (aerial + night photos), doors
@@ -385,15 +418,16 @@ export function buildSite(THREE) {
   [[47.4, 49.0], [50.4, 52.0], [53.4, 55.0]].forEach(o => W2(o[0], o[1], 1.0, 2.5));
   [[81.2, 82.6], [83.4, 84.8], [85.6, 87.0], [87.8, 89.2], [90.0, 91.4], [92.2, 93.6], [94.4, 95.8]].forEach(o => W2(o[0], o[1], 4.8, 6.2));
   [[81.0, 85.0], [86.0, 90.0], [91.0, 94.2]].forEach(o => W2(o[0], o[1], 1.0, 2.2));
-  [[99.4, 100.8], [102.2, 103.6], [105.0, 106.4], [107.8, 109.2]].forEach(o => W2(o[0], o[1], 4.8, 6.2));
+  [[98.2, 99.0], [101.9, 103.5], [105.8, 107.4], [109.4, 111.0]].forEach(o => W2(o[0], o[1], 4.8, 6.2)); W2(98.2, 99.0, 1.0, 2.5);
   IB(S, C.glassDk, win, false);
   IB(S, C.alum, win.map(w => [w[0], w[1] + 0.01, w[2] + 0.2, 0.04, w[4] - 0.12, w[4] - 0.02]), false);
   // glass doors on the front (all glazed, slim blue aluminium frames) at the entrances / exits of the safety drawing
   const gDoor = (xa, xb, yf, h) => { h = h || 2.4; const fr = 0.07, two = xb - xa > 1.3; B(S, xa, xb, yf, yf + 0.05, 0.02, h, C.glassDoor, { cast: false });
     IB(S, C.doorB, [[(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, h, h + fr], [(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, 0, fr], [xa - fr / 2, yf + 0.06, fr, 0.07, 0, h + fr], [xb + fr / 2, yf + 0.06, fr, 0.07, 0, h + fr]].concat(two ? [[(xa + xb) / 2, yf + 0.06, fr, 0.07, 0, h]] : []).concat([[(xa + xb) / 2 + (two ? -0.12 : (xb - xa) * 0.35), yf + 0.1, 0.03, 0.04, 0.9, 1.25]]), false); };
-  gDoor(68.9, 71.3, fy + 0.43, 2.7); gDoor(62.9, 63.85, fy + 0.43, 2.5);  gDoor(109.0, 111.2, fy + fd + 0.01); gDoor(41.2, 42.25, fy + 0.01);
-  [[57.8, 58.8], [98.05, 99.05]].forEach(d => { B(S, d[0], d[1], fy + fd, fy + fd + 0.06, 0.02, 2.2, M('#C8283A'), { cast: false }); IB(S, M('#9E1F2E'), [[(d[0] + d[1]) / 2, fy + fd + 0.04, d[1] - d[0] + 0.12, 0.05, 2.2, 2.27], [d[0] - 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27], [d[1] + 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27]], false); B(S, d[1] - 0.22, d[1] - 0.12, fy + fd + 0.06, fy + fd + 0.12, 0.95, 1.0, C.steel, { cast: false }); });
-  B(S, 99.4, 103.0, fy + fd, fy + fd + 0.05, 1.4, 2.2, C.louvreB, { cast: false });
+  gDoor(68.9, 71.3, fy + 0.43, 2.7); gDoor(63.5, 64.45, fy + 0.43, 2.5);   
+  [[57.8, 58.8], [100.2, 101.2]].forEach(d => { B(S, d[0], d[1], fy + fd, fy + fd + 0.06, 0.02, 2.2, M('#C8283A'), { cast: false }); IB(S, M('#9E1F2E'), [[(d[0] + d[1]) / 2, fy + fd + 0.04, d[1] - d[0] + 0.12, 0.05, 2.2, 2.27], [d[0] - 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27], [d[1] + 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27]], false); B(S, d[1] - 0.22, d[1] - 0.12, fy + fd + 0.06, fy + fd + 0.12, 0.95, 1.0, C.steel, { cast: false }); });
+  [[102.0, 103.6], [105.2, 108.0]].forEach(o => B(S, o[0], o[1], fy + fd, fy + fd + 0.05, 1.3, 2.2, C.louvreB, { cast: false }));   // block D east end (photos): two louvres, louvred double door
+  B(S, 109.2, 111.3, fy + fd, fy + fd + 0.06, 0.02, 2.6, C.louvreB, { cast: false }); IB(S, C.doorB, [[110.25, fy + fd + 0.07, 2.25, 0.06, 2.6, 2.7], [109.15, fy + fd + 0.07, 0.08, 0.06, 0, 2.7], [111.35, fy + fd + 0.07, 0.08, 0.06, 0, 2.7], [110.25, fy + fd + 0.07, 0.05, 0.07, 0.02, 2.6]], false);
   B(S, x0, x1, fy, fy + 0.04, GR, GR + 0.35, C.base, { cast: false });
   label('مبنى المصنع الرئيسي', xr, 60, Hr + 3.2, 24); label('المدخل الرئيسي', 70.1, 127, 10.6, 13); label('رصيف الاستلام', 37.6, 9, 6.4, 12); label('رصيف التحميل', 34.4, 127, 5.4, 12);
 
@@ -593,22 +627,60 @@ export function buildSite(THREE) {
     IB(G2, C.steel, [[122.25, 199.9, 0.08, 0.08, GR + 0.15, GR + 2.1], [122.25, 200.9, 0.08, 0.08, GR + 0.15, GR + 2.1]]); B(G2, 122.05, 122.4, 199.8, 201.0, GR + 1.0, GR + 2.2, M('#BFC4CA'));
     label('خزانات الغاز', 130.2, 200.4, GR + 4.6, 10); }
 
-  // ---- west side of the factory: AHU-1 / AHU-2 with duct risers, condensing units under a steel canopy ----
-  { const ahuW = M('#E9ECF0', 'ribs', [1.15, 1.15]);
+  // ---- west side of the factory (site photos): AHU sets on a raised paved strip with white tubular cages and square duct risers turning into the wall,
+  //      black condensing units, a refrigeration platform with an evaporative condenser, a canopy over the chillers with a round cooling tower ----
+  { const ahuW = M('#E9ECF0', 'ribs', [1.15, 1.15]), ahuG = M('#C9CED4', 'ribs', [1.15, 1.15]), skm = M('#CFC6AE', 'ribs', [1.1, 1.1]), frm = M('#EEF0F1', null, 0, { shininess: 40 }, true),
+      duct = M('#E2E4E6', 'ribs', [1.2, 1.2]), ductS = M('#C9CED3', null, 0, { shininess: 70 }, true), blk2 = M('#24282D'), blueR = M('#2F5FA8'), redC = M('#B23A30'), yel = M('#E3B21F');
+    B(S, 22.4, x0, 34.0, 121.0, GR, GR + 0.15, C.concrete, { cast: false });                       // raised paved strip along the wall
+    [GR + 0.75, GR + 1.05].forEach(h => pipeY(S, x0 - 0.22, 44.0, 120.5, h, 0.085, C.pipe));      // two insulated pipes on brackets along the base
+    { const br = []; for (let y = 45; y < 120.5; y += 2.5) br.push([x0 - 0.15, y, 0.3, 0.05, GR + 0.6, GR + 1.15]); IB(S, C.steel, br, false); }
+    const cage = (xa, xb, ya, yb, h) => { const P = []; [[xa, ya], [xa, yb], [xb, ya], [xb, yb]].forEach(c => P.push([c[0], c[1], 0.07, 0.07, GR + 0.15, h]));
+      [GR + 1.1, h].forEach(z => P.push([xa, (ya + yb) / 2, 0.06, yb - ya, z - 0.03, z + 0.03], [xb, (ya + yb) / 2, 0.06, yb - ya, z - 0.03, z + 0.03], [(xa + xb) / 2, ya, xb - xa, 0.06, z - 0.03, z + 0.03], [(xa + xb) / 2, yb, xb - xa, 0.06, z - 0.03, z + 0.03])); IB(S, frm, P); };
+    const riser = (y, h0, hU, w, mat) => { const m = mat || duct; B(S, 25.2, 26.55, y - w / 2, y + w / 2, h0, hU, m); B(S, 25.2, x0, y - w / 2 - 0.04, y + w / 2 + 0.04, hU - 0.1, hU + 0.75, m);
+      const k = []; for (let z = h0 + 0.6; z < hU - 0.2; z += 0.6) k.push([25.875, y, 1.41, w + 0.06, z, z + 0.05]); IB(S, m, k, false); };
+    const unit = (ya, yb, h, mat, frame) => { B(S, 23.2, 26.4, ya - 0.2, yb + 0.2, GR + 0.15, GR + 0.45, C.concrete); B(S, 23.4, 26.2, ya, yb, GR + 0.45, GR + h, mat || ahuG, { occ: 1 });
+      B(S, 23.35, 23.4, ya + 0.3, yb - 0.3, GR + 0.6, GR + h - 0.25, C.louvre, { cast: false }); if (frame) cage(22.9, x0 - 0.1, ya - 0.5, yb + 0.5, GR + 3.1);
+      out.equip.push({ x0: 23.4, x1: 26.2, y0: ya, y1: yb, h: GR + h }); rectXW(23.4, 26.2, ya, yb); };
+    const cu = y => { B(S, 24.7, 25.9, y - 1.0, y + 1.0, GR + 0.15, GR + 0.75, M('#9A968E', 'plaster', 2)); B(S, 24.8, 25.8, y - 0.95, y + 0.95, GR + 0.75, GR + 2.05, blk2, { occ: 1 });
+      [[-0.45, 1.1], [0.45, 1.1], [-0.45, 1.7], [0.45, 1.7]].forEach(f => { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 16), M('#3A3F45')); d.rotation.z = Math.PI / 2; d.position.set(X(24.78), GR + f[1] + 0.05, Z(y + f[0])); S.add(d); });
+      B(S, 26.5, 26.72, y + 1.3, y + 1.9, GR + 1.3, GR + 2.1, C.white); };
+    // AHU-1 / AHU-2 (fire-alarm duct detectors are mounted on them)
     [[60.72, 'AHU-2'], [102.25, 'AHU-1']].forEach(a => { const c = a[0], ya = c - 2.4, yb = c + 2.4;
       B(S, 23.2, x0, ya - 0.3, yb + 0.3, GR, GR + 0.35, C.concrete); B(S, 23.5, 26.6, ya, yb, GR + 0.35, GR + 2.9, ahuW, { occ: 1 }); B(S, 23.45, 23.5, ya + 0.4, yb - 0.4, GR + 0.7, GR + 2.5, C.louvre, { cast: false });
-      [c - 1.1, c + 1.1].forEach(y => { B(S, 25.2, 26.55, y - 0.5, y + 0.5, GR + 2.9, He - 0.5, C.alum); B(S, 25.2, x0, y - 0.5, y + 0.5, He - 1.4, He - 0.5, C.alum); });
-      IB(S, C.steel, [[23.3, ya - 0.25, 0.06, 0.06, GR + 0.35, GR + 3.95], [23.3, yb + 0.25, 0.06, 0.06, GR + 0.35, GR + 3.95], [23.3, c, 0.05, yb - ya + 0.5, GR + 3.9, GR + 3.96]]);
+      [c - 1.1, c + 1.1].forEach(y => riser(y, GR + 2.9, 5.6, 1.0, ductS)); cage(22.9, x0 - 0.1, ya - 0.45, yb + 0.45, GR + 3.6);
       { const yc = c - 1.1; ductDet(S, 'W', 25.2, yc, 3.41); cond(S, [[25.17, yc - 0.19, 3.41], [25.17, yc - 0.53, 3.41], [26.72, yc - 0.53, 3.41]]);
         out.mounts.push({ re: a[1] === 'AHU-1' ? /^AHU-0?1$/i : /^AHU-0?2$/i, cx: 25.0, cy: c, det: { x: 25.04, y: yc - 0.04, z: 3.4, s: 0.3 } }); }
       out.equip.push({ x0: 23.5, x1: 26.6, y0: ya, y1: yb, h: GR + 2.9 }); rectXW(23.5, 26.6, ya, yb); label(a[1], 24.5, c, GR + 5.2, 6); });
-    const units = [], rails = [], cols = [];
-    [[26.0, 42.8], [46.8, 56.4], [68.0, 97.6]].forEach(sg => { B(S, 23.6, x0, sg[0], sg[1], GR, GR + 1.0, C.white); for (let y = sg[0] + 1.0; y < sg[1] - 0.8; y += 2.3) units.push([25.4, y, 1.4, 1.1, GR + 1.0, GR + 2.0]);
-      for (let y = sg[0]; y <= sg[1]; y += 1.6) rails.push([23.65, y, 0.05, 0.05, GR + 1.0, GR + 2.0]); rails.push([23.65, (sg[0] + sg[1]) / 2, 0.05, sg[1] - sg[0], GR + 1.95, GR + 2.0]);
-      for (let y = sg[0] + 0.2; y <= sg[1]; y += 4.4) cols.push([23.75, y, 0.14, 0.14, GR + 1.0, GR + 4.3]);
-      const rf = new THREE.Mesh(boxG(Math.hypot(x0 - 23.3, 0.3), 0.06, sg[1] - sg[0]), M('#B9BEC4', 'seam', [0.6, 0.6])); rf.position.set(X((23.3 + x0) / 2), GR + 4.45, Z((sg[0] + sg[1]) / 2)); rf.rotation.z = -Math.atan(0.3 / (x0 - 23.3)); put(S, rf);
-      B(S, 23.6, 23.9, sg[0], sg[1], GR + 4.15, GR + 4.3, M('#8A6748')); });
-    IB(S, M('#DADDE1', 'ribs', [0.5, 0.5]), units); IB(S, C.white, rails, false); IB(S, M('#8A6748'), cols); }
+    // other AHU sets, south → north (photos)
+    unit(110.6, 115.4, 2.0, ahuG, true); riser(113.0, GR + 2.0, 5.6, 0.9);
+    unit(88.0, 92.8, 2.0, ahuG, true); riser(89.4, GR + 2.0, 5.6, 0.9); riser(91.4, GR + 2.0, 5.6, 0.9);
+    cu(83.0); cu(69.0); cu(47.2);
+    [[74.5, 79.0], [49.5, 54.0]].forEach(q => { unit(q[0], q[1], 2.4, skm, false); riser(q[0] + 1.2, GR + 2.4, 6.2, 1.1, ductS); riser(q[1] - 1.2, GR + 2.4, 6.2, 1.1, ductS); cage(22.9, x0 - 0.1, q[0] - 0.4, q[1] + 0.4, GR + 5.4); });
+    // refrigeration platform: white steel deck with an evaporative condenser on top, blue compressor racks / receiver underneath, ladder
+    { const xa = 21.9, xb = x0 - 0.1, ya = 35.0, yb = 43.0, hd = GR + 4.0, wst = M('#EEF0F1'), P = [];
+      B(S, xa - 0.2, xb, ya - 0.2, yb + 0.2, GR, GR + 0.2, C.concrete);
+      [[xa, ya], [xa, yb], [xa, (ya + yb) / 2], [xb, ya], [xb, yb], [xb, (ya + yb) / 2]].forEach(c => P.push([c[0], c[1], 0.22, 0.22, GR + 0.2, hd])); IB(S, wst, P);
+      B(S, xa - 0.1, xb, ya - 0.1, yb + 0.1, hd - 0.3, hd, wst);
+      const rl = []; for (let y = ya; y <= yb + 0.01; y += 1.47) rl.push([xa - 0.05, y, 0.05, 0.05, hd, hd + 1.05]); rl.push([xa - 0.05, (ya + yb) / 2, 0.05, yb - ya, hd + 1.0, hd + 1.05], [xa - 0.05, (ya + yb) / 2, 0.04, yb - ya, hd + 0.5, hd + 0.54]); IB(S, wst, rl, false);
+      B(S, xa + 0.5, xb - 0.5, ya + 0.5, yb - 0.5, hd, hd + 1.3, C.louvre); B(S, xa + 0.45, xb - 0.45, ya + 0.45, yb - 0.45, hd + 1.3, hd + 3.0, M('#D9DDE1', 'panel', [1.2, 1.2]), { occ: 1 });
+      pipeY(S, xa + 0.3, ya + 0.3, yb - 0.3, hd + 3.25, 0.06, yel); pipeV(S, xa + 0.3, yb - 0.3, GR + 0.2, hd + 3.25, 0.06, yel);
+      pipeY(S, xa + 0.15, ya + 0.8, yb - 0.8, hd + 3.45, 0.08, redC); pipeV(S, xa + 0.15, ya + 0.8, GR + 1.5, hd + 3.45, 0.08, redC);
+      B(S, xa + 1.2, xb - 0.6, ya + 0.6, ya + 3.4, GR + 0.2, GR + 1.7, blueR); const rc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.2, 18), blueR); rc.position.set(X(xa + 1.6), GR + 1.3, Z(ya + 5.2)); put(S, rc);
+      B(S, xb - 1.0, xb - 0.3, ya + 4.4, yb - 1.0, GR + 0.2, GR + 2.0, C.white); B(S, xa + 2.4, xb - 1.2, ya + 4.6, ya + 6.4, GR + 0.2, GR + 1.6, M('#D7DADD'));
+      const lad = []; for (let z = GR + 0.5; z < hd; z += 0.3) lad.push([xa - 0.35, yb - 0.6, 0.04, 0.5, z, z + 0.03]); lad.push([xa - 0.35, yb - 0.85, 0.05, 0.05, GR + 0.2, hd + 1.0], [xa - 0.35, yb - 0.35, 0.05, 0.05, GR + 0.2, hd + 1.0]); IB(S, wst, lad, false); }
+    // canopy (corrugated sheet on red columns) over the chillers: air-cooled chiller, process chillers, stainless tank, round FRP cooling tower, red door with steps
+    { const xa = 21.9, ya = 23.2, yb = 33.6, hc = GR + 4.2, P = [];
+      B(S, xa, x0, ya, yb, GR, GR + 0.2, C.concrete);
+      [ya + 0.2, (ya * 2 + yb) / 3, (ya + yb * 2) / 3, yb - 0.2].forEach(y => P.push([xa + 0.2, y, 0.16, 0.16, GR + 0.2, hc - 0.3])); IB(S, redC, P);
+      const rf = new THREE.Mesh(boxG(Math.hypot(x0 - xa, 0.6), 0.06, yb - ya + 0.4), M('#B9BEC4', 'seam', [0.6, 0.6])); rf.position.set(X((xa + x0) / 2), hc + 0.0, Z((ya + yb) / 2)); rf.rotation.z = -Math.atan(0.6 / (x0 - xa)); put(S, rf);
+      B(S, xa, xa + 0.2, ya - 0.2, yb + 0.2, hc - 0.55, hc - 0.3, redC);
+      B(S, 23.0, 25.2, ya + 0.5, ya + 3.6, GR + 0.2, GR + 2.0, M('#EEF0F2', 'louvre', [1, 0.18])); IB(S, blk2, [[24.1, ya + 1.0, 0.9, 0.9, GR + 2.0, GR + 2.1], [24.1, ya + 2.05, 0.9, 0.9, GR + 2.0, GR + 2.1], [24.1, ya + 3.1, 0.9, 0.9, GR + 2.0, GR + 2.1]], false);
+      B(S, 23.2, 25.0, ya + 4.2, ya + 6.0, GR + 0.2, GR + 1.7, M('#BFC5CB')); B(S, 23.4, 24.8, ya + 6.3, ya + 7.0, GR + 0.2, GR + 1.9, M('#A9AFB6'));
+      { const ct = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.12, 2.3, 24), M('#D8CFB8')); ct.position.set(X(24.1), GR + 1.45, Z(yb - 2.2)); put(S, ct); const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.0, 0.3, 24), M('#CFC6AE')); tp.position.set(X(24.1), GR + 2.75, Z(yb - 2.2)); put(S, tp); }
+      B(S, x0 - 0.06, x0, 33.75, 34.75, 0, 2.2, C.red, { cast: false }); }
+    // red door with concrete steps + rail between the canopy and the platform
+    [[0.9, GR, GR + 0.3], [0.6, GR + 0.3, GR + 0.6], [0.3, GR + 0.6, 0]].forEach(st => B(S, x0 - st[0], x0, 33.65, 34.85, st[1], st[2], C.concrete));
+  }
 
   // ---- external steel stairs (blue) to the red upper-level doors: north wall ×2 and the north-west corner ----
   const extStair = (alongX, w, nrm, b, t, hT) => { const dir = Math.sign(t - b), hb = GR, q0 = w + nrm * 0.1, q1 = w + nrm * 1.3, qm = (q0 + q1) / 2, P = (a, q, h) => alongX ? [a, q, h] : [q, a, h];
@@ -619,6 +691,13 @@ export function buildSite(THREE) {
     beam(S, P(b, q1, hb + 1.0), P(t, q1, hT + 1.0), 0.05, 0.05, C.steelB); beam(S, P(t, q1, hT + 1.0), P(l1, q1, hT + 1.0), 0.05, 0.05, C.steelB); beam(S, P(l1, q1, hT + 1.0), P(l1, q0, hT + 1.0), 0.05, 0.05, C.steelB);
     const dc = t + dir * 0.8; if (alongX) B(S, dc - 0.5, dc + 0.5, Math.min(w, w + nrm * 0.06), Math.max(w, w + nrm * 0.06), hT, hT + 2.2, C.red, { cast: false }); else B(S, Math.min(w, w + nrm * 0.06), Math.max(w, w + nrm * 0.06), dc - 0.5, dc + 0.5, hT, hT + 2.2, C.red, { cast: false }); };
   swStair(true, y0, -1, 64.6, 69.0, 4.2, 1.4); swStair(true, y0, -1, 104.1, 109.5, 4.2, 1.4); extStair(false, x0, -1, 21.8, 17.0, 4.2);
+
+  // ---- roof extras from the site photos: three green centrifugal exhaust fans by the east eave, a solar water heater, two satellite dishes ----
+  { const hE = x => He + (x1 - x) * sl, hW = x => He + (x - x0) * sl, gF = M('#5F7F52');
+    [52.0, 55.4, 58.8].forEach(y => { const x = 109.4, b = hE(x - 0.9); B(R, x - 1.0, x + 1.0, y - 0.85, y + 0.85, hE(x + 1.0), b + 0.15, C.chillDk); B(R, x - 0.85, x + 0.85, y - 0.7, y + 0.7, b + 0.15, b + 1.45, gF); B(R, x + 0.85, x + 1.4, y - 0.35, y + 0.35, b + 0.8, b + 1.3, gF); B(R, x - 1.6, x - 0.85, y - 0.45, y + 0.45, b + 0.3, b + 0.95, C.alum); });
+    { const x = 110.3, y = 70.0, b = hE(x + 1.0); B(R, x - 1.0, x + 1.0, y - 1.1, y + 1.1, b, b + 0.1, C.steel); const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.0, 14), C.white); tk.rotation.x = Math.PI / 2; tk.position.set(X(x - 0.55), b + 1.25, Z(y)); put(R, tk);
+      const pn = new THREE.Mesh(boxG(1.3, 0.05, 2.0), C.glassDk); pn.position.set(X(x + 0.25), b + 0.75, Z(y)); pn.rotation.z = 0.55; put(R, pn); }
+    [[63.6, 17.6], [65.0, 17.7]].forEach(d => { const b = hW(d[0]); pipeV(R, d[0], d[1], b, b + 1.3, 0.03, C.steel); const dish = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, 0, 0.85), C.white); dish.rotation.x = Math.PI / 2 + 0.35; dish.position.set(X(d[0]), b + 1.35, Z(d[1]) - 0.12); R.add(dish); }); }
 
   // ---- rooftop plant on the east roof slope (seen above the eaves on the CCTV views) ----
   { const hR = x => He + (x1 - x) * sl, ru = [];
