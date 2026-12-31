@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '10.9.20';
+var VERSION = '10.9.21';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -644,7 +644,7 @@ function d3Occ(THREE,cam){if(!D3||!D3.occ||!D3.labels.visible)return false;var v
 function d3Decl(THREE,rn,cam){if(!D3||!D3.labels.visible)return;var H=rn.domElement.clientHeight||600,W=rn.domElement.clientWidth||800,v=new THREE.Vector3(),P=[];D3.labels.children.slice().sort(function(a,b){return a.position.distanceToSquared(cam.position)-b.position.distanceToSquared(cam.position);}).forEach(function(sp){if(sp.userData.oc){sp.visible=false;return;}v.copy(sp.position).project(cam);var x=(v.x+1)/2*W,y=(1-v.y)/2*H,w=sp.scale.x*H*1.1,h=sp.scale.y*H*1.1,ok=v.z<1&&x>-w/2&&x<W+w/2&&y>-h&&y<H+h;if(ok)for(var i=0;i<P.length;i++){var q=P[i];if(Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<(q[3]+h)/2+2){ok=false;break;}}sp.visible=ok;if(ok)P.push([x,y,w,h]);});}
 function d3XY(f,p){var q=siteP(f,p);return q?[q[0]*1.24-62,q[1]*2.17-108.5]:null;}
 AFTER['3d']=function(){var box=$('#v3');if(!box)return;
-  Promise.all([import('./lib/three.module.min.js'),import('./lib/OrbitControls.js'),S.d3geo?Promise.resolve(S.d3geo):fetch('map/3d.json?v=14').then(function(r){return r.json();}),import('./lib/site3d.js?v=26')]).then(function(R){
+  Promise.all([import('./lib/three.module.min.js'),import('./lib/OrbitControls.js'),S.d3geo?Promise.resolve(S.d3geo):fetch('map/3d.json?v=14').then(function(r){return r.json();}),import('./lib/site3d.js?v=27')]).then(function(R){
     var THREE=R[0],OC=R[1].OrbitControls,G=R[2];S.d3geo=G;TH=THREE;if(!$('#v3'))return;box.innerHTML='';
     var W=box.clientWidth,H=box.clientHeight,rn=new THREE.WebGLRenderer({antialias:true});rn.setPixelRatio(Math.min(2,window.devicePixelRatio||1));rn.setSize(W,H);rn.setClearColor(0xDCE8F2);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=0.84;box.appendChild(rn.domElement);var MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,0.5,2000);cam.position.set(-6,24,84);(function(){var c=document.createElement('canvas');c.width=4;c.height=256;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3F78C4');gr.addColorStop(0.5,'#8DB8E4');gr.addColorStop(0.85,'#D3E3EF');gr.addColorStop(1,'#E9EEF0');g.fillStyle=gr;g.fillRect(0,0,4,256);var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;sc.background=t;})();sc.fog=new THREE.Fog(0xD5DADD,260,1500);

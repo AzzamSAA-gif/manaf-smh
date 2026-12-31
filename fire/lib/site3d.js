@@ -908,7 +908,7 @@ export function buildSite(THREE) {
   const G2p = [[0.1, 0.46], [0.55, 0.92]];   // two slatted panels per leaf
 
   // ---- generator building: 79.0–105.6 × 184.0–197.1, top 7.7; the louvres and the doors face the street (north) ----
-  { const R = [79.0, 105.6, 184.0, 197.1], O = on(R); body(R, 7.7, 0.5); ['N', 'S', 'E', 'W'].forEach(f => wth(R, f, 7.7)); ceilRect(R[0], R[1], R[2], R[3], GR + 7.4);
+  { const R = [79.0, 105.6, 184.0, 197.1], O = on(R); body(R, 7.7, 0.5); ['N', 'S', 'E', 'W'].forEach(f => wth(R, f, 7.7)); ceilRect(R[0], R[1], R[2], R[3], GR + 7.2);
     const six = [[84.73, 86.35], [87.37, 88.99], [90.17, 91.79], [92.78, 94.43], [95.55, 97.17], [98.06, 99.68]];
     ['N', 'S'].forEach(f => { six.forEach(d => lou(O, f, d[0], d[1], 0.49, 3.78, { hdr: 0.42, rows: 2 })); leafs(O, f, 100.3, 102.3, 0.3, 2.6, 2, G2p, { sign: f === 'N' }); O(f, 86.6, 87.25, 5.5, 6.2, 0, 0.03, UC.vent); });
     leafs(O, 'N', 81.39, 83.42, 0.62, 3.8, 2, [[0.06, 0.33], [0.37, 0.63], [0.67, 0.95]]);
@@ -916,11 +916,11 @@ export function buildSite(THREE) {
     // granite steps up to the switch-room door
     [[0.85, 0.6], [1.22, 0.45], [1.59, 0.3], [1.96, 0.15]].forEach(s => { bg.box(81.2, 83.5, 184.0 - s[0], 184.0, GR, GR + s[1] - 0.03, UC.grey); bg.box(81.16, 83.54, 184.0 - s[0] - 0.02, 184.0, GR + s[1] - 0.03, GR + s[1], UC.gran); });
     [88.6, 91.3, 93.85, 96.5, 99.15].forEach(x => { bg.cyl([x, 197.05, GR + 6.05], [x, 197.95, GR + 6.03], 0.15, UC.grey, 18); bg.cyl([x, 197.94, GR + 6.03], [x, 197.96, GR + 6.03], 0.115, UC.dk, 18); bg.cyl([x, 184.05, GR + 6.05], [x, 183.15, GR + 6.03], 0.15, UC.grey, 18); bg.cyl([x, 183.16, GR + 6.03], [x, 183.14, GR + 6.03], 0.115, UC.dk, 18); });   // exhaust sleeves
-    bg.box(83.62, 84.58, 182.34, 183.02, GR, GR + 0.24, UC.grey); bg.box(83.76, 84.44, 182.46, 182.92, GR + 0.24, GR + 0.262, UC.grat); flood(82.35, 184.0, 'N', 4.5); flood(101.9, 184.0, 'N', 4.3); bg.cyl([79.7, 183.93, GR + 0.1], [79.7, 183.93, GR + 6.15], 0.03, UC.grey, 8); bg.box(79.62, 79.78, 183.86, 184.0, GR + 6.1, GR + 6.3, UC.dk); [1.3, 2.9, 4.5].forEach(h => bg.box(79.64, 79.76, 183.88, 184.0, GR + h, GR + h + 0.05, UC.galv));
+    bg.box(83.62, 84.58, 182.34, 183.02, GR, GR + 0.24, UC.grey); bg.box(83.76, 84.44, 182.46, 182.92, GR + 0.24, GR + 0.262, UC.grat); flood(82.35, 184.0, 'N', 4.5); flood(101.9, 184.0, 'N', 4.3); bg.cyl([79.62, 183.93, GR + 0.1], [79.62, 183.93, GR + 5.02], 0.03, UC.grey, 8); bg.box(79.55, 79.66, 183.86, 183.96, GR + 5.0, GR + 5.1, UC.dk); [1.3, 3.0, 4.4].forEach(h => bg.box(79.56, 79.68, 183.88, 184.0, GR + h, GR + h + 0.05, UC.galv));
     bg.box(79.04, 79.18, 183.9, 184.0, GR + 1.62, GR + 1.86, UC.yel); bg.box(79.05, 79.17, 183.89, 184.0, GR + 1.86, GR + 1.92, UC.dk);
-    dpipe(79.0, 184.75, 7.05, 'W'); cage(79.0, 196.3, 'W', 0.4, 7.7);
+    dpipe(79.0, 184.6, 6.95, 'W', 1.08); cage(79.0, 196.3, 'W', 0.4, 7.7);
     [[185.1, 190.1], [191.2, 196.3]].forEach(d => { lou(O, 'E', d[0], d[1], 0.5, 3.5, { cols: 5, rows: 2 }); lou(O, 'E', d[0], d[1], 4.0, 6.15, { cols: 5, rows: 2 }); }); dpipe(105.6, 184.5, 7.05, 'E'); dpipe(105.6, 196.8, 7.05, 'E');
-    label('غرفة المولدات', 92.3, 190.5, GR + 10.1, 13); vs(z => pw([[0, 0], [0.3, 0.25], [2.6, 2.57], [3.8, 3.89], [4.5, 4.58], [6.05, 6.27], [7.25, 7.72], [7.7, 8.2]], z)); }
+    label('غرفة المولدات', 92.3, 190.5, GR + 10.1, 13); vs(z => pw([[0, 0], [0.3, 0.27], [0.49, 0.56], [0.525, 0.6], [0.62, 0.63], [2.6, 2.58], [3.78, 3.8], [4.5, 4.53], [6.05, 6.15], [7.25, 7.5], [7.7, 7.98]], z)); }
 
   // ---- diesel room (generator fuel): 107.7–114.3 × 183.7–198.6, mono-pitch 4.28 → 4.70 with a deep fascia ----
   { const xa = 107.7, xb = 114.3, ya = 183.7, yb = 198.6, R = [xa, xb, ya, yb], O = on(R); { const m = new THREE.Mesh(extEW([[xa, GR], [xb, GR], [xb, GR + 3.88], [xa, GR + 4.3]], ya + 0.2, yb - 0.2), UC.wall); put(Ut, m, { occ: 1 }); ['N', 'S'].forEach(f => cutF(R, f, xa, xb, 0, 3.86, [[111.6, 113.0, 2.9, 3.36], [108.9, 110.3, 2.9, 3.36]], 0.2)); } rectXW(xa, xb, ya, yb); ceilRect(xa, xb, ya, yb, GR + 3.9);
@@ -932,7 +932,7 @@ export function buildSite(THREE) {
     wbin(115.2, 184.1, M('#6E7377', null, 0, { rough: 0.6 })); label('غرفة خزانات الديزل', 111, 191, GR + 7.2, 14); vs(); }
 
   // ---- boiler building: 95.0–112.5 × 162.4–173.1, top 7.85 ----
-  { const R = [95.0, 112.5, 162.4, 173.1], O = on(R), bays = [[95.3, 100.95], [101.3, 107.0]], wE = [[169.81, 171.15, 1.56, 2.65], [167.99, 169.33, 1.56, 2.65], [166.09, 167.41, 1.56, 2.65], [167.98, 169.22, 4.67, 5.8], [166.12, 167.38, 4.67, 5.8]], wS = [[109.1, 109.8, 1.8, 2.5], [110.75, 111.45, 1.8, 2.5], [109.1, 109.8, 4.75, 5.45], [110.75, 111.45, 4.75, 5.45]]; body(R, 7.85, 0.5, 0.45, { E: wE, S: wS }); wth(R, 'W', 7.85); wth(R, 'S', 7.85, 95.0, 109.0); ceilRect(R[0], R[1], R[2], R[3], GR + 7.1);
+  { const R = [95.0, 112.5, 162.4, 173.1], O = on(R), bays = [[95.3, 100.95], [101.3, 107.0]], wE = [[169.81, 171.15, 1.56, 2.65], [167.99, 169.33, 1.56, 2.65], [166.09, 167.41, 1.56, 2.65], [167.98, 169.22, 4.67, 5.8], [166.12, 167.38, 4.67, 5.8]], wS = [[109.1, 109.8, 1.8, 2.5], [110.75, 111.45, 1.8, 2.5], [109.1, 109.8, 4.75, 5.45], [110.75, 111.45, 4.75, 5.45]]; body(R, 7.85, 0.5, 0.45, { E: wE, S: wS }); wth(R, 'W', 7.85); wth(R, 'S', 7.85, 95.0, 109.0); ceilRect(R[0], R[1], R[2], R[3], GR + 6.8);
     // north face: louvred doors, rust-stained beige band, high louvres; south face: louvred doors only
     bays.forEach(b => { leafs(O, 'N', b[0], b[1], 0.12, 3.48, 4, [[0.13, 0.46], [0.56, 0.93]], { sign: b[0] < 100 }); lou(O, 'N', b[0], b[1], 3.97, 6.63, { cols: 5, rows: 2 }); leafs(O, 'S', b[0], b[1], 0.06, 3.45, 4, [[0.13, 0.46], [0.56, 0.93]]); });
     { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#E3D3AE'; g.fillRect(0, 0, 1024, 64); for (let i = 0; i < 120; i++) { const x = rnd() * 1024, w = 3 + rnd() * 26, a = 0.05 + rnd() * 0.2, l = g.createLinearGradient(0, 0, 0, 64); l.addColorStop(0, 'rgba(168,92,34,' + a * 1.6 + ')'); l.addColorStop(1, 'rgba(168,92,34,0)'); g.fillStyle = l; g.fillRect(x, 0, w, 64); }
@@ -950,7 +950,7 @@ export function buildSite(THREE) {
     // red fire main along the foot of the east wall and round the south-east corner
     [[[113.0, 161.0, 0.24], [113.0, 173.5, 0.24]], [[113.0, 173.5, 0.24], [110.2, 173.5, 0.24]]].forEach(p => bg.cyl([p[0][0], p[0][1], GR + p[0][2]], [p[1][0], p[1][1], GR + p[1][2]], 0.06, M('#8F3A2E', null, 0, { rough: 0.55 }), 12)); [[113.0, 163.5], [113.0, 167.4], [113.0, 171.3]].forEach(p => bg.box(p[0] - 0.09, p[0] + 0.09, p[1] - 0.05, p[1] + 0.05, GR + 0.15, GR + 0.32, UC.dk)); bg.cyl([113.0, 173.5, GR + 0.24], [113.0, 173.52, GR + 0.24], 0.085, UC.dk, 12);
     F(g0, [[95.1, 173.1], [107.5, 173.1], [107.5, 175.56], [95.1, 175.56]], GR + 0.014, M('#6F6C67', 'asphalt', 2.3)); wbin(113.5, 172.1, M('#6E7377', null, 0, { rough: 0.6 })); bg.rbox(113.55, 171.2, 0.7, 0.5, 25, GR + 0.16, GR + 0.42, M('#CFC9BD'));
-    label('غرفة الغلايات', 103.7, 167.7, GR + 12.7, 13); vs(z => pw([[0, 0], [0.06, 0.06], [3.45, 3.76], [4.6, 4.95], [7.4, 7.95], [7.85, 8.42]], z)); }
+    label('غرفة الغلايات', 103.7, 167.7, GR + 12.7, 13); vs(z => pw([[0, 0], [6.65, 6.65], [7.4, 7.6], [7.85, 8.06]], z)); }
 
   // ---- boiler fuel room: 101.2–112.7 × 154.6–160.8, mono-pitch 4.50 → 5.06 ----
   { const xa = 101.2, xb = 112.7, ya = 154.6, yb = 160.8, R = [xa, xb, ya, yb], O = on(R); put(Ut, new THREE.Mesh(extNS([[ya, GR], [yb, GR], [yb, GR + 4.52], [ya, GR + 3.96]], xa + 0.2, xb - 0.2), UC.wall), { occ: 1 }); ['W', 'E'].forEach(f => cutF(R, f, ya, yb, 0, 3.95, [[158.2, 159.6, 2.96, 3.46], [155.6, 157.0, 2.96, 3.46]], 0.2)); rectXW(xa, xb, ya, yb); ceilRect(xa, xb, ya, yb, GR + 4.0);
@@ -961,7 +961,7 @@ export function buildSite(THREE) {
     bg.box(112.72, 112.8, 160.3, 160.5, GR + 0.6, GR + 0.8, UC.yel); bg.cyl([113.1, 160.2, GR + 0.15], [113.1, 160.2, GR + 0.32], 0.17, UC.dk, 16); label('غرفة وقود الغلايات', 107, 157.5, GR + 7.6, 13); vs(); }
 
   // ---- underground water tank with its raised slab, and the pump house (only the entrance block stands above the ground) ----
-  { const P = [68.1, 74.5, 184.0, 188.8], O = on(P); wth(P, 'S', 4.5); body(P, 4.5, 0.34, 0.35, { N: [[70.2, 72.25, 2.36, 2.82]], W: [[185.55, 187.45, 2.47, 2.87]], E: [[187.2, 188.2, 2.4, 2.85]] }); ceilRect(68.1, 74.7, 184.0, 188.8, GR + 4.3); ceilRect(68.1, 74.7, 188.8, 202.5, GR + 1.2);
+  { const P = [68.1, 74.5, 184.0, 188.8], O = on(P); wth(P, 'S', 4.5); body(P, 4.5, 0.34, 0.35, { N: [[70.2, 72.25, 2.36, 2.82]], W: [[185.55, 187.45, 2.47, 2.87]], E: [[187.2, 188.2, 2.4, 2.85]] }); ceilRect(68.1, 74.7, 184.0, 188.8, GR + 4.0); ceilRect(68.1, 74.7, 188.8, 202.5, GR + 1.2);
     { const gk = M('#25292B', null, 0, { rough: 0.15, metal: 0.2 }), wa = M('#C9CCCB', null, 0, { rough: 0.45, metal: 0.2 }); wnd(O, 'N', 70.2, 72.25, 2.36, 2.82, 4, gk, wa); wnd(O, 'W', 185.55, 187.45, 2.47, 2.87, 4, gk, wa); wnd(O, 'E', 187.2, 188.2, 2.4, 2.85, 2, gk, wa); } leafs(O, 'E', 184.45, 185.45, 1.02, 3.25, 1, G2p);
     for (let k = 0; k < 5; k++) bg.box(74.5, 74.88 + k * 0.28, 184.3, 185.6, GR, GR + 1.0 - k * 0.2, UC.grey);
     bg.box(67.98, 68.12, 183.88, 184.02, GR + 3.72, GR + 3.9, UC.dk); bg.cyl([68.0, 183.9, GR + 3.75], [67.85, 183.75, GR + 3.66], 0.05, UC.white, 10);
@@ -977,7 +977,7 @@ export function buildSite(THREE) {
     [[48.81, 183.6, UC.dk, 1.09, 0.07], [47.05, 183.73, UC.galv, 0.93, 0], [46.09, 183.82, M('#7E7267'), 0.94, 0]].forEach(p => { bg.cyl([p[0], p[1], GR + 0.14], [p[0] - p[4], p[1] + p[4], GR + 0.15 + p[3]], 0.036, p[2], 12); bg.cyl([p[0] - p[4], p[1] + p[4], GR + 0.12 + p[3]], [p[0] - p[4], p[1] + p[4], GR + 0.17 + p[3]], 0.045, p[2], 12); });
     { const g = boxG(0.78, 0.7, 0.012); g.rotateX(0.42); g.translate(X(50.6), GR + 0.48, Z(183.74)); bg.add(g, M('#643325', 'plaster', 1)); } bg.cyl([45.1, 183.88, GR + 0.2], [45.55, 183.74, GR + 0.2], 0.035, UC.white, 8); bg.cyl([45.22, 183.86, GR + 0.2], [45.2, 183.86, GR + 0.36], 0.05, UC.galv, 10); { let p = null; for (let i = 0; i <= 14; i++) { const t = i / 14, q = [45.6 + t * 4.4, 183.86, GR + 0.17 + 0.42 * t * t + 0.06 * Math.sin(t * 9)]; if (p) bg.cyl(p, q, 0.014, UC.grey, 5); p = q; } }
     [[72.05, 183.05], [73.35, 183.1]].forEach(q => { bg.box(q[0] - 0.36, q[0] + 0.36, q[1] - 0.34, q[1] + 0.34, GR + 0.15, GR + 0.17, UC.grey); bg.box(q[0] - 0.3, q[0] + 0.3, q[1] - 0.28, q[1] + 0.28, GR + 0.17, GR + 0.18, UC.grat); });   // drain gratings
-    label('خزان المياه + غرفة المضخات', 61, 193, GR + 6.6, 20); vs(z => z < 0.8 ? z : z < 2.36 ? 0.8 + (z - 0.8) * 1.2 : z < 2.87 ? 2.672 + (z - 2.36) * 1.05 : 3.2075 + (z - 2.87) * 1.015, (x, y, h) => h > 0.97 && x > 67.8 && x < 75.2 && y > 183.4 && y < 189.2 && !(x < 68.0 && h < 3.2)); }
+    label('خزان المياه + غرفة المضخات', 61, 193, GR + 6.6, 20); vs(); }
 
   { const m = new THREE.Mesh(mergeG(wthL), wthM); m.receiveShadow = true; m.renderOrder = 1; m.userData.noAO = true; Ut.add(m); }
   // ---- guard houses (same design at both gates): cream walls, granite dado, steep clay-tile mansard, door + window towards the gate (west) ----
