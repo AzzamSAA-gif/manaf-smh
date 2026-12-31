@@ -50,6 +50,9 @@ export function buildSite(THREE) {
       const hx = (cx, cy, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.closePath(); g.stroke(); };
       g.strokeStyle = '#8E5B4A'; g.lineWidth = 5; [[64, 64], [0, 0], [128, 0], [0, 128], [128, 128]].forEach(c => hx(c[0], c[1], 26)); g.fillStyle = '#8A5545'; [[64, 0], [64, 128], [0, 64], [128, 64]].forEach(c => { g.beginPath(); g.arc(c[0], c[1], 6, 0, 7); g.fill(); }); }),
     hpanel: () => tex('hpanel', 8, 64, (g, w, h) => { speck(g, w, h, 10, 40); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, w, 2); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 2, w, 1); }),
+    giallo: () => tex('giallo', 256, 256, (g, w, h) => { g.fillStyle = '#cbb48c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const v = rnd(), x = rnd() * w, y = rnd() * h, r = 1.5 + rnd() * rnd() * 11; g.fillStyle = v < 0.5 ? 'rgba(112,82,50,' + (0.10 + rnd() * 0.26) + ')' : v < 0.85 ? 'rgba(240,226,192,' + (0.12 + rnd() * 0.3) + ')' : 'rgba(70,52,36,.22)'; g.beginPath(); g.ellipse(x, y, r * (0.7 + rnd()), r * 0.7, rnd() * 3, 0, 7); g.fill(); } for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(60,42,26,.20)' : 'rgba(255,246,222,.24)'; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 1.6, 1 + rnd() * 1.6); } }),
+    slabG: () => tex('slabG', 256, 256, (g, w, h) => { g.fillStyle = '#e9e2d6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 7000; i++) { const v = rnd(); g.fillStyle = v < 0.45 ? 'rgba(120,98,74,' + rnd() * 0.24 + ')' : 'rgba(255,252,244,' + rnd() * 0.3 + ')'; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } blot(g, w, h, 0.05, 10); g.fillStyle = 'rgba(70,58,46,.32)'; g.fillRect(0, 0, w, 1.5); g.fillRect(0, h / 2, w, 1.5); g.fillRect(0, 0, 1.5, h / 2); g.fillRect(w / 2, h / 2, 1.5, h / 2); }),
+    fpanel: () => tex('fpanel', 256, 8, (g, w, h) => { speck(g, w, h, 5, 60); g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(0, 0, 3, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(3, 0, 2, h); }),
     vpanel: () => tex('vpanel', 64, 8, (g, w, h) => { speck(g, w, h, 10, 40); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, 0, 2, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(2, 0, 1, h); }),
     // concertina razor wire (transparent background)
     coil: () => tex('coil', 64, 32, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 2; for (let k = -1; k < 5; k++) { g.beginPath(); g.ellipse(k * 16 + 8, 16, 11, 14, 0.5, 0, Math.PI * 2); g.stroke(); } }),
@@ -88,7 +91,7 @@ export function buildSite(THREE) {
   };
   const MC = {};
   // PBR: every surface is a MeshStandardMaterial lit by the sun + sky environment; the procedural maps double as fine bump detail
-  const BUMP = { flow: 0.9, gran: 0.35, lvr: 2.4, lvB: 2.0, cmu: 1.6, hexP: 1.6, rock: 1.6, pallet: 1.6, plaster: 0.7, paver: 1.8, asphalt: 0.55, sand: 1.0, precast: 1.3, panel: 0.9, vpanel: 1.5, hpanel: 1.5, ribs: 1.6, seam: 1.8, louvre: 2.6, shutter: 2.0, ceil60: 0.7, tile: 2.6, grass: 1.0, vcoil: 1.4, groove: 1.4 };
+  const BUMP = { giallo: 0.35, slabG: 0.3, flow: 0.9, gran: 0.35, lvr: 2.4, lvB: 2.0, cmu: 1.6, hexP: 1.6, rock: 1.6, pallet: 1.6, plaster: 0.7, paver: 1.8, asphalt: 0.55, sand: 1.0, precast: 1.3, panel: 0.9, vpanel: 1.5, hpanel: 1.5, ribs: 1.6, seam: 1.8, louvre: 2.6, shutter: 2.0, ceil60: 0.7, tile: 2.6, grass: 1.0, vcoil: 1.4, groove: 1.4 };
   const M = (color, tk, tile, extra, phong) => {
     const k = [color, tk, tile, JSON.stringify(extra || {}), phong].join('|'); if (MC[k]) return MC[k];
     const ex = Object.assign({}, extra || {}), sh = ex.shininess, mt = ex.metal, rg = ex.rough; ['shininess', 'specular', 'metal', 'rough'].forEach(q => delete ex[q]);
@@ -101,9 +104,12 @@ export function buildSite(THREE) {
     return (MC[k] = new THREE.MeshStandardMaterial(p));
   };
   const stdM = p => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.82, metalness: 0 }, p));
+  // pictures made from the site photos (folder tx): a plain colour is used until they arrive
+  const TXB = new URL('./tx/', import.meta.url).href, TXL = new THREE.TextureLoader();
+  const photoTex = (name, set, linear) => TXL.load(TXB + name + '?v=1', t => { t.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; set(t); if (out.onTex) out.onTex(); });
   const C = {
     plaster: M('#E4DCCB', 'plaster', 3), base: M('#B3A68E', 'plaster', 2), brown: M('#8F4E36', 'plaster', 3), clad: M('#E3E6E1', 'vpanel', [1.0, 1]),
-    facade: M('#F0F1F3', 'vpanel', [1.15, 1]), facadeDk: M('#D9CFBE', 'plaster', 3), roof: M('#D8D5CD', 'seam', [0.6, 0.6]),
+    facade: M('#F0F1F3', 'vpanel', [1.15, 1]), facadeS: M('#F1F3EC', 'fpanel', [1.15, 1], { rough: 0.55, emissive: new THREE.Color('#EEF1E8'), emissiveIntensity: 0.1 }), facadeDk: M('#D9CFBE', 'plaster', 3), roof: M('#D8D5CD', 'seam', [0.6, 0.6]),
     glass: M('#14263A', null, 0, { transparent: true, opacity: .9, shininess: 110, specular: new THREE.Color('#ffffff'), depthWrite: false }, true),
     glassDk: M('#2C4257', null, 0, { shininess: 80, specular: new THREE.Color('#9fb6cc') }, true),
     mull: M('#3A4049'), shutter: M('#A9B0B9', 'shutter', [1, 0.12]), louvre: M('#8C929B', 'louvre', [1, 0.18]), seal: M('#1F2328'),
@@ -114,17 +120,19 @@ export function buildSite(THREE) {
     win: M('#34557E', 'lattice', [0.45, 0.45]), wood: M('#6A4425'), steel: M('#8A9099', null, 0, { shininess: 60 }, true),
     util: M('#E2DACC', 'plaster', 3), utilBand: M('#CFC5B4', 'plaster', 3), trunk: M('#8A6A47'), palm: M('#4F7F3A'), tree: M('#5C8C3D'), shrub: M('#6F9E4A'),
     tank: M('#E9EBEE', null, 0, { shininess: 50 }, true), red: M('#C2332B'),
-    flow: M('#FFFFFF', 'flow', [1.5, 1.7321]), kerbG: M('#A6A49D', 'plaster', 1), kerbJ: M('#B0ADA5', 'kjoint', [0.5, 1]), curb: M('#FFFFFF', 'curb', [1, 1]), curbC: M('#FFFFFF', 'curb', [0.034, 1]), precast: M('#EEE8DC', 'precast', [3, 3]), marble: M('#E6E4E0', 'marble', [0.8, 0.8]), granite: M('#3A3533', null, 0, { shininess: 70 }, true),
+    flow: M('#FFFFFF', 'flow', [1.5, 1.7321]), kerbG: M('#A6A49D', 'plaster', 1), kerbW: M('#D2CFC6', 'plaster', 1), kerbJ: M('#B0ADA5', 'kjoint', [0.5, 1]), curb: M('#FFFFFF', 'curb', [1, 1]), curbC: M('#FFFFFF', 'curb', [0.034, 1]), precast: M('#EEE8DC', 'precast', [3, 3]), marble: M('#E6E4E0', 'marble', [0.8, 0.8]), granite: M('#3A3533', null, 0, { shininess: 70 }, true),
     steelB: M('#33578F'), doorB: M('#365A94'), louvreB: M('#F2F4F8', 'lvB', [0.5, 0.11], { rough: 0.55 }), shadeR: M('#E9DFC9', null, 0, { side: THREE.DoubleSide }), alum: M('#C7CCD2', null, 0, { shininess: 80 }, true),
     pipe: M('#D7DBE0', null, 0, { shininess: 30 }, true), dirt: M('#BFA987', 'sand', 5), membrane: M('#4B4F55', 'asphalt', 3), chill: M('#F1F3F5', 'vcoil', [1.1, 2.4]), chillDk: M('#8C949C'),
     trussB: M('#33578F', 'truss', [4, 1], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), meshB: M('#2D55A8', 'mesh', [0.12, 0.12], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
     meshS: M('#8E949C', 'mesh', [0.12, 0.12], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), wallP: M('#ECE7DE', 'panel', [2.5, 1.2]), green: M('#1F8A3E'), plastic: M('#ECEDE8', 'shutter', [1, 0.25]),
     razor: M('#7E848C', 'coil', [1.4, 1.3], { transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), gridB: M('#2A4C9E', 'grid', [0.3, 0.3], { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
     glassDoor: M('#2A4163', null, 0, { transparent: true, opacity: 0.86, shininess: 110, specular: new THREE.Color('#ffffff'), depthWrite: false }, true),
-    pinkD: M('#D67F8A'), pinkF: M('#BC6D77'), graniteL: M('#9E9893', 'plaster', 2, { shininess: 60 }, true),
+    pinkD: M('#E29492'), pinkF: M('#CB807F'), graniteL: M('#9E9893', 'plaster', 2, { shininess: 60 }, true),
     lamp: M('#FFF7D6', null, 0, { emissive: new THREE.Color('#FFE9A8'), emissiveIntensity: 0.6 }), pole: M('#9AA1A9', null, 0, { shininess: 60 }, true),
   };
 
+  const RK = { value: null }; { const t0 = new THREE.DataTexture(new Uint8Array([92, 92, 92, 255]), 1, 1); t0.needsUpdate = true; RK.value = t0; photoTex('rock.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; RK.value = t; }); }
+  [[C.sand, 0.34, 0.42, '#A0967F'], [C.dirt, 0.4, 0.42, '#938972']].forEach(q => { const m = q[0]; m.map = null; m.bumpMap = null; m.color.set(q[3]); m.onBeforeCompile = p => { p.uniforms.rk = RK; p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWg;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWg = (modelMatrix * vec4(transformed, 1.)).xz;'); p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rk; varying vec2 vWg;').replace('#include <color_fragment>', '#include <color_fragment>\nmat2 rt = mat2(.82, .57, -.57, .82); diffuseColor.rgb *= mix(vec3(1.), (texture2D(rk, vWg / 6.1).rgb + texture2D(rk, rt * vWg.yx / 4.3).rgb + texture2D(rk, rt * rt * vWg / 2.7).rgb) * 0.927, ' + q[1].toFixed(2) + ') * mix(vec3(1.), texture2D(rk, rt * vWg / 97.).rgb * 2.78, ' + q[2].toFixed(2) + ');'); }; });
   Object.assign(C.glass, { roughness: 0.04, metalness: 0.55 }); Object.assign(C.glassDk, { roughness: 0.06, metalness: 0.5 }); Object.assign(C.glassDoor, { roughness: 0.05, metalness: 0.12 });
   Object.assign(C.steel, { roughness: 0.42, metalness: 0.7 }); Object.assign(C.alum, { roughness: 0.3, metalness: 0.82 }); Object.assign(C.pole, { roughness: 0.48, metalness: 0.62 });
   Object.assign(C.pipe, { roughness: 0.42, metalness: 0.3 }); Object.assign(C.tank, { roughness: 0.32, metalness: 0.08 }); Object.assign(C.gold, { roughness: 0.28, metalness: 1.0 });
@@ -152,14 +160,13 @@ export function buildSite(THREE) {
   const rectXW = (x0, x1, y0, y1) => { XW((x0 + x1) / 2, y0, x1 - x0, 0); XW((x0 + x1) / 2, y1, x1 - x0, 0); XW(x0, (y0 + y1) / 2, y1 - y0, 90); XW(x1, (y0 + y1) / 2, y1 - y0, 90); };
   const ceilRect = (x0, x1, y0, y1, h) => out.ceil.push({ x0, x1, y0, y1, h });
   const label = (txt, sx, sy, h, w) => {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
-    g.font = "bold 56px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const tw = Math.min(500, g.measureText(txt).width + 50); g.fillStyle = 'rgba(17,24,39,.78)';
-    const x0 = 256 - tw / 2; g.beginPath(); g.roundRect ? g.roundRect(x0, 18, tw, 92, 46) : g.rect(x0, 18, tw, 92); g.fill();
-    g.fillStyle = '#fff'; g.direction = 'rtl'; g.fillText(txt, 256, 66);
+    const c = document.createElement('canvas'), g = c.getContext('2d'), FN = "bold 56px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.font = FN; const tw = g.measureText(txt).width + 50, CW = Math.max(512, Math.ceil(tw + 12)); c.width = CW; c.height = 128;
+    g.font = FN; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(17,24,39,.78)';
+    const x0 = CW / 2 - tw / 2; g.beginPath(); g.roundRect ? g.roundRect(x0, 18, tw, 92, 46) : g.rect(x0, 18, tw, 92); g.fill();
+    g.fillStyle = '#fff'; g.direction = 'rtl'; g.fillText(txt, CW / 2, 66);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.renderOrder = 10;
-    s.scale.set(0.17, 0.0425, 1); s.position.set(X(sx), h, Z(sy)); out.labels.add(s);
+    s.scale.set(0.17 * CW / 512, 0.0425, 1); s.position.set(X(sx), h, Z(sy)); out.labels.add(s);
   };
 
   // a box between two 3D points (site x, site y, height): stringers, handrails, braces, pipes
@@ -211,9 +218,9 @@ export function buildSite(THREE) {
   F(g0, BND, GR, C.asphalt);
   // unpaved strips: west strip + north verge, and the gas-tank yard in the south-east corner
   const verge = [[-0.6, -16.3], [157.5, -24.2], [156.4, -5.7], [141.3, -5.7], [139.2, -9.5], [135, -13.2], [130, -14.6], [18, -14.6], [13.0, -13.2], [10.6, -10.3], [9.6, -6], [9.6, yS(9.6) - 0.3], [-0.6, yS(-0.6)]];
-  F(g0, verge, GR + 0.012, C.dirt); kerbPath(g0, verge.slice(2, 11).reverse(), false);
+  F(g0, verge, GR + 0.012, C.dirt); { const vk = verge.slice(2, 11).reverse(); let vo = 0; for (let i = 0; i < vk.length - 1; i++) { kerb(g0, vk[i], vk[i + 1], 0.24, 0.2, vo, C.kerbW); vo += Math.hypot(vk[i + 1][0] - vk[i][0], vk[i + 1][1] - vk[i][1]); } }
   // west road edge: narrow hex-paver strip between two plain flush kerbs (CCTV Wall 1 / Wall 4, site photos)
-  F(g0, [[8.4, -6], [9.7, -6], [9.7, yS(9.7) - 0.4], [8.4, yS(8.4) - 0.4]], GR + 0.07, C.flow); [8.4, 9.7].forEach(x => RB(g0, x, (yS(x) - 6.4) / 2, yS(x) + 5.6, 0.16, 90, GR, GR + 0.1, C.kerbG, { cast: false }));
+  F(g0, [[8.4, -6], [9.7, -6], [9.7, yS(9.7) - 0.4], [8.4, yS(8.4) - 0.4]], GR + 0.07, C.flow); [8.4, 9.7].forEach(x => RB(g0, x, (yS(x) - 6.4) / 2, yS(x) + 5.6, 0.16, 90, GR, GR + 0.1, x > 9 ? C.kerbW : C.kerbG, { cast: false }));
   // gas-tank yard: kerb line and hex-paver strip measured on the site photos (west kerb at x 139.7, chamfer to the main security room)
   const yardK = [[156.1, 159.5], [141.3, 159.5], [140.2, 160.1], [139.7, 161.4], [139.7, 192.7], [139.2, 193.9], [134.7, 198.4], [133.2, 199.2], [132.2, 199.4], [131.5, 200.1], [131.5, yS(131.5) - 0.12]];
   F(g0, yardK.concat([[156.1, yS(156.1) - 0.15]]), GR + 0.012, C.dirt);
@@ -222,14 +229,14 @@ export function buildSite(THREE) {
   F(g0, [[20.8, 13.6], [21.6, 12.8], [26.75, 12.8], [26.75, 124.8], [25.6, 126.3], [22.2, 126.3], [20.8, 124.9]], GR + 0.15, M('#9F735C', 'hexP', [0.9, 0.78])); kerbPath(g0, [[26.75, 12.8], [21.6, 12.8], [20.8, 13.6], [20.8, 124.9], [22.2, 126.3], [25.6, 126.3], [26.75, 124.8]], false);   // kerb of the west walkway 6 m off the wall (photos: the platform slab and the AHU pads stand inside it)
   F(g0, [[112.75, 13], [115.2, 13], [115.2, 122.6], [116.4, 124], [116.4, 125.6], [115.9, 126.1], [112.35, 126.1], [112.35, 123.3], [112.75, 123.3]], GR + 0.15, C.flow); kerbPath(g0, [[115.2, 122.6], [116.4, 124], [116.4, 125.6], [115.9, 126.1], [112.35, 126.1]], false);
   // yellow / black kerbs around the walkways (as on the CCTV views)
-  kerb(g0, [112.75, 13], [115.2, 13]); { const gaps = [[15.15, 17.35], [22.65, 24.9], [76.9, 80.55], [88.1, 91.75], [95.3, 98.9], [106.15, 109.8], [111.45, 115.1]]; let ys = 13; gaps.forEach(g => { kerb(g0, [115.2, ys], [115.2, g[0]]); ys = g[1]; }); kerb(g0, [115.2, ys], [115.2, 122.6]); }
+  { const gaps = [[15.15, 17.35], [22.65, 24.9], [76.9, 80.55], [88.1, 91.75], [95.3, 98.9], [106.15, 109.8], [111.45, 115.1]]; let ys = 13; gaps.forEach(g => { kerb(g0, [115.2, ys], [115.2, g[0]]); ys = g[1]; }); kerb(g0, [115.2, ys], [115.2, 122.6]); }
   // building floor (finished floor level)
   F(g0, [[27.2, 15.45], [112.3, 15.45], [112.3, 109.5], [27.2, 109.5]], 0.01, M('#E3E6EA'));
   F(g0, [[27.2, 109.5], [112.3, 109.5], [112.3, 122.75], [27.2, 122.75]], 0.012, M('#EEF1F6'));
   /* FRONT TERRACE AS BUILT (aerial video fitted to the façade, 2.8 px rms; symmetric about x = 70.1): strip at floor level behind a black
      granite wall, two hex-tiled wings at kerb level with the stepped octagons, two ramps between black walls, five curved steps, zig-zag foot */
-  { const P = out.site, AX = 70.1, W0 = GR + 0.15, bt = bagger(), blk = M('#26272B', 'panel', [0.6, 0.6], { rough: 0.22 }), hexT = M('#FFFFFF', 'hexT', [0.75, 0.75]), stp = M('#BA9C82', 'paver', [1.2, 1.2]),
-      redT = M('#975F59', 'paver', [1.2, 1.2]), beiT = M('#CDB792', 'paver', [1.2, 1.2]), nos = M('#40302A');
+  { const P = out.site, AX = 70.1, W0 = GR + 0.15, bt = bagger(), blk = M('#26272B', 'panel', [0.6, 0.6], { rough: 0.22 }), hexT = M('#FFFFFF', 'hexT', [0.75, 0.75]), stp = M('#D3C5B0', 'slabG', [1.2, 1.2], { rough: 0.5 }), ris = M('#FFFFFF', 'giallo', [1.1, 1.1], { rough: 0.5 }), rmp = M('#AFA296', 'paver', [0.8, 0.8], { rough: 0.85 }),
+      redT = M('#85605A', 'paver', [1.2, 1.2]), beiT = M('#CDB792', 'paver', [1.2, 1.2]), ylw = M('#C7A04C', 'plaster', 1.5);
     const pr = (pts, h0, h1, mat) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(X(p[0]), -Z(p[1])))), { depth: h1 - h0, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, h0, 0); return bt.add(g, mat); };
     // wall panel from a to b with a top that slopes from ha to hb
     const slab = (a, b, th, ha, hb, mat) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), g = new THREE.ExtrudeGeometry(new THREE.Shape([[0, GR], [L, GR], [L, hb], [0, ha]].map(p => new THREE.Vector2(p[0], p[1]))), { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); g.rotateY(-Math.atan2(dy, dx)); g.translate(X(a[0]), 0, Z(a[1])); return bt.add(g, mat); };
@@ -245,24 +252,32 @@ export function buildSite(THREE) {
     both(wing, p => pr(p, GR, W0, hexT)); both(wing.slice(1, 10), p => kerbPath(P, p, false, 0.24, 0.2));
     both([[64.1, 125.4, 0.07], [64.3, 128.0, 0.07], [61.7, 132.4, -0.34], [61.7, 135.7, -0.6]], p => wallP(p, 0.32, blk));
     both([[65.9, 130.3, 0.07], [64.4, 133.1, -0.34], [64.1, 135.7, -0.6]], p => wallP(p, 0.32, blk));
-    both([[64.3, 128.0, 0.0], [65.9, 130.3, 0.0], [64.4, 133.1, -0.52], [61.7, 132.4, -0.52]], p => surf(p, stp)); both([[61.7, 132.4, -0.52], [64.4, 133.1, -0.52], [64.1, 135.9, GR + 0.02], [61.7, 135.9, GR + 0.02]], p => surf(p, stp));
+    both([[64.3, 128.0, 0.0], [65.9, 130.3, 0.0], [64.4, 133.1, -0.52], [61.7, 132.4, -0.52]], p => surf(p, rmp)); both([[61.7, 132.4, -0.52], [64.4, 133.1, -0.52], [64.1, 135.9, GR + 0.02], [61.7, 135.9, GR + 0.02]], p => surf(p, rmp));
     // landing, five curved steps with dark nosings
     const cY = 125.2, R = [7.0, 7.45, 7.9, 8.3, 8.75], A0 = 52 * Math.PI / 180, A1 = 128 * Math.PI / 180, arc = (r, a, b, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; o.push([AX + r * Math.cos(t), cY + r * Math.sin(t)]); } return o; };
-    pr([[64.1, 125.3], [64.3, 128.0], [65.9, 130.3]].concat(arc(R[0], A1, A0, 40), [[74.3, 130.3], [75.9, 128.0], [76.1, 125.3]]), GR, 0.0, stp);
-    for (let k = 0; k < 4; k++) pr(arc(R[k + 1], A1, A0, 40).concat(arc(R[k], A0, A1, 40)), GR, -0.15 * (k + 1), stp);
-    R.forEach((r, k) => pr(arc(r + 0.012, A1, A0, 40).concat(arc(r - 0.06, A0, A1, 40)), -0.15 * k - 0.035, -0.15 * k + 0.006, nos));
+    pr([[64.1, 125.3], [64.3, 128.0], [65.9, 130.3]].concat(arc(R[0], A1, A0, 40), [[74.3, 130.3], [75.9, 128.0], [76.1, 125.3]]), GR, -0.03, ris); pr([[64.1, 125.3], [64.3, 128.0], [65.9, 130.3]].concat(arc(R[0] + 0.02, A1, A0, 40), [[74.3, 130.3], [75.9, 128.0], [76.1, 125.3]]), -0.03, 0.0, stp);
+    for (let k = 0; k < 4; k++) pr(arc(R[k + 1], A1, A0, 40).concat(arc(R[k], A0, A1, 40)), GR, -0.15 * (k + 1) - 0.03, ris);
+    R.forEach((r, k) => k && pr(arc(r + 0.02, A1, A0, 40).concat(arc(R[k - 1] - 0.01, A0, A1, 40)), -0.15 * k - 0.03, -0.15 * k, stp));
+    { const ln = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * 0.05, ny = (b[0] - a[0]) / L * 0.05; F(P, [[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]], GR + 0.014, ylw); };
+      [67.27, 70.1, 72.93].forEach(x => { ln([x - 0.98, 135.28], [x, 136.62]); ln([x, 136.62], [x + 0.98, 135.28]); }); both([[52.0, 133.9], [54.2, 137.78], [58.9, 138.0], [60.6, 136.3]], p => { for (let i = 0; i < 3; i++) ln(p[i], p[i + 1]); }); }
     // zig-zag foot (hex tiles, kerb on the road edge)
     const zz = [[64.1, 135.6], [65.86, 134.2], [67.27, 136.1], [68.69, 134.2], [70.1, 136.1], [71.5, 134.2], [72.93, 136.1], [74.34, 134.2], [76.1, 135.6]];
     pr(zz.concat(arc(R[4], A0, A1, 40)), GR, W0, hexT); kerbPath(P, zz, false, 0.24, 0.2);
     // stepped octagons: black granite rims, red / beige / red fields, flagpoles
-    const oct = (c, r, h0, h1, mat) => { const g = new THREE.CylinderGeometry(r, r, h1 - h0, 8); g.rotateY(Math.PI / 8); g.translate(X(c[0]), (h0 + h1) / 2, Z(c[1])); bt.add(g, mat); };
+    const oct = (c, r, h0, h1, mat) => { const p = []; for (let k = 0; k < 8; k++) { const t = (22.5 + 45 * k) * Math.PI / 180; p.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); } pr(p, h0, h1, mat); };
     [[[49.55, 129.4], 7.05], [[57.1, 133.7], 4.9]].forEach(q => both([q[0]], cs => { const c = cs[0]; [[3.8, 0.4, redT], [2.6, 0.62, beiT], [1.45, 0.85, redT]].forEach(t => { oct(c, t[0], GR, GR + t[1], blk); oct(c, t[0] - 0.26, GR + t[1] - 0.05, GR + t[1] + 0.012, t[2]); });
       bt.cyl([c[0], c[1], GR + 0.85], [c[0], c[1], GR + q[1]], 0.06, C.pole, 10, 0.03); bt.cyl([c[0], c[1], GR + 0.85], [c[0], c[1], GR + 0.9], 0.2, C.pole, 14); bt.cyl([c[0], c[1], GR + q[1]], [c[0], c[1], GR + q[1] + 0.07], 0.05, C.pole, 10); }));
-    // stairs at both ends of the strip
-    [[41.25, 43.25], [96.95, 98.95]].forEach(s => { for (let k = 1; k <= 5; k++) bt.box(s[0], s[1], 125.3 + (k - 1) * 0.4, 125.3 + k * 0.4, GR, -0.15 * k, stp); for (let k = 0; k < 6; k++) bt.box(s[0], s[1], 125.3 + k * 0.4 - 0.05, 125.3 + k * 0.4 + 0.01, -0.15 * k - 0.035, -0.15 * k + 0.006, nos); });
-    wallP([[99.12, 123.3, 0.35], [99.12, 125.3, 0.3], [98.95, 127.4, -0.5]], 0.26, blk); wallP([[96.8, 125.3, 0.07], [96.8, 127.4, -0.5]], 0.24, blk); wallP([[41.1, 123.3, 0.07], [41.1, 125.3, 0.07], [41.1, 127.4, -0.55]], 0.26, stp); wallP([[43.4, 125.3, 0.07], [43.4, 127.4, -0.5]], 0.24, blk);
-    // dispatch apron: light concrete slab, higher than the road on its west side (black granite edge), flush on the east side
-    bt.add(extEW([[27.4, GR], [40.6, GR], [40.6, GR + 0.03], [27.4, GR + 0.4]], 123.3, 142.0), M('#A8A69F', 'plaster', 4)); bt.box(27.26, 27.4, 123.3, 142.1, GR, GR + 0.43, blk); slab([27.3, 142.05], [40.6, 142.05], 0.1, GR + 0.41, GR + 0.04, blk);
+    // stairs at both ends of the strip: five granite steps between rectangular walls (black outside, mottled granite inside)
+    [[41.1, 43.2], [96.95, 98.95]].forEach(s => { for (let k = 1; k <= 5; k++) bt.box(s[0], s[1], 125.3 + (k - 1) * 0.4, 125.3 + k * 0.4, GR, -0.15 * k - 0.03, ris); for (let k = 0; k < 6; k++) bt.box(s[0], s[1], 125.3 + (k - 1) * 0.4, 125.3 + k * 0.4 + 0.02, -0.15 * k - 0.03, -0.15 * k, stp);
+      [[s[0] - 0.24, s[0], 1], [s[1], s[1] + 0.24, -1]].forEach(w => { bt.box(w[0], w[1], 125.3, 127.45, GR, 0.05, blk); bt.box(w[0] - 0.01, w[1] + 0.01, 125.3, 127.47, 0.05, 0.075, stp); const f = w[2] > 0 ? w[1] : w[0]; bt.box(f - 0.012, f + 0.012, 125.3, 127.3, GR, 0.05, ris); }); });
+    bt.box(98.95, 99.2, 123.3, 125.3, GR, 0.05, blk); bt.box(98.94, 99.21, 123.3, 125.32, 0.05, 0.075, stp); pr([[40.15, 123.2], [41.25, 123.2], [41.25, 125.3], [40.15, 125.3]], GR, 0.0, stp); bt.box(40.0, 40.2, 123.3, 125.5, GR, 0.07, blk); bt.box(40.0, 40.9, 125.3, 125.5, GR, 0.07, blk);
+    // dispatch apron: light concrete, higher than the road along its west side (black granite wall), flush with the road at the south and east edges
+    { const x0a = 27.4, x1a = 40.5, y0a = 123.3, y1a = 143.1, nx = 6, ny = 12, P_ = [], U_ = [], I_ = [], hA = (x, y) => { const u = (x - x0a) / (x1a - x0a), v = Math.max(0, Math.min(1, (y - 134) / (y1a - 134))); return 0.36 * (1 - u) * (1 - v * v * (3 - 2 * v)); };
+      for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = x0a + (x1a - x0a) * i / nx, y = y0a + (y1a - y0a) * j / ny; P_.push(X(x), GR + 0.018 + hA(x, y), Z(y)); U_.push(X(x), -Z(y)); }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; I_.push(a, b, a + 1, a + 1, b, b + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P_, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U_, 2)); g.setIndex(I_); g.computeVertexNormals(); bt.add(g, M('#A5A49E', 'plaster', 4));
+      F(P, [[27.2, 143.1], [40.9, 143.1], [40.9, 143.5], [27.2, 143.5]], GR + 0.016, M('#8A8882', 'plaster', 2)); F(P, [[40.5, 126.5], [40.8, 126.5], [40.8, 143.1], [40.5, 143.1]], GR + 0.016, M('#8A8882', 'plaster', 2));
+      for (let j = 0; j < ny; j++) { const ya = y0a + (y1a - y0a) * j / ny, yb = y0a + (y1a - y0a) * (j + 1) / ny; slab([27.28, ya], [27.28, yb], 0.26, GR + 0.1 + hA(x0a, ya), GR + 0.1 + hA(x0a, yb), blk); } }
     bt.flush(P); }
   // mosque block: paving, kerbs, raised black-granite planters (no planting, as on the site photos)
   C.flow && F(g0, [[37.9, 153.6], [90.2, 153.6], [91.6, 154.4], [92.4, 156], [92.4, 175.8], [38.9, 175.8], [37.9, 174.8]], GR + 0.15, C.flow); kerbPath(g0, [[44.4, 175.8], [92.4, 175.8]], false); kerbPath(g0, [[94.0, 153.6], [90.2, 153.6], [44.4, 153.6]], false);
@@ -322,7 +337,7 @@ export function buildSite(THREE) {
   const carB = extEW([[62 - 2.28, 0.3], [62 + 2.28, 0.3], [62 + 2.32, 0.62], [62 + 2.05, 0.86], [62 + 1.05, 0.97], [62 - 1.75, 1.0], [62 - 2.24, 0.93], [62 - 2.33, 0.6]], 108.5 - 0.89, 108.5 + 0.89), carG = extEW([[62 - 1.95, 0.97], [62 + 1.1, 0.95], [62 + 0.35, 1.42], [62 - 1.35, 1.44]], 108.5 - 0.74, 108.5 + 0.74), carR = extEW([[62 - 1.42, 1.42], [62 + 0.42, 1.4], [62 + 0.3, 1.47], [62 - 1.25, 1.49]], 108.5 - 0.72, 108.5 + 0.72);
   const carW = mergeG([[-1.42, -0.8], [-1.42, 0.8], [1.42, -0.8], [1.42, 0.8]].map(w => { const g = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 18); g.rotateX(Math.PI / 2); g.translate(w[0], 0.33, w[1]); return g; })), carH = mergeG([[-1.42, -0.92], [-1.42, 0.92], [1.42, -0.92], [1.42, 0.92]].map(w => { const g = new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14); g.rotateX(Math.PI / 2); g.translate(w[0], 0.33, w[1]); return g; }));
   const car = (sx, sy, ang, ci) => { const g = new THREE.Group(), col = M(carCols[ci % carCols.length], null, 0, { rough: 0.28, metal: 0.25 }); [[carB, col], [carR, col], [carG, C.glassDk], [carW, C.seal], [carH, C.alum]].forEach(q => { const m = new THREE.Mesh(q[0], q[1]); m.castShadow = true; m.receiveShadow = true; g.add(m); }); g.position.set(X(sx), GR, Z(sy)); g.rotation.y = -ang * Math.PI / 180; out.site.add(g); return g; };
-  [[41.4, 158.6, 0], [41.2, 163.6, 0], [41.4, 171.0, 0], [28.9, 189.9, 0], [39.1, 187.3, 0], [34.6, 129.6, 2], [38.4, 131.6, 0], [41.4, 135.0, 3], [135.3, 197.0, -6]].forEach((c, i) => { const m = car(c[0], c[1], c[2], i); if (i < 3) m.position.y = GR + 0.155; });
+  [[41.4, 158.6, 0], [41.2, 163.6, 0], [41.4, 171.0, 0], [28.9, 189.9, 0], [39.1, 187.3, 0], [38.9, 129.8, -90, 7], [43.3, 129.9, -90, 2], [24.5, 133.4, 180, 0], [24.4, 136.7, 0, 2], [135.3, 197.0, -6, 0]].forEach((c, i) => { const m = car(c[0], c[1], c[2], c[3] != null ? c[3] : i); if (i < 3) m.position.y = GR + 0.155; });
 
   /* ================= MAIN FACTORY BUILDING ================= */
   const S = out.shell, x0 = 26.75, x1 = 112.75, y0 = 15.0, y1 = 123.2, t = 0.45, xr = (x0 + x1) / 2, He = 8.2, Hr = 10.3, Hc = 4.0, FFZ = 4.1;
@@ -358,7 +373,8 @@ export function buildSite(THREE) {
   ceilRect(x0, x1, y0, y1, He - 0.3);
   XW(xr, 123.22, x1 - x0, 0); out.xw[out.xw.length - 1][3] = 10; XW(xr, 15.22, x1 - x0, 0); XW(26.97, (y0 + y1) / 2, y1 - y0, 90); XW(112.52, (y0 + y1) / 2, y1 - y0, 90); out.xw.slice(-3).forEach(w => w[3] = 5);
   // north dock doors, seals, canopy, stairs, personnel doors
-  B(S, 28.0, 45.2, 5.0, y0 - 0.6, GR, GR + 0.025, M('#B9B4AA', 'plaster', 4), { cast: false });
+  F(out.ground, [[43.9, 14.9], [43.9, 5.0], [42.6, 0.6], [32, 0.5], [10.2, 2.0], [21.2, 12.6], [21.6, 12.8], [26.75, 12.8], [26.75, 14.9]], GR + 0.014, M('#AEACA5', 'plaster', 4)); kerbPath(out.ground, [[44.05, 13.9], [44.05, 5.0]], false);
+  F(out.ground, [[45.2, 15], [45.2, 8.7], [46.0, 7.9], [113.4, 7.9], [115.2, 9.7], [115.2, 13], [112.75, 13], [112.75, 15]], GR + 0.15, M('#9F735C', 'hexP', [0.9, 0.78])); kerbPath(out.ground, [[45.2, 14.8], [45.2, 8.7], [46.0, 7.9], [113.4, 7.9], [115.2, 9.7], [115.2, 13]], false);
   const shN = M('#3A629C', 'shutter', [1, 0.12]);   // NW dock end (site photos), from the corner: pink door + steel steps, roller shutter, 2 levellers
   { const fab = M('#2A2D31', 'shutter', [1, 0.35], { rough: 0.9 }); [36.8, 42.1].forEach(cx => { B(S, cx - 1.3, cx + 1.3, y0 - 0.04, y0 - 0.01, 0, 3.0, shN, { cast: false });
     [-1, 1].forEach(sg => { B(S, Math.min(cx + sg * 1.3, cx + sg * 1.75), Math.max(cx + sg * 1.3, cx + sg * 1.75), y0 - 0.62, y0, -0.05, 3.25, fab); B(S, Math.min(cx + sg * 1.12, cx + sg * 1.3), Math.max(cx + sg * 1.12, cx + sg * 1.3), y0 - 0.64, y0 - 0.6, 0.15, 3.0, fab); });
@@ -377,8 +393,8 @@ export function buildSite(THREE) {
     [GR + 0.25, GR + 1.55, GR + 2.6, hT - 0.05].forEach(h => [ya, yb].forEach(y => P.push([(fa + fb) / 2, y, fb - fa, 0.08, h - 0.05, h + 0.05]))); IB(S, gs, P);
     for (let k = 0; k < nb; k++) { const x = fa + (fb - fa) * k / nb, x2 = fa + (fb - fa) * (k + 1) / nb; (k % 2 ? [[GR + 1.55, hT - 0.05]] : [[GR + 0.25, GR + 1.55], [GR + 2.6, hT - 0.05]]).forEach(z => { beam(S, [x, ya, z[0]], [x2, ya, z[1]], 0.06, 0.06, gs); beam(S, [x2, ya, z[0]], [x, ya, z[1]], 0.06, 0.06, gs); }); }
     pipeX(S, fa + 2.4, fb - 2.4, (ya + yb) / 2, GR + 2.1, 0.17, C.alum); }
-  { const pal = []; [[44.6, 12.3, 1.5], [45.9, 12.4, 1.8], [47.2, 12.3, 1.9], [48.5, 12.4, 1.7], [49.8, 12.3, 1.6], [51.1, 12.4, 1.2], [45.9, 11.2, 0.9], [49.8, 11.2, 0.7]].forEach(q => pal.push([q[0], q[1], 1.2, 1.0, GR, GR + q[2]]));
-    IB(S, M('#2A2E33', 'pallet', [1.2, 0.15]), pal); IB(S, M('#3A629C', 'pallet', [1.2, 0.15]), [[56.2, 12.6, 1.2, 1.0, GR, GR + 1.3], [55.4, 12.2, 0.9, 1.0, GR, GR + 1.0]]); IB(S, M('#E9EAE6', 'pallet', [1.2, 0.12]), [[47.8, 11.0, 1.2, 1.0, GR, GR + 0.6], [49.1, 11.0, 1.2, 1.0, GR, GR + 0.6], [57.7, 12.6, 1.2, 1.0, GR, GR + 1.6]]); }
+  { const pal = []; [[46.9, 6.9, 1.2], [48.2, 6.9, 1.7], [49.5, 7.0, 1.95], [50.8, 6.9, 1.8], [52.1, 7.0, 1.65], [53.4, 6.9, 1.4], [54.7, 6.9, 0.9], [48.2, 5.8, 1.0], [53.4, 5.8, 0.7]].forEach(q => pal.push([q[0], q[1], 1.2, 1.0, GR, GR + q[2]]));
+    IB(S, M('#2A2E33', 'pallet', [1.2, 0.15]), pal); IB(S, M('#3A629C', 'pallet', [1.2, 0.15]), [[59.0, 6.5, 1.2, 1.0, GR, GR + 1.3], [60.1, 6.3, 0.9, 1.0, GR, GR + 1.0]]); IB(S, M('#E9EAE6', 'pallet', [1.2, 0.12]), [[50.1, 5.7, 1.2, 1.0, GR, GR + 0.7], [51.5, 5.7, 1.2, 1.0, GR, GR + 0.7], [57.3, 6.8, 1.2, 1.0, GR, GR + 1.7]]); }
   // north yard: shade structure (8 columns) and the AHU pad behind the factory with AHU-09 / AHU-10
   { const rb = M('#7A5238'), cs = new THREE.Mesh(boxG(16.3, 0.05, 3.9), M('#C9CDD1', 'seam', [0.6, 0.6])); cs.position.set(X(82.25), GR + 5.0, Z(13.2)); cs.rotation.x = -0.09; put(S, cs);
     B(S, 74.1, 90.4, 11.33, 11.47, GR + 4.66, GR + 4.84, rb); const po = []; for (let k = 0; k <= 8; k++) { const x = 74.25 + k * 2.0; po.push([x, 11.55, 0.07, 0.07, GR + 2.75, GR + 4.7]); po.push([x, 14.75, 0.07, 0.07, GR + 2.75, GR + 5.3]); } IB(S, rb, po); }
@@ -388,7 +404,6 @@ export function buildSite(THREE) {
     const un = []; for (let x = 75.2; x < 89.8; x += 1.7) un.push([x, 12.9, 1.2, 1.0, GR + 2.75, GR + 3.85]); IB(S, dk, un);
     { const ld = []; for (let z = GR + 0.3; z < GR + 2.9; z += 0.3) ld.push([74.6, 11.32, 0.45, 0.03, z, z + 0.03]); ld.push([74.38, 11.32, 0.04, 0.04, GR, GR + 3.6], [74.82, 11.32, 0.04, 0.04, GR, GR + 3.6]); IB(S, C.steel, ld, false); }
   }
-  B(S, 74.0, 91.2, 9.25, 9.45, GR, GR + 0.25, C.concrete, { cast: false }); B(S, 73.9, 74.1, 9.25, y0, GR, GR + 0.25, C.concrete, { cast: false });
   out.equip = []; out.mounts = [];
   // fire-alarm hardware on the outdoor AHUs (NFPA 72 / 90A practice): duct smoke detector housing on the supply duct with its sampling
   // tube across the duct, conduit back to a red weatherproof interface-module box fixed next to the AHU control panel (within 0.9 m)
@@ -401,7 +416,7 @@ export function buildSite(THREE) {
   const LIFT = 3.2, AG = new THREE.Group(); AG.position.y = LIFT; S.add(AG);
   { const pc = C.plaster, DT = GR + 0.3 + LIFT, fan = M('#D8CDB5');
     B(S, 91.0, 96.4, 9.3, y0, DT - 0.3, DT, pc, { occ: 1 }); B(S, 91.0, 96.4, 9.3, 9.75, DT - 0.8, DT - 0.3, pc);
-    [[91.0, 91.5], [95.9, 96.4]].forEach(c => B(S, c[0], c[1], 9.3, 9.8, GR, DT - 0.3, pc, { occ: 1 }));
+    [[91.0, 91.5], [95.9, 96.4]].forEach(c => B(S, c[0], c[1], 9.3, 9.8, GR, DT - 0.3, pc, { occ: 1 })); B(S, 90.6, 96.0, 9.32, 9.52, GR, GR + 2.35, pc, { occ: 1 }); B(S, 96.0, 98.0, 9.32, 9.52, GR, GR + 1.3, pc); B(S, 97.8, 98.0, 9.5, y0, GR, GR + 1.3, pc); B(S, 90.4, 90.6, 9.32, 11.6, GR, GR + 2.6, pc, { occ: 1 });
     const fh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.4, 24), fan); fh.rotation.z = Math.PI / 2; fh.position.set(X(93.7), GR + 1.25, Z(12.2)); put(S, fh);
     B(S, 92.6, 94.8, 13.0, y0, GR + 0.3, GR + 2.0, fan); B(S, 91.6, 95.8, 9.9, 14.8, GR + 0.3, GR + 0.4, C.concrete, { cast: false }); }
   const ahuM = M('#E9ECF0', 'ribs', [1.15, 1.15]), ahuD = M('#D3D8DE');
@@ -510,77 +525,75 @@ export function buildSite(THREE) {
 
   // ---- south (main) façade: openings placed from the south elevation (arch2), checked one by one against IMG_2781–2784 and the drive-by video ----
   const fy = y1, fd = 0.5, bA = 7.8, bB = 8.5, tpB = x => 8.65 + Math.min(x - 27.0, 112.5 - x) * 0.0479;   // band levels solved on the front photos: the top follows the roof slope, the underside is level (lower on the two end blocks)
-  const bf = bagger(), acpJ = M('#C9CAC6', 'vpanel', [1.35, 1], { metal: 0.22, rough: 0.42 }), acpH = M('#C2C4C1', 'hpanel', [1, 1.05], { metal: 0.22, rough: 0.42 }), brz = M('#8C715A', 'hpanel', [1, 1.05], { rough: 0.5 }), lipM = M('#D6D7D3', 'vpanel', [1.35, 1], { metal: 0.22, rough: 0.4 }), dkS = M('#2A2C2F'),
-    mirF = M('#5583CF', null, 0, { metal: 0.96, rough: 0.05 }), mirG = M('#17233A', null, 0, { metal: 0.75, rough: 0.07 }), frN = M('#1B2B4C', null, 0, { metal: 0.3, rough: 0.45 }), lvF = M('#C9D0DA', 'lvB', [0.5, 0.1], { metal: 0.05, rough: 0.55 });
+  const bf = bagger(), acpJ = M('#C9CAC6', 'vpanel', [1.35, 1], { metal: 0.22, rough: 0.42 }), acpH = M('#C2C4C1', 'hpanel', [1, 1.05], { metal: 0.22, rough: 0.42 }), brz = M('#A3937F', 'hpanel', [1, 1.285], { rough: 0.55 }), lipM = M('#D6D7D3', 'vpanel', [1.35, 1], { metal: 0.22, rough: 0.4 }), dkS = M('#2A2C2F'),
+    mirF = M('#5583CF', null, 0, { metal: 0.96, rough: 0.05 }), mirG = M('#17233A', null, 0, { metal: 0.75, rough: 0.07 }), frN = M('#1B2B4C', null, 0, { metal: 0.3, rough: 0.45 }), lvF = M('#BDB3A3', 'lvB', [0.5, 0.1], { metal: 0.05, rough: 0.55 });
   // wall panel with real openings, windows and louvres set back 0.2 m
   const holed = (xa, xb, h0, h1, ya, yb, mat, holes) => { const s = poly([[xa, h0], [xb, h0], [xb, h1], [xa, h1]]); holes.forEach(o => { const p = new THREE.Path(); p.moveTo(X(o[0]), o[2]); p.lineTo(X(o[0]), o[3]); p.lineTo(X(o[1]), o[3]); p.lineTo(X(o[1]), o[2]); p.closePath(); s.holes.push(p); }); return EW(S, s, ya, yb, mat, { occ: 1 }); };
-  const winF = (a, b, h0, h1, gl, cols, rows) => { const yg = fy + fd - 0.2, t = 0.055, y2 = yg + 0.05; bf.box(a, b, yg - 0.02, yg, h0, h1, gl); [[a, b, h1 - t, h1], [a, b, h0, h0 + t], [a, a + t, h0, h1], [b - t, b, h0, h1]].forEach(r => bf.box(r[0], r[1], yg, y2, r[2], r[3], frN)); for (let k = 1; k < cols; k++) { const x = a + (b - a) * k / cols; bf.box(x - 0.028, x + 0.028, yg, y2, h0, h1, frN); } for (let k = 1; k < rows; k++) { const h = h0 + (h1 - h0) * k / rows; bf.box(a, b, yg, y2 - 0.005, h - 0.025, h + 0.025, frN); } bf.box(a - 0.02, b + 0.02, yg, fy + fd + 0.02, h0 - 0.025, h0 + 0.004, C.alum); };
+  const winF = (a, b, h0, h1, gl, cols, rows) => { const yg = fy + fd - 0.2, t = 0.055, y2 = yg + 0.05; bf.box(a, b, yg - 0.02, yg, h0, h1, gl); [[a, b, h1 - t, h1], [a, b, h0, h0 + t], [a, a + t, h0, h1], [b - t, b, h0, h1]].forEach(r => bf.box(r[0], r[1], yg, y2, r[2], r[3], frN)); for (let k = 1; k < cols; k++) { const x = a + (b - a) * k / cols; bf.box(x - 0.028, x + 0.028, yg, y2, h0, h1, frN); } for (let k = 1; k < rows; k++) { const h = h0 + (h1 - h0) * k / rows; bf.box(a, b, yg, y2 - 0.005, h - 0.025, h + 0.025, frN); } const yo = fy + fd + 0.012; [[a, b, h1 - 0.03, h1], [a, b, h0, h0 + 0.03], [a, a + 0.03, h0, h1], [b - 0.03, b, h0, h1]].forEach(r => bf.box(r[0], r[1], yg, yo, r[2], r[3], frN)); [[a - 0.05, b + 0.05, h1, h1 + 0.05], [a - 0.05, b + 0.05, h0 - 0.05, h0], [a - 0.05, a, h0, h1], [b, b + 0.05, h0, h1]].forEach(r => bf.box(r[0], r[1], fy + fd - 0.02, yo + 0.006, r[2], r[3], frN)); };
   const louF = (a, b, h0, h1, cols) => { const yg = fy + fd - 0.14; bf.box(a, b, yg - 0.03, yg, h0, h1, lvF); [[a, b, h1 - 0.06, h1], [a, b, h0, h0 + 0.06], [a, a + 0.06, h0, h1], [b - 0.06, b, h0, h1]].forEach(r => bf.box(r[0], r[1], yg, yg + 0.05, r[2], r[3], frN)); for (let k = 1; k < cols; k++) { const x = a + (b - a) * k / cols; bf.box(x - 0.03, x + 0.03, yg, yg + 0.045, h0, h1, frN); } };
-  const F1 = 5.06, F2 = 7.13, G1 = 0.75, G2 = 2.9, hF = o => [o[0], o[1], F1, F2], hG = o => [o[0], o[1], G1, G2];
-  const wA = [[43.22, 44.28]], wBn = [[46.54, 47.55], [53.10, 54.10], [56.47, 57.50]], wBw = [[48.80, 50.87]], wCn = [[81.30, 82.35], [86.33, 87.38], [88.70, 89.76], [91.20, 92.25], [93.35, 94.42]], wCw = [[83.32, 85.37]], gCn = [[88.70, 89.76], [91.20, 92.25], [93.35, 94.42]], wDn = [[95.42, 96.45]], wDw = [[99.99, 102.06], [104.47, 106.49], [109.14, 111.21]], lD = [[99.99, 102.06, 1.78, 2.86], [103.50, 107.50, 1.78, 2.86]], dD = [108.60, 111.62, -0.42, 3.5];
-  holed(27.8, 45.2, 3.9, bA, fy, fy + fd, C.facade, wA.map(hF)); holed(46.0, 59.3, 0, bB, fy, fy + fd, C.facade, wBn.concat(wBw).map(hF).concat(wBn.concat(wBw).map(hG)));
-  holed(80.4, 94.5, 0, bB, fy, fy + fd, C.facade, wCn.concat(wCw).map(hF).concat(gCn.map(hG), [[81.30, 87.40, G1, G2]])); holed(95.3, 112.0, -0.62, bA, fy, fy + fd, C.facade, wDn.concat(wDw).map(hF).concat(wDn.map(hG), lD, [dD]));
-  wA.concat(wBn, wCn, wDn).forEach(o => winF(o[0], o[1], F1, F2, mirF, 1, 2)); wBw.concat(wCw, wDw).forEach(o => winF(o[0], o[1], F1, F2, mirF, 2, 2)); wBn.concat(gCn, wDn).forEach(o => winF(o[0], o[1], G1, G2, mirG, 1, 2)); winF(48.80, 50.87, G1, G2, mirG, 2, 2); winF(81.30, 87.40, G1, G2, mirG, 6, 2); louF(99.99, 102.06, 1.78, 2.86, 2); louF(103.50, 107.50, 1.78, 2.86, 4);
-  [[46.0, 59.3], [80.4, 94.5]].forEach(r => bf.box(r[0], r[1], fy, fy + fd + 0.02, GR, 0.0, C.granite)); bf.box(95.3, 112.0, fy, fy + fd + 0.02, GR, -0.6, C.graniteL);
+  const F1 = 5.02, F2 = 7.17, G1 = 0.75, G2 = 2.9, hF = o => [o[0], o[1], F1, F2], hG = o => [o[0], o[1], G1, G2];
+  const wA = [[43.30, 44.40]], wBn = [[46.47, 47.55], [53.10, 54.10], [56.47, 57.50]], wBw = [[48.80, 50.87]], wCn = [[81.30, 82.35], [86.20, 87.29], [88.68, 89.76], [91.27, 92.34], [93.35, 94.42]], wCw = [[83.32, 85.37]], gCn = [[88.57, 89.65], [91.24, 92.32], [93.35, 94.42]], wDn = [[95.42, 96.45]], wDw = [[99.99, 102.06], [104.47, 106.49], [109.14, 111.21]], lD = [[99.74, 101.84, 1.78, 2.9], [103.50, 107.64, 1.78, 2.9]], dD = [108.50, 111.68, -0.19, 3.58];
+  holed(27.5, 45.45, 3.9, bA, fy, fy + fd, C.facadeS, wA.map(hF)); holed(46.25, 59.4, 0, bB, fy, fy + fd, C.facadeS, wBn.concat(wBw).map(hF).concat(wBn.concat(wBw).map(hG)));
+  holed(79.8, 94.6, 0, bB, fy, fy + fd, C.facadeS, wCn.concat(wCw).map(hF).concat(gCn.map(hG), [[81.30, 87.40, G1, G2]])); holed(95.4, 112.0, -0.2, bA, fy, fy + fd, C.facadeS, wDn.concat(wDw).map(hF).concat(wDn.map(hG), lD, [dD]));
+  wA.concat(wBn, wCn, wDn).forEach(o => winF(o[0], o[1], F1, F2, mirF, 1, 2)); wBw.concat(wCw, wDw).forEach(o => winF(o[0], o[1], F1, F2, mirF, 2, 2)); wBn.concat(gCn, wDn).forEach(o => winF(o[0], o[1], G1, G2, mirG, 1, 2)); winF(48.80, 50.87, G1, G2, mirG, 2, 2); winF(81.30, 87.40, G1, G2, mirG, 6, 2); louF(99.74, 101.84, 1.78, 2.9, 2); louF(103.50, 107.64, 1.78, 2.9, 4);
+  [[46.0, 59.35], [79.85, 94.5]].forEach(r => bf.box(r[0], r[1], fy, fy + fd + 0.02, GR, 0.0, C.granite)); [[95.4, 108.5], [111.68, 112.0]].forEach(r => { bf.box(r[0], r[1], fy, fy + fd + 0.015, GR, -0.2, M('#B9A890', 'plaster', 1.6)); bf.box(r[0], r[1], fy, fy + fd + 0.03, -0.24, -0.19, C.alum); });
   // grey composite band: end blocks A / D nearly flush, blocks B / C and the entrance stepped forward; thin lighter coping
   const band = (xa, xb, bot, out) => { const ap = xa < xr && xb > xr ? [[xr, tpB(xr)]] : [], top = [[xb, tpB(xb)]].concat(ap, [[xa, tpB(xa)]]); put(S, new THREE.Mesh(extEW([[xa, bot], [xb, bot]].concat(top.map(p => [p[0], p[1] - 0.26])), fy, fy + fd + out), acpJ), { occ: 1 });
     bf.add(extEW(top.map(p => [p[0], p[1] - 0.24]).reverse().concat(top), fy - 0.3, fy + fd + out + 0.09), lipM); bf.add(extEW(top.map(p => [p[0], p[1] - 0.275]).reverse().concat(top.map(p => [p[0], p[1] - 0.24])), fy, fy + fd + out + 0.012), dkS); };
   band(26.55, 45.6, bA, 0.1); band(45.6, 94.9, bB, 0.62); band(94.9, 112.95, bA, 0.1); bf.box(45.6, 94.9, fy + fd, fy + fd + 0.6, bB - 0.03, bB, lipM);
-  B(S, 26.55, 27.8, fy - 0.12, fy + fd + 0.08, GR, bA, acpH, { occ: 1 }); B(S, 112.0, 112.95, fy - 0.12, fy + fd + 0.08, GR, bA, acpH, { occ: 1 });   // corner piers with horizontal joints
+  { const acpP = M('#C2C4C1', 'hpanel', [1, 1.34], { metal: 0.22, rough: 0.42 }); B(S, 26.55, 27.55, fy - 0.12, fy + fd + 0.08, -1.39, bA, acpP, { occ: 1 }); B(S, 111.97, 112.95, fy - 0.12, fy + fd + 0.08, -1.39, bA, acpP, { occ: 1 }); }   // corner piers with horizontal joints
   B(S, x0 - 0.15, x0, fy - 1.2, fy - 0.12, bA, tpB(27.0), acpJ, { occ: 1 }); B(S, x1, x1 + 0.15, fy - 1.2, fy - 0.12, bA, tpB(112.5), acpJ, { occ: 1 });
   // bronze pilasters with a small capital and a grey head up to the band
-  [[45.2, 46.0, 0.14], [94.5, 95.3, 0.14], [59.3, 60.1, 0.9], [79.6, 80.4, 0.9]].forEach(p => { B(S, p[0], p[1], fy, fy + (p[2] > 0.5 ? 0.9 : fd + p[2]), GR, 7.5, brz, { occ: 1 }); const yo = fy + (p[2] > 0.5 ? 0.9 : fd + p[2]); bf.box(p[0] - 0.05, p[1] + 0.05, fy, yo + 0.05, 7.42, 7.64, brz); bf.box(p[0] - 0.02, p[1] + 0.02, fy, yo + 0.02, 7.64, bB, acpH); });
+  [[45.4, 46.3, 0.2, 0.42], [94.55, 95.45, 0.2, 0.42], [59.35, 60.25, 0.5, 0.6], [79.0, 79.85, 0.5, 0.6]].forEach(p => { const yo = fy + fd + p[2], yh = fy + fd + p[3]; B(S, p[0], p[1], fy, yo, -1.33, 7.55, brz, { occ: 1 }); bf.box(p[0] - 0.05, p[1] + 0.05, fy, yo + 0.07, 7.54, 7.84, brz); bf.box(p[0] - 0.02, p[1] + 0.06, fy, yh, 7.84, bB, acpH); });
   // block A (dispatch end): beige plaster up to the first floor, recessed openings: 2 dock levellers with black fabric shelters, a roller shutter, a blue double door
-  { const yA = fy + fd - 0.08, bw = C.plaster, shB = M('#2D56A8', 'shutter', [1, 0.12]), fab = M('#26292D', 'shutter', [1, 0.45], { rough: 0.93 }), rub = M('#151617');
-    const op = [[28.29, 30.94, 3.0], [32.53, 35.18, 3.0], [36.81, 39.46, 3.0], [41.10, 42.74, 2.2]];
-    let xa = 27.8; op.forEach(o => { B(S, xa, o[0], fy, yA, GR, 3.9, bw, { occ: 1 }); B(S, o[0], o[1], fy, yA, o[2], 3.9, bw, { occ: 1 }); B(S, o[0], o[1], fy, yA, GR, 0, bw, { occ: 1 }); xa = o[1]; });
-    B(S, xa, 45.2, fy, yA, GR, 3.9, bw, { occ: 1 }); bf.box(27.8, 45.2, yA, fy + fd + 0.03, 3.84, 3.92, C.alum);
+  { const yA = fy + fd - 0.08, bw = M('#F4ECD0', 'plaster', 3), shB = M('#2D56A8', 'shutter', [1, 0.12]), fab = M('#26292D', 'shutter', [1, 0.45], { rough: 0.93 }), rub = M('#151617');
+    const op = [[28.25, 30.85, 2.72], [31.95, 34.55, 2.72], [35.88, 38.46, 2.72], [40.92, 42.60, 2.2]];
+    let xa = 27.5; op.forEach(o => { B(S, xa, o[0], fy, yA, GR, 3.9, bw, { occ: 1 }); B(S, o[0], o[1], fy, yA, o[2], 3.9, bw, { occ: 1 }); B(S, o[0], o[1], fy, yA, GR, 0, bw, { occ: 1 }); xa = o[1]; });
+    B(S, xa, 45.45, fy, yA, GR, 3.9, bw, { occ: 1 }); bf.box(27.5, 45.45, yA, fy + fd + 0.03, 3.84, 3.92, C.alum);
     op.slice(0, 3).forEach(o => { bf.box(o[0], o[1], fy + 0.01, fy + 0.05, 0, o[2], shB); [[o[0], o[0] + 0.1, 0, o[2]], [o[1] - 0.1, o[1], 0, o[2]], [o[0], o[1], o[2] - 0.18, o[2]]].forEach(q => bf.box(q[0], q[1], fy + 0.01, fy + 0.13, q[2], q[3], C.steelB)); });
     // dock shelters: side frames, front curtains, top curtain and a sloping hood; blue leveller, rubber bumpers
-    op.slice(0, 2).forEach(o => { const cx = (o[0] + o[1]) / 2, hw = 1.78, y2 = yA + 0.62;
+    op.slice(0, 2).forEach((o, i) => { const cx = [29.6, 33.08][i], hw = 1.69, y2 = yA + 0.62;
       [-1, 1].forEach(sg => { const e = cx + sg * hw, q = (a, b, ya, yb, h0, h1, m) => bf.box(Math.min(a, b), Math.max(a, b), ya, yb, h0, h1, m); q(e, e - sg * 0.12, yA, y2, -0.08, 3.35, fab); q(e, e - sg * 0.52, y2 - 0.05, y2, 0.12, 2.75, fab); q(e - sg * 0.27, e - sg * 0.29, y2, y2 + 0.01, 0.12, 2.75, rub); q(cx + sg * 1.15 - 0.18, cx + sg * 1.15 + 0.18, yA, yA + 0.14, -0.55, -0.12, rub); });
       bf.box(cx - hw, cx + hw, y2 - 0.08, y2, 2.55, 3.35, fab); bf.box(cx - hw, cx + hw, yA, y2, 3.3, 3.42, fab);
       const hd = new THREE.Mesh(boxG(2 * hw + 0.1, 0.07, 0.86), fab); hd.position.set(X(cx), 3.55, Z(yA + 0.4)); hd.rotation.x = 0.32; put(S, hd);
       bf.box(o[0] + 0.1, o[1] - 0.1, yA, yA + 0.42, -0.12, 0.0, C.steelB); bf.box(o[0] + 0.25, o[1] - 0.25, yA + 0.42, yA + 0.52, -0.1, -0.03, C.steelB); bf.box(cx - 0.35, cx + 0.35, yA + 0.43, yA + 0.44, -0.11, -0.06, C.yellow); });
     // blue double door (opens onto the west end of the front strip)
-    bf.box(41.10, 42.74, yA - 0.1, yA - 0.05, 0.02, 2.2, C.doorB); bf.box(41.90, 41.94, yA - 0.05, yA - 0.03, 0.02, 2.2, frN); [[41.04, 42.80, 2.2, 2.27], [41.04, 41.10, 0, 2.27], [42.74, 42.80, 0, 2.27]].forEach(q => bf.box(q[0], q[1], yA - 0.01, yA + 0.05, q[2], q[3], C.doorB)); [41.75, 42.09].forEach(x => bf.box(x - 0.015, x + 0.015, yA - 0.05, yA + 0.01, 0.9, 1.25, C.steel));
+    bf.box(40.92, 42.60, yA - 0.1, yA - 0.05, 0.02, 2.2, C.doorB); bf.box(41.74, 41.78, yA - 0.05, yA - 0.03, 0.02, 2.2, frN); [[40.86, 42.66, 2.2, 2.27], [40.86, 40.92, 0, 2.27], [42.60, 42.66, 0, 2.27]].forEach(q => bf.box(q[0], q[1], yA - 0.01, yA + 0.05, q[2], q[3], C.doorB)); [41.62, 41.9].forEach(x => bf.box(x - 0.015, x + 0.015, yA - 0.05, yA + 0.01, 0.9, 1.25, C.steel));
     bf.box(44.36, 44.78, yA, yA + 0.04, 3.36, 3.74, M('#ECEEF0', 'louvre', [1, 0.1])); }
-  // entrance block: glazed returns set at an angle (their glass has a sloping head), recessed blue mirror curtain wall
-  const ey = fy + 0.9, EB = bB; B(S, 60.1, 79.6, fy, fy + fd, EB, bB + 0.4, acpJ, { occ: 1 });
-  [[60.1, ey, 62.0, fy + 0.42], [79.6, ey, 77.6, fy + 0.42]].forEach(c => { const dx = c[2] - c[0], dy = c[3] - c[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI, cx = (c[0] + c[2]) / 2, cy = (c[1] + c[3]) / 2; RB(S, cx, cy, len, 0.1, ang, 0, EB, C.facade, { occ: 1 });
-    const ux = dx / len, uy = dy / len, sg = dx > 0 ? -1 : 1, nx = uy * sg, ny = -ux * sg, at = (s, h, o) => new THREE.Vector3(X(c[0] + ux * s + nx * o), h, Z(c[1] + uy * s + ny * o)), qd = (s0, s1, a0, a1, b1, b0, o, mat) => { const v = [at(s0, a0, o), at(s1, a1, o), at(s1, b1, o), at(s0, b0, o)], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v.flatMap(p => [p.x, p.y, p.z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); const e = v[1].clone().sub(v[0]).cross(v[3].clone().sub(v[0])); g.setIndex(e.z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); bf.add(g, mat); };
-    const s0 = 0.12, s1 = len - 0.5, hd = s => 7.15 - (s - s0) / (s1 - s0) * 1.03; qd(s0 - 0.05, s1 + 0.05, 0.88, 0.88, hd(s1) + 0.06, hd(s0) + 0.06, 0.055, frN); qd(s0, s1, 0.93, 0.93, 4.1, 4.1, 0.062, M('#22375F', null, 0, { metal: 0.85, rough: 0.06 })); qd(s0, s1, 4.1, 4.1, hd(s1), hd(s0), 0.062, M('#466FAE', null, 0, { metal: 0.93, rough: 0.05 })); [2.5, 4.1, 5.7].forEach(h => qd(s0, s1, h, h, h + 0.05, h + 0.05, 0.068, frN)); qd((s0 + s1) / 2 - 0.02, (s0 + s1) / 2 + 0.02, 0.93, 0.93, hd((s0 + s1) / 2), hd((s0 + s1) / 2), 0.069, frN); });
-  // mirror curtain wall 62.0–77.6: about 26 x 9 panes, deep blue at the top, paler in the middle, navy at the foot
-  { const xL = 62.0, xR = 77.6, cw = xR - xL, nc = 26, nr = 9, cv = document.createElement('canvas'); cv.width = 1040; cv.height = 540; const g = cv.getContext('2d');
-    let sd = 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < nc; i++) for (let j = 0; j < nr; j++) { const t = j / (nr - 1), v = rr(), L = (t < 0.3 ? 37 : t < 0.62 ? 46 : 19) + (v < 0.14 ? 13 : v > 0.86 ? -9 : 0) + rr() * 5, sa = t < 0.3 ? 58 : t < 0.62 ? 34 : 44; g.fillStyle = `hsl(${(t < 0.62 && t >= 0.3 ? 206 : 218) + rr() * 5},${sa}%,${L}%)`; g.fillRect(i * 40, j * 60, 40, 60); g.fillStyle = 'rgba(12,20,40,.95)'; g.fillRect(i * 40, j * 60, 2, 60); g.fillRect(i * 40, j * 60, 40, 2); }
-    const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const cm = new THREE.MeshStandardMaterial({ map: ct, metalness: 0.92, roughness: 0.05, transparent: true, opacity: 0.94, depthWrite: false });
-    const gl = new THREE.Mesh(new THREE.PlaneGeometry(cw, EB), cm); gl.position.set(X((xL + xR) / 2), EB / 2, Z(fy + 0.42)); S.add(gl); const mD = M('#141C30', null, 0, { metal: 0.5, rough: 0.35 });
-    for (let k = 0; k <= nc; k++) { const x = xL + k * cw / nc; bf.box(x - 0.018, x + 0.018, fy + 0.41, fy + 0.45, 0, EB, mD); } for (let k = 0; k <= nr; k++) { const h = k * EB / nr; bf.box(xL, xR, fy + 0.41, fy + 0.445, h - 0.018, h + 0.018, mD); }
-    // slim canopy bar over the main door, white portal frame of the west door, floodlights on the band
-    bf.box(67.5, 71.6, fy + 0.43, fy + 0.72, 3.92, 3.99, C.white); [[62.3, 62.42, 0, 2.5], [63.88, 64.0, 0, 2.5], [62.3, 64.0, 2.4, 2.5]].forEach(q => bf.box(q[0], q[1], fy + 0.43, fy + 0.6, q[2], q[3], C.white)); bf.box(70.44, 70.5, fy + 0.43, fy + 0.58, 0, 3.95, C.white); [63.4, 69.6, 75.7].forEach(x => { bf.box(x - 0.2, x + 0.2, fy + 0.95, fy + 1.15, tpB(x) + 0.04, tpB(x) + 0.26, dkS); bf.box(x - 0.03, x + 0.03, fy + 0.9, fy + 1.0, tpB(x) - 0.02, tpB(x) + 0.08, dkS); }); }
-  // company logo on the glass, laid out as photographed: ® مناف over "manaf", the five green bars to the right, the full name under both
-  { const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 512; const g = sc.getContext('2d'); g.clearRect(0, 0, 1024, 512);
-    const fit = (txt, font, w) => { g.font = font; const m = g.measureText(txt).width || w; return w / m; };
-    const put2 = (txt, font, x0, x1, base, dir) => { g.save(); const s = fit(txt, font, x1 - x0); g.translate(x0, base); g.scale(s, 1); g.direction = dir; g.textAlign = 'left'; g.font = font; g.fillText(txt, 0, 0); g.restore(); };
-    g.fillStyle = '#FFFFFF'; g.textBaseline = 'alphabetic';
-    put2('مناف', "bold 118px 'IBM Plex Sans Arabic',Tahoma,sans-serif", 182, 596, 152, 'rtl');
-    put2('manaf', "600 150px 'Nunito','Varela Round',Arial,sans-serif", 114, 596, 310, 'ltr');
-    put2('شركة مناف الغذاء الصناعية', "bold 66px 'IBM Plex Sans Arabic',Tahoma,sans-serif", 95, 910, 436, 'rtl');
-    g.lineWidth = 5; g.strokeStyle = '#FFFFFF'; g.beginPath(); g.arc(130, 92, 17, 0, Math.PI * 2); g.stroke(); g.font = "bold 20px Arial"; g.textAlign = 'center'; g.fillText('R', 130, 99);
-    g.fillStyle = '#86C440'; [[662, 701, 168], [714, 753, 109], [773, 805, 77], [831, 871, 109], [890, 929, 174]].forEach(b => { g.beginPath(); g.moveTo(b[0], 331); g.lineTo(b[1] - 8, 331); g.lineTo(b[1], b[2] + 10); g.lineTo(b[0] + 8, b[2]); g.closePath(); g.fill(); });
-    const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 3.45), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); pm.position.set(X(69.5), 6.75, Z(fy + 0.54)); pm.renderOrder = 3; S.add(pm); }
-
-  // glass entrance doors (slim blue aluminium frames) in the curtain wall
-  const gDoor = (xa, xb, yf, h) => { h = h || 2.4; const fr = 0.07, two = xb - xa > 1.3; B(S, xa, xb, yf, yf + 0.05, 0.02, h, C.glassDoor, { cast: false });
-    IB(S, C.doorB, [[(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, h, h + fr], [(xa + xb) / 2, yf + 0.06, xb - xa + 2 * fr, 0.07, 0, fr], [xa - fr / 2, yf + 0.06, fr, 0.07, 0, h + fr], [xb + fr / 2, yf + 0.06, fr, 0.07, 0, h + fr]].concat(two ? [[(xa + xb) / 2, yf + 0.06, fr, 0.07, 0, h]] : []).concat([[(xa + xb) / 2 + (two ? -0.12 : (xb - xa) * 0.35), yf + 0.1, 0.03, 0.04, 0.9, 1.25]]), false); };
-  gDoor(68.6, 70.4, fy + 0.46, 2.85); gDoor(62.5, 63.8, fy + 0.46, 2.35);
+  // entrance block: glazed returns set at an angle (their glass has a sloping head), recessed mirror curtain wall 62.20-77.07 = 30 panes of 0.5 m (elevation drawing + photos).
+  // The glass carries the rectified site photo of the real wall (sky, hills and mosque mirrored in it); frames, door, light bar and sign are modelled on top.
+  const ey = fy + 0.9, EB = bB, xL = 62.2, xR = 77.07; B(S, 60.25, 79.0, fy, fy + fd, EB, bB + 0.4, acpJ, { occ: 1 });
+  const gPh = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x2C3E63, roughness: 0.06, metalness: 0 }); gPh.envMapIntensity = 0.28; gPh.userData.envT = 1;
+  photoTex('glass.jpg', t => { gPh.emissive.set(0xFFFFFF); gPh.emissiveIntensity = 1.5; gPh.emissiveMap = t; gPh.needsUpdate = true; });
+  const mD = M('#1A2742', null, 0, { metal: 0.35, rough: 0.42 }), hRow = [0.87, 1.87, 2.87, 3.86, 4.85, 5.84, 6.83, 7.82], TW = 2382;
+  [[60.25, ey, xL, fy + 0.42, 0.15, 1.39, 2048, 2211], [79.0, ey, xR, fy + 0.42, 0.135, 1.384, 2382, 2219]].forEach(c => { const dx = c[2] - c[0], dy = c[3] - c[1], len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI; RB(S, (c[0] + c[2]) / 2, (c[1] + c[3]) / 2, len, 0.1, ang, 0, EB, C.facadeS, { occ: 1 });
+    const ux = dx / len, uy = dy / len, sg = dx > 0 ? -1 : 1, nx = uy * sg, ny = -ux * sg, s0 = c[4], s1 = c[5], U = s => (c[6] + (s - s0) / (s1 - s0) * (c[7] - c[6])) / TW, Vv = h => (147.1 + (h - 1) / 6 * 705.8) / 1000;
+    const at = (s, h, o) => new THREE.Vector3(X(c[0] + ux * s + nx * o), h, Z(c[1] + uy * s + ny * o)), qd = (a0, a1, b1, b0, sa, sb, o, mat) => { const v = [at(sa, a0, o), at(sb, a1, o), at(sb, b1, o), at(sa, b0, o)], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v.flatMap(p => [p.x, p.y, p.z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([U(sa), Vv(a0), U(sb), Vv(a1), U(sb), Vv(b1), U(sa), Vv(b0)], 2)); const e = v[1].clone().sub(v[0]).cross(v[3].clone().sub(v[0])); g.setIndex(e.z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); bf.add(g, mat); };
+    const hd = s => 7.0 - (s - s0) / (s1 - s0), sm = (s0 + s1) / 2; qd(0.93, 0.93, hd(s1) + 0.05, hd(s0) + 0.09, s0 - 0.1, s1 + 0.05, 0.055, mD); qd(1.0, 1.0, hd(s1), hd(s0), s0, s1, 0.062, gPh);
+    hRow.slice(1, 6).forEach(h => qd(h - 0.018, h - 0.018, h + 0.018, h + 0.018, s0, s1, 0.068, mD)); qd(1.0, 1.0, hd(sm), hd(sm), sm - 0.018, sm + 0.018, 0.069, mD); });
+  { const cw = xR - xL, nc = 30, px = k => xL + k * cw / nc, yg = fy + 0.42, pg = new THREE.PlaneGeometry(cw, EB), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 2040 / TW);
+    pg.translate(X((xL + xR) / 2), EB / 2, Z(yg)); bf.add(pg, gPh);
+    // mullions stop at the two doors: main door between panes 13 and 17, west door in a white portal
+    const D1 = [px(13), px(17), 2.87], P = [62.42, 64.17, 2.42], inD = (x, h) => (x > D1[0] + 0.01 && x < D1[1] - 0.01 && h < D1[2]) || (x > P[0] && x < P[1] && h < P[2]);
+    for (let k = 0; k <= nc; k++) { const x = px(k), h0 = inD(x, 0.5) ? (x < 65 ? P[2] : D1[2]) : 0; bf.box(x - 0.015, x + 0.015, yg - 0.01, yg + 0.03, h0, EB, mD); }
+    [0.03].concat(hRow).forEach(h => { let a = xL; const cut = [P, D1].filter(d => h < d[2] - 0.01); cut.forEach(d => { bf.box(a, d[0], yg - 0.01, yg + 0.026, h - 0.015, h + 0.015, mD); a = d[1]; }); bf.box(a, xR, yg - 0.01, yg + 0.026, h - 0.015, h + 0.015, mD); });
+    bf.box(xL, xR, yg - 0.01, yg + 0.05, 8.27, EB, dkS); bf.box(70.3, 70.52, yg + 0.05, yg + 0.25, 8.3, 8.42, M('#B9BCBC'));   // dark shadow gap under the band, small dome camera
+    // light bar on the glass, silver post, cap and threshold of the main door
+    const sil = M('#D9DBDA', null, 0, { metal: 0.25, rough: 0.4 }); bf.box(px(11), px(19), yg + 0.03, yg + 0.14, 3.84, 3.93, C.white); bf.box(69.55, 69.7, yg + 0.01, yg + 0.13, 0.05, 2.87, sil); bf.box(69.52, 69.73, yg + 0.01, yg + 0.15, 2.86, 2.92, sil); bf.box(D1[0], D1[1], yg, yg + 0.1, 0.0, 0.07, sil);
+    [[D1[0] - 0.03, D1[0] + 0.05, 0, 2.92], [D1[1] - 0.05, D1[1] + 0.03, 0, 2.92], [D1[0], D1[1], 2.83, 2.92]].forEach(q => bf.box(q[0], q[1], yg - 0.01, yg + 0.05, q[2], q[3], mD));
+    // west door: white portal, blue aluminium double door
+    const bl = M('#3A6DB5', null, 0, { metal: 0.15, rough: 0.45 }); [[P[0], P[0] + 0.13, 0, P[2]], [P[1] - 0.13, P[1], 0, P[2]], [P[0], P[1], P[2] - 0.12, P[2]]].forEach(q => bf.box(q[0], q[1], yg, yg + 0.2, q[2], q[3], C.white));
+    [[62.55, 62.67, 0, 2.3], [63.92, 64.04, 0, 2.3], [63.20, 63.325, 0, 2.3], [63.335, 63.46, 0, 2.3], [62.55, 64.04, 0.89, 1.03], [62.55, 64.04, 2.22, 2.3], [62.55, 64.04, 0.02, 0.14]].forEach((q, i) => bf.box(q[0], q[1], yg, yg + (i < 4 ? 0.05 : 0.045), q[2], q[3], bl)); [63.24, 63.42].forEach(x => bf.box(x - 0.02, x + 0.02, yg + 0.05, yg + 0.1, 1.15, 1.42, sil));
+    // the sign: official logo shapes and tagline at the measured place, thin layers behind the face give the letters their depth
+    const sm = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, visible: false }), sd = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, visible: false }); sm.color.setScalar(2.0); sd.color.setRGB(0.42, 0.40, 0.40);
+    photoTex('sign.png', t => { [sm, sd].forEach(m => { m.map = t; m.visible = true; m.needsUpdate = true; }); }); const sg = new THREE.PlaneGeometry(6.246, 3.2);
+    [0.06, 0.08, 0.1, 0.12].forEach((o, i) => { const m = new THREE.Mesh(sg, i === 3 ? sm : sd); m.position.set(X(69.586), 6.7, Z(yg + o)); m.renderOrder = 3 + i; m.userData.noAO = true; S.add(m); });
+    [63.4, 69.6, 75.7].forEach(x => { bf.box(x - 0.2, x + 0.2, fy + 0.95, fy + 1.15, tpB(x) + 0.04, tpB(x) + 0.26, dkS); bf.box(x - 0.03, x + 0.03, fy + 0.9, fy + 1.0, tpB(x) - 0.02, tpB(x) + 0.08, dkS); }); }
   // pink steel doors: block B by the entrance pilaster, block D by its pilaster (both open onto the front strip)
-  [[58.19, 59.25], [97.73, 98.79]].forEach(d => { B(S, d[0], d[1], fy + fd, fy + fd + 0.06, 0.02, 2.2, C.pinkD, { cast: false }); IB(S, C.pinkF, [[(d[0] + d[1]) / 2, fy + fd + 0.04, d[1] - d[0] + 0.12, 0.05, 2.2, 2.27], [d[0] - 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27], [d[1] + 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27]], false); B(S, d[1] - 0.22, d[1] - 0.12, fy + fd + 0.06, fy + fd + 0.12, 0.95, 1.0, C.steel, { cast: false });
+  [[58.24, 59.30], [97.76, 98.90]].forEach(d => { B(S, d[0], d[1], fy + fd, fy + fd + 0.06, 0.02, 2.2, C.pinkD, { cast: false }); IB(S, C.pinkF, [[(d[0] + d[1]) / 2, fy + fd + 0.04, d[1] - d[0] + 0.12, 0.05, 2.2, 2.27], [d[0] - 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27], [d[1] + 0.03, fy + fd + 0.04, 0.06, 0.05, 0, 2.27]], false); B(S, d[1] - 0.22, d[1] - 0.12, fy + fd + 0.06, fy + fd + 0.12, 0.95, 1.0, C.steel, { cast: false });
     B(S, d[0] + 0.3, d[1] - 0.3, fy + fd + 0.06, fy + fd + 0.065, 1.45, 1.7, M('#F4F1EA'), { cast: false }); });
   // block D east end: tall louvred double door of the electrical room, asphalt ramp, red-paved footway with a painted kerb
-  { const yd = fy + fd - 0.12, H = 3.92, bl = M('#33609F', null, 0, { metal: 0.1, rough: 0.52 }); bf.box(108.60, 111.62, yd - 0.04, yd, -0.42, 3.5, frN); [[108.64, 110.10], [110.12, 111.58]].forEach((l, i) => { bf.box(l[0], l[1], yd, yd + 0.05, -0.4, 3.46, bl); [[0.1, 0.45], [0.53, 0.93]].forEach(p => bf.box(l[0] + 0.14, l[1] - 0.14, yd + 0.045, yd + 0.065, -0.42 + H * p[0], -0.42 + H * p[1], lvF)); }); bf.box(109.2, 109.46, yd + 0.05, yd + 0.075, 1.5, 1.75, C.yellow); bf.box(110.08, 110.14, yd + 0.05, yd + 0.12, 0.7, 1.0, C.steel);
+  { const yd = fy + fd - 0.12, H = 3.92, bl = M('#33609F', null, 0, { metal: 0.1, rough: 0.52 }); bf.box(108.50, 111.68, yd - 0.04, yd, -0.42, 3.58, frN); [[108.54, 110.08], [110.10, 111.64]].forEach((l, i) => { bf.box(l[0], l[1], yd, yd + 0.05, -0.4, 3.54, bl); [[0.1, 0.45], [0.53, 0.93]].forEach(p => bf.box(l[0] + 0.14, l[1] - 0.14, yd + 0.045, yd + 0.065, -0.42 + H * p[0], -0.42 + H * p[1], lvF)); }); bf.box(109.2, 109.46, yd + 0.05, yd + 0.075, 1.5, 1.75, C.yellow); bf.box(110.08, 110.14, yd + 0.05, yd + 0.12, 0.7, 1.0, C.steel);
     bf.add(extNS([[fy + fd - 0.1, GR], [fy + fd - 0.1, -0.42], [fy + fd + 0.5, -0.42], [fy + fd + 2.6, GR + 0.02], [fy + fd + 2.6, GR]], 108.45, 111.8), C.asphalt);
     F(out.ground, [[99.4, 123.6], [108.4, 123.6], [108.4, 125.75], [99.4, 125.75]], GR + 0.17, M('#93574A', 'paver', [1.0, 1.0])); kerbPath(out.ground, [[99.4, 125.85], [108.35, 125.85]], false); }
   bf.flush(S);
@@ -799,30 +812,47 @@ export function buildSite(THREE) {
   // ---- boundary wall: plain painted wall with a thin coping, Y-shaped arms with barbed wire, floodlights on the inner face; the south-east end is still unpainted blockwork ----
   const eWx = y => out.bnd[1][0] + (out.bnd[2][0] - out.bnd[1][0]) * (y - out.bnd[1][1]) / (out.bnd[2][1] - out.bnd[1][1]); const lamps = [], jts = [], ctr = [78, 95], wallM = M('#E8DFCD', 'plaster', 3.2), cmuM = M('#8E8A83', 'cmu', [0.8, 0.4]);
   const wallSeg = (a, b, opt) => { opt = opt || {}; const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 0.3) return; const ang = Math.atan2(dy, dx) * 180 / Math.PI, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    RB(St, mx, my, len, 0.22, ang, GR, GR + 3.0, opt.raw ? cmuM : wallM); if (!opt.raw) RB(St, mx, my, len, 0.28, ang, GR + 3.0, GR + 3.07, wallM, { cast: false });
+    RB(St, mx, my, len, 0.22, ang, GR, GR + 3.0, opt.raw ? cmuM : wallM); if (!opt.raw) RB(St, mx, my, len, 0.28, ang, GR + 3.0, GR + 3.07, wallM, { cast: false }); if (opt.band) { RB(St, mx, my, len, 0.236, ang, GR, GR + 0.87, M('#9B9994', 'plaster', 2.5), { cast: false }); RB(St, mx, my, len, 0.227, ang, GR + 2.5, GR + 2.525, M('#8F8672'), { cast: false }); }
     if (opt.coil) cylAlong(St, a, b, GR + 3.5, 0.24, C.razor, 2.2, 1);
     let nx = -dy / len, ny = dx / len; if (nx * (ctr[0] - mx) + ny * (ctr[1] - my) < 0) { nx = -nx; ny = -ny; }
     const n = Math.max(1, Math.round(len / 3)); for (let i = 0; i <= n; i++) { const x = a[0] + dx * i / n, y = a[1] + dy * i / n; [-1, 1].forEach(s => bg.cyl([x, y, GR + 3.0], [x + nx * 0.26 * s, y + ny * 0.26 * s, GR + 3.55], 0.02, UC.galv, 4)); if (!opt.raw && i % 2 === 0) jts.push([x, y, 0.025, 0.235, GR, GR + 3.0, ang]); if (opt.raw) { bg.rbox(x, y, 0.34, 0.27, ang, GR, GR + 3.0, M('#A19D95', 'plaster', 1.6)); if (i < n) for (let k = 1; k < 7; k++) { const u = (i + k / 7) / n; bg.rbox(a[0] + dx * u, a[1] + dy * u, 0.07, 0.232, ang, GR + 2.52, GR + 2.6, UC.dk); } } }
     [-1, 0, 1].forEach(s => bg.cyl([a[0] + nx * 0.26 * s, a[1] + ny * 0.26 * s, GR + 3.55], [b[0] + nx * 0.26 * s, b[1] + ny * 0.26 * s, GR + 3.55], 0.007, UC.galv, 4));
     if (!opt.nolamp) for (let t = 9; t < len - 4; t += 18) { const x = a[0] + dx * t / len + nx * 0.32, y = a[1] + dy * t / len + ny * 0.32; lamps.push([x, y, 0.42, 0.22, GR + 2.75, GR + 2.98, ang]); } };
-  const B0 = out.bnd, eW = y => B0[1][0] + (B0[2][0] - B0[1][0]) * (y - B0[1][1]) / (B0[2][1] - B0[1][1]); wallSeg(B0[0], B0[3]); wallSeg(B0[0], B0[1]); wallSeg(B0[1], [eW(180), 180]); wallSeg([eW(180), 180], B0[2], { raw: 1 });
+  const B0 = out.bnd, eW = y => B0[1][0] + (B0[2][0] - B0[1][0]) * (y - B0[1][1]) / (B0[2][1] - B0[1][1]); wallSeg(B0[0], B0[3], { band: 1 }); { const nm = t => [B0[0][0] + (B0[1][0] - B0[0][0]) * t, B0[0][1] + (B0[1][1] - B0[0][1]) * t]; wallSeg(B0[0], nm(0.5), { band: 1 }); wallSeg(nm(0.5), B0[1]); } wallSeg(B0[1], [eW(180), 180]); wallSeg([eW(180), 180], B0[2], { raw: 1 });
   [[-0.6, 10.8, 0], [27.9, 123.2, 0], [138.0, 151.5, 0], [151.5, 156.3, 1]].forEach(r => wallSeg([r[0], yS(r[0])], [r[1], yS(r[1])], { raw: r[2], nolamp: 1 }));
   // dry grass along the foot of the unpainted wall and in the gas yard (photos)
-  { const bl = []; for (let i = 0; i < 11; i++) { const g = new THREE.ConeGeometry(0.02, 0.34 + rnd() * 0.3, 3); g.translate(0, 0.2, 0); g.rotateZ((rnd() - 0.5) * 1.1); g.rotateX((rnd() - 0.5) * 1.1); g.translate((rnd() - 0.5) * 0.22, 0, (rnd() - 0.5) * 0.22); bl.push(g); } const tg = mergeG(bl), n = 210, tm = new THREE.InstancedMesh(tg, stdM({ color: 0xffffff, roughness: 0.95 }), n), cl = new THREE.Color();
-    for (let i = 0; i < n; i++) { const nw = i < 165, y = nw ? 162.5 + rnd() * 38 : 164 + rnd() * 34, x = nw ? eWx(y) - 0.4 - rnd() * rnd() * 3.2 : 143 + rnd() * 12; if (x > 145 && x < 151.5 && y > 192) { M4.makeScale(0.001, 0.001, 0.001); } else M4.compose(V.set(X(x), GR + 0.01, Z(y)), Q.setFromAxisAngle(UP, rnd() * 6.28), SV.setScalar(0.7 + rnd() * 1.1)); tm.setMatrixAt(i, M4); tm.setColorAt(i, cl.set(['#A9995C', '#8F8C4C', '#B7A56A', '#7F8547'][(rnd() * 4) | 0])); } tm.castShadow = true; tm.receiveShadow = true; tm.userData.noAO = true; St.add(tm); }
+  { const bl = []; for (let i = 0; i < 9; i++) { const g = new THREE.ConeGeometry(0.015, 0.30 + rnd() * 0.24, 3, 1, true); g.translate(0, 0.16, 0); g.rotateZ((rnd() - 0.5) * 1.1); g.rotateX((rnd() - 0.5) * 1.1); g.translate((rnd() - 0.5) * 0.22, 0, (rnd() - 0.5) * 0.22); bl.push(g); } const tg = mergeG(bl), n = 430, tm = new THREE.InstancedMesh(tg, stdM({ color: 0xffffff, roughness: 0.95 }), n), cl = new THREE.Color();
+    for (let i = 0; i < n; i++) { const nw = i < 370, y = nw ? 162.5 + rnd() * 38 : 164 + rnd() * 34, x = nw ? eWx(y) - 0.3 - rnd() * rnd() * 3.4 : 143 + rnd() * 12; if (x > 145 && x < 151.5 && y > 192) { M4.makeScale(0.001, 0.001, 0.001); } else M4.compose(V.set(X(x), GR + 0.01, Z(y)), Q.setFromAxisAngle(UP, rnd() * 6.28), SV.setScalar(0.6 + rnd() * 0.75)); tm.setMatrixAt(i, M4); tm.setColorAt(i, cl.set(['#A08F58', '#8B8349', '#A8965F', '#7C7B45'][(rnd() * 4) | 0])); } tm.castShadow = true; tm.receiveShadow = true; tm.userData.noAO = true; St.add(tm); }
   IB(St, M('#CFC5B2'), jts, false); IB(St, C.lamp, lamps, false);
-  // entrance sign on the outer face of the wall beside the main gate
-  { const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 256; const g = sc.getContext('2d'); const gr = g.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, '#F4F8EC'); gr.addColorStop(1, '#E3F0C8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256);
-    g.fillStyle = '#1F6B35'; g.direction = 'rtl'; g.textAlign = 'right'; g.font = "bold 64px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.fillText('شركة مناف الغذاء الصناعية', 700, 100); g.direction = 'ltr'; g.font = "600 46px Arial,sans-serif"; g.fillText('Manaf Food Industrial Company', 700, 170);
-    g.fillStyle = '#7BC043'; [[760, 70], [790, 100], [820, 125], [850, 140], [880, 150]].forEach(b => g.fillRect(b[0], 190 - b[1], 20, b[1])); g.fillStyle = '#1F6B35'; g.font = "bold 54px 'IBM Plex Sans Arabic',Tahoma,sans-serif"; g.textAlign = 'left'; g.fillText('مناف', 930, 120);
-    const t = new THREE.CanvasTexture(sc); t.colorSpace = THREE.SRGBColorSpace; const pm = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), stdM({ map: t, emissive: new THREE.Color('#ffffff'), emissiveMap: t, emissiveIntensity: 0.25 })); pm.position.set(X(112.5), GR + 1.9, Z(yS(112.5)) + 0.16); pm.rotation.y = Math.atan(-(204.5 - 210.4) / 94); St.add(pm); }
+  // ---- west strip and north-west corner, AS BUILT (photos of the west road and of the north side): pump room, white water tank, raised concrete tank cover with a vent pipe,
+  //      assembly-point sign, bins, white kerbs, worn yellow edge dashes ----
+  { const bw = bagger(), crm = M('#EDE4CB', 'plaster', 3), gyF = M('#9B9994', 'plaster', 2.5), con = M('#A39E94', 'plaster', 1.6), wh = M('#ECEDEA', null, 0, { rough: 0.45 }), gv = M('#8E9396', null, 0, { metal: 0.55, rough: 0.45 });
+    // pump room: cream render over a grey foot, small high window with a white frame, yellow notice
+    const r = [5.0, 9.0, -11.6, -6.0], hR = GR + 3.15; bw.box(r[0], r[1], r[2], r[3], GR, hR, crm); bw.box(r[0] - 0.02, r[1] + 0.02, r[2] - 0.02, r[3] + 0.02, GR, GR + 0.87, gyF); bw.box(r[0] - 0.05, r[1] + 0.05, r[2] - 0.05, r[3] + 0.05, hR - 0.02, hR + 0.05, crm); bw.box(4.6, 9.45, -12.0, -5.5, GR, GR + 0.12, con);
+    bw.box(9.0, 9.05, -9.0, -7.9, GR + 2.1, GR + 2.55, wh); bw.box(9.04, 9.06, -8.92, -7.98, GR + 2.17, GR + 2.48, M('#23272E', null, 0, { rough: 0.2 })); bw.box(9.0, 9.02, -8.55, -8.2, GR + 1.68, GR + 1.84, M('#C9B24A'));
+    // ribbed polyethylene water tank with two lids and a black hose
+    { const c = [3.4, -1.9], pf = [[0.01, 0.1], [1.6, 0.1]]; for (let k = 0; k < 9; k++) { const h = 0.14 + k * 0.26; pf.push([1.6, h], [1.64, h + 0.05], [1.64, h + 0.17], [1.6, h + 0.22]); } pf.push([1.55, 2.48], [1.1, 2.68], [0.5, 2.76], [0.01, 2.78]); const g = new THREE.LatheGeometry(pf.map(p => new THREE.Vector2(p[0], p[1])), 44); g.translate(X(c[0]), GR, Z(c[1])); bw.add(g, wh);
+      [[-0.75, 0.35], [0.7, -0.3]].forEach(o => { bw.cyl([c[0] + o[0], c[1] + o[1], GR + 2.6], [c[0] + o[0], c[1] + o[1], GR + 2.95], 0.36, wh, 20); }); bw.box(1.5, 5.3, -3.8, 0, GR, GR + 0.12, con);
+      const hs = [[4.1, -2.1, GR + 2.86], [4.75, -1.95, GR + 2.62], [5.06, -1.85, GR + 2.3], [5.09, -1.8, GR + 0.15]]; for (let i = 0; i < 3; i++) bw.cyl(hs[i], hs[i + 1], 0.03, M('#22262B'), 6); }
+    // raised concrete cover of the underground tank with an L-shaped vent pipe
+    bw.box(-0.35, 4.8, 30.5, 44.0, GR, GR + 0.95, con); bw.box(-0.4, 4.86, 30.44, 44.06, GR + 0.9, GR + 0.97, con); bw.cyl([0.8, 43.0, GR + 0.95], [0.8, 43.0, GR + 1.62], 0.045, gv, 8); bw.cyl([0.8, 43.0, GR + 1.62], [2.1, 43.0, GR + 1.62], 0.045, gv, 8); bw.box(3.1, 3.9, 40.5, 41.3, GR + 0.97, GR + 1.03, gv);
+    // assembly-point sign, bins beside the lamp posts
+    bw.cyl([8.9, 2.2, GR], [8.9, 2.2, GR + 2.3], 0.03, gv, 8); [[9.15, 82.7], [9.15, 26.7], [9.15, -1.3]].forEach(b => { bw.cyl([b[0], b[1], GR + 0.08], [b[0], b[1], GR + 0.85], 0.24, M('#4B4E51', null, 0, { rough: 0.7 }), 14, 0.29); });
+    { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#1F7F4A'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#F4F7F4'; g.lineWidth = 4; g.strokeRect(5, 5, 118, 118); g.fillStyle = '#F4F7F4'; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(q => { g.save(); g.translate(q[0] ? 104 : 24, q[1] ? 104 : 24); g.rotate(Math.PI / 4 + (q[0] ? (q[1] ? Math.PI : Math.PI / 2) : (q[1] ? -Math.PI / 2 : 0))); g.fillRect(-10, -4, 14, 8); g.beginPath(); g.moveTo(4, -10); g.lineTo(16, 0); g.lineTo(4, 10); g.fill(); g.restore(); });
+      [[50, 58], [64, 52], [78, 58]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 6, 0, 7); g.fill(); g.fillRect(p[0] - 6, p[1] + 7, 12, 22); }); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.62, 0.62), stdM({ map: t, roughness: 0.5 })); sg.position.set(X(8.94), GR + 2.0, Z(2.2)); sg.castShadow = true; St.add(sg); }
+    bw.flush(St);
+    // yellow edge dashes of the west road and along the east walkway
+    const ds = []; for (let y = -3; y < 121; y += 3.4) ds.push([10.2, y, 0.11, 1.5 - rnd() * 0.5, GR + 0.004, GR + 0.012], [20.15, y + 1.2, 0.11, 1.5 - rnd() * 0.5, GR + 0.004, GR + 0.012]); for (let y = 15; y < 120; y += 3.4) ds.push([115.75, y, 0.11, 1.5 - rnd() * 0.5, GR + 0.004, GR + 0.012]); IB(out.ground, M('#BFA04F', 'plaster', 1.2, { rough: 0.9 }), ds, false); }
+  // light box on the outer face of the wall, 2 m west of the main gate (site photo)
+  { const an = Math.atan(-(204.5 - 210.4) / 94), sx = 118.9, gm = stdM({ color: 0xF4F6EE, roughness: 0.5 }), g = new THREE.Group(), bx = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.25, 0.16), M('#C9CCCB', null, 0, { metal: 0.3, rough: 0.45 })), fc = new THREE.Mesh(new THREE.PlaneGeometry(4.42, 1.18), gm);
+    photoTex('gsign.jpg', t => { gm.map = t; gm.emissive.set(0xFFFFFF); gm.emissiveMap = t; gm.emissiveIntensity = 0.22; gm.needsUpdate = true; }); fc.position.z = 0.085; g.add(bx, fc); g.position.set(X(sx), GR + 2.25, Z(yS(sx)) + 0.24); g.rotation.y = an; bx.castShadow = true; St.add(g); }
 
   // ---- street lighting: tapered round galvanised poles on concrete footings, short raised arm, cobra-head lantern (positions from the photos, the aerial and the CCTV) ----
   const footL = [], poleP = [], armP = [];
   const pole = (x, y, ang, dbl, base) => { footL.push([x, y, 0.5, 0.5, GR, GR + (base || 0.24)], [x, y, 0.34, 0.34, GR, GR + (base || 0.24) + 0.03]); poleP.push([x, y]); (dbl ? [ang, ang + 180] : [ang]).forEach(a => armP.push([x, y, a])); };
   for (let y = -2; y <= 200; y += 28) pole(9.05, y, 0); pole(22.5, 124.6, 180); [18, 38, 58, 78, 98].forEach(y => pole(114.8, y, 0)); pole(115.9, 124.2, 0);
   [20, 40, 86, 106, 122.6].forEach(y => pole(128.15, y, 0, true)); pole(127.8, 162.8, 0, true); pole(127.1, 177.9, 0, true);
-  [52, 66, 100, 111].forEach(x => pole(x, 2.0, -90)); [20, 50, 80, 110, 136].forEach(x => pole(x, -8.5, 90)); [[142.25, 113], [142.25, 134.5], [142.25, 150]].forEach(p => pole(p[0], p[1], 180));
+  [48.0, 78.5, 96.0, 113.3].forEach(x => pole(x, 8.4, -90, false, 0.3)); pole(25.2, 13.6, -90, false, 0.3); [[142.25, 113], [142.25, 134.5], [142.25, 150]].forEach(p => pole(p[0], p[1], 180));
   pole(39.4, 124.8, 90); pole(102.3, 124.6, 90); pole(107.9, 137.3, -90); [39.2, 57.5, 78.3, 89.2].forEach(x => pole(x, 154.05, -90));
   [45.0, 62.0, 80.0, 102.0].forEach(x => pole(x, 175.2, 90)); pole(114.0, 174.0, 90); pole(42.7, 188.6, 180); pole(25.6, 185.3, 180); [[79.1, 198.6], [97.0, 199.0], [115.0, 199.0]].forEach(p => pole(p[0], p[1], 90)); pole(140.5, 197.0, 180);
   IB(St, UC.grey, footL);
@@ -1013,23 +1043,26 @@ export function buildSite(THREE) {
     B(R, 99.6, 100.4, 40, 86, hR(100.4), hR(99.6) + 0.7, C.alum); }
 
   // ---- hills around the site: positions and heights triangulated from the skyline of the calibrated photos (south pair 50 m / 45 m with the valley between them), lower ridges elsewhere ----
-  { const HL = [[334, 384, 47, 125, 85, 0.5], [165, 440, 60, 120, 80, 0.1], [20, 455, 62, 140, 85, -0.1], [-140, 385, 52, 130, 90, -0.6], [-290, 230, 48, 120, 120, 0], [-330, 60, 46, 110, 130, 0], [-270, -120, 50, 140, 100, 0.7], [-70, -340, 34, 170, 85, 0], [130, -360, 30, 170, 85, 0.1], [330, -230, 34, 130, 100, 0.8], [405, 0, 40, 100, 140, 0], [390, 190, 42, 95, 120, 0.2]];
+  { const HL = [[334, 384, 47, 125, 85, 0.5], [165, 440, 60, 120, 80, 0.1], [20, 455, 62, 140, 85, -0.1], [-140, 385, 52, 130, 90, -0.6], [-290, 230, 22, 120, 120, 0], [-330, 60, 15, 110, 130, 0], [-270, -120, 9, 140, 100, 0.7], [-70, -340, 34, 170, 85, 0], [130, -360, 30, 170, 85, 0.1], [330, -230, 34, 130, 100, 0.8], [405, 0, 40, 100, 140, 0], [390, 190, 42, 95, 120, 0.2]];
     const PT = new Uint8Array(512); for (let i = 0; i < 256; i++) PT[i] = PT[i + 256] = (rnd() * 256) | 0; const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => PT[(PT[a & 255] + b) & 511] / 255; return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
     const fb = (x, y, n) => { let a = 0.5, s = 0; for (let k = 0; k < n; k++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; a *= 0.5; } return s; };
     const hAt = (x, y) => { let h = 0; HL.forEach(q => { const c = Math.cos(q[5]), s = Math.sin(q[5]), dx = x - q[0], dy = y - q[1], u = (dx * c + dy * s) / q[3], v = (-dx * s + dy * c) / q[4], d = u * u + v * v; if (d < 2.6) { const e = Math.exp(-d * 1.55) * q[2]; h = Math.max(h, e) + Math.min(h, e) * 0.22; } });
-      const rd = 1 - Math.abs(2 * fb(x * 0.021 + 5, y * 0.021, 5) - 1), rg = 1 - Math.abs(2 * fb(x * 0.055, y * 0.055 + 31, 5) - 1), rf = fb(x * 0.17 + 7, y * 0.17, 3); return h * (0.62 + 0.42 * rd) + (h > 3 ? ((rg - 0.62) * 13 + (rf - 0.45) * 4.2) * Math.min(1, h / 18) : 0) - 2.4; };
+      const rd = 1 - Math.abs(2 * fb(x * 0.021 + 5, y * 0.021, 5) - 1), rg = 1 - Math.abs(2 * fb(x * 0.055, y * 0.055 + 31, 5) - 1), rf = fb(x * 0.17 + 7, y * 0.17, 3); return h * (0.76 + 0.19 * rd) + (h > 3 ? ((rg - 0.62) * 6.5 + (rf - 0.45) * 7.5) * Math.min(1, h / 18) : 0) - 2.4; };
     const cx = 78, cy = 95, nA = 560, rr = []; for (let r = 172; r < 640; r *= 1.0215) rr.push(r); const nR = rr.length, P = [], Cc = [], Uv = [], Ix = [];
     for (let j = 0; j < nR; j++) for (let i = 0; i <= nA; i++) { const a = i / nA * Math.PI * 2, x = cx + rr[j] * Math.cos(a), y = cy + rr[j] * Math.sin(a), h = hAt(x, y); P.push(X(x), GR + h, Z(y)); Uv.push(rr[j] * a, rr[j] + h * 1.1); }
     for (let j = 0; j < nR - 1; j++) for (let i = 0; i < nA; i++) { const a = j * (nA + 1) + i, b = a + nA + 1; if (Math.max(P[a * 3 + 1], P[b * 3 + 1], P[a * 3 + 4], P[b * 3 + 4]) < GR - 0.4) continue; Ix.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2)); g.setIndex(Ix); g.computeVertexNormals(); const nr = g.attributes.normal;
     for (let k = 0; k < nr.count; k++) { const x = P[k * 3] + 62, y = P[k * 3 + 2] + 108.5, h = P[k * 3 + 1] - GR, st = 1 - nr.getY(k), w = fb(x * 0.05 + 3, y * 0.05, 4), t = Math.max(0, Math.min(1, (h - 1.5) / 9 + st * 1.4 + (w - 0.5) * 1.5)), v = 0.82 + (fb(x * 0.16, y * 0.16, 3) - 0.5) * 0.75;
-      Cc.push((0.42 * (1 - t) + 0.285 * t) * v, (0.345 * (1 - t) + 0.225 * t) * v, (0.262 * (1 - t) + 0.178 * t) * v); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); const m = new THREE.Mesh(g, M('#FFFFFF', 'rock', [60, 60], { vertexColors: true, rough: 0.97 })); m.userData.noAO = true; m.receiveShadow = false; out.ground.add(m); }
+      Cc.push((0.24 * (1 - t) + 0.108 * t) * v, (0.205 * (1 - t) + 0.092 * t) * v, (0.162 * (1 - t) + 0.077 * t) * v); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); const hm = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, vertexColors: true, roughness: 1, metalness: 0 }), rk = RK;
+    hm.onBeforeCompile = q => { q.uniforms.rk = rk; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = transformed; vWn = normal;');
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rk; varying vec3 vWp; varying vec3 vWn;\nvec3 tri(vec3 p, vec3 w, float s){ return texture2D(rk, p.zy / s).rgb * w.x + texture2D(rk, p.xz / s).rgb * w.y + texture2D(rk, p.xy / s).rgb * w.z; }').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 tw = pow(abs(normalize(vWn)), vec3(4.)); tw /= tw.x + tw.y + tw.z; diffuseColor.rgb *= tri(vWp, tw, 44.) * 2.78 * mix(vec3(1.), tri(vWp.zyx + 17.3, tw.zyx, 163.) * 2.78, 0.6);'); };
+    const m = new THREE.Mesh(g, hm); m.userData.noAO = true; m.receiveShadow = false; out.ground.add(m); }
   // ---- outside the wall: the staff car park on the west side (aerial video) and the road in front of the gates ----
   { F(out.ground, [[-96, -20], [-4.5, -20], [-4.5, 214], [-96, 214]], GR - 0.03, C.asphalt); F(out.ground, [[-4.5, 216], [200, 203.2], [200, 212.5], [-4.5, 225.5]], GR - 0.028, C.asphalt); [[122.4, 130.6], [11.2, 19.5]].forEach(q => F(out.ground, [[q[0] - 1.5, yS(q[0])], [q[1] + 1.5, yS(q[1])], [q[1] + 4, yS(q[1]) + 9], [q[0] - 4, yS(q[0]) + 9]], GR - 0.02, C.asphalt));
     const bw = bagger(); [[-96.2, -20.2, -4.5, -20.2], [-96.2, -20.2, -96.2, 214], [-96.2, 214, -4.5, 214]].forEach(w => bw.box(Math.min(w[0], w[2]) - 0.12, Math.max(w[0], w[2]) + 0.12, Math.min(w[1], w[3]) - 0.12, Math.max(w[1], w[3]) + 0.12, GR - 0.05, GR + 2.6, M('#E8DFCD', 'plaster', 3.2))); bw.flush(out.ground, { cast: false });
     const sp = []; [-14, -30, -36, -52, -58, -74, -80].forEach((x, k) => { for (let y = 2; y < 200; y += 2.9) if (rnd() < (k % 3 === 0 ? 0.42 : 0.3)) sp.push([x + rnd() * 0.5, y, rnd() < 0.5 ? 0 : 180, (rnd() * carCols.length) | 0]); });
-    [[carB, 1], [carR, 1], [carG, 0, C.glassDk], [carW, 0, C.seal]].forEach(q => { const mt = q[1] ? stdM({ color: 0xffffff, roughness: 0.3, metalness: 0.2 }) : q[2], im = new THREE.InstancedMesh(q[0], mt, sp.length), cl = new THREE.Color(); sp.forEach((s, i) => { M4.compose(V.set(X(s[0]), GR - 0.03, Z(s[1])), Q.setFromAxisAngle(UP, s[2] * Math.PI / 180), SV.set(1, 1, 1)); im.setMatrixAt(i, M4); if (q[1]) im.setColorAt(i, cl.set(carCols[s[3]])); }); im.castShadow = false; im.receiveShadow = false; im.userData.noAO = true; out.ground.add(im); }); }
+    const carU = new THREE.BoxGeometry(3.7, 0.34, 1.66); carU.translate(0, 0.2, 0); [[carB, 1], [carR, 1], [carG, 0, C.glassDk], [carU, 0, C.seal]].forEach(q => { const mt = q[1] ? stdM({ color: 0xffffff, roughness: 0.3, metalness: 0.2 }) : q[2], im = new THREE.InstancedMesh(q[0], mt, sp.length), cl = new THREE.Color(); sp.forEach((s, i) => { M4.compose(V.set(X(s[0]), GR - 0.03, Z(s[1])), Q.setFromAxisAngle(UP, s[2] * Math.PI / 180), SV.set(1, 1, 1)); im.setMatrixAt(i, M4); if (q[1]) im.setColorAt(i, cl.set(carCols[s[3]])); }); im.castShadow = false; im.receiveShadow = false; im.userData.noAO = true; out.ground.add(im); }); }
   bg.flush(out.site);
   kerbBag.forEach((q, grp) => q.forEach((l, mt) => put(grp, new THREE.Mesh(mergeG(l), mt), { cast: false })));
   // ---- directional sign pylon on the median in front of the main gate, lettering as on the site photo; both faces printed ----
