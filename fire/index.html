@@ -287,7 +287,7 @@ nav.tabs a.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 <script>
 'use strict';
 var API_URL = 'https://script.google.com/macros/s/AKfycbytwcpjHEE5NJ3UUi8wKvDM7VMRRV4hWpkcq_0l9bxFM40dyFM2mkoCbwzgGrQkPkhw/exec';
-var VERSION = '10.9.15';
+var VERSION = '10.9.16';
 
 /* ---------------- constants ---------------- */
 var LEVELS = [
@@ -632,7 +632,7 @@ function v3D(){var T=S.ui.d3t||(S.ui.d3t=JSON.parse(JSON.stringify(D3_T)));Objec
   return h;}
 function d3Tog(k,b){S.ui.d3t[k]=!S.ui.d3t[k];b.classList.toggle('on',S.ui.d3t[k]);if(D3)d3Apply();}
 function d3Apply(){var T=S.ui.d3t;Object.keys(D3.groups).forEach(function(k){D3.groups[k].visible=!!T[k];D3.groups[k].children.forEach(function(m){if(m.userData.ff)m.visible=!!T.ff;});});D3.ffw.visible=!!T.ff;D3.shell.visible=!!T.shell;D3.roof.visible=!!T.roof;D3.site.visible=!!T.site;D3.labels.visible=!!T.lbl;D3.rn.shadowMap.needsUpdate=true;D3.dirty=1;}
-function d3View(v){if(!D3)return;var c=D3.cam,o=D3.ctl,P={front:[[8.3,1.7,43.5],[8.3,3.9,14.5]],iso:[[-75,80,95],[8,0,-12]],'in':[[-40,70,40],[8,0,-40]],top:[[0,250,0.01],[0,0,0]],util:[[68,15,52],[36,0,74]],west:[[-52,4.6,30],[-37,2.6,-8]],gate:[[70.5,2.8,60],[77.5,1.3,97]],lobby:[[2.6,7.6,14.2],[7.6,1.0,6.4]],east:[[105,26,-80],[62,2,-38]]}[v]||[[-75,80,95],[8,0,-12]];
+function d3View(v){if(!D3)return;var c=D3.cam,o=D3.ctl,P={front:[[8.3,1.7,43.5],[8.3,3.9,14.5]],iso:[[-75,80,95],[8,0,-12]],'in':[[-40,70,40],[8,0,-40]],top:[[0,250,0.01],[0,0,0]],util:[[68,15,52],[36,0,74]],west:[[-48.5,3.6,27.5],[-36.5,2.6,-10]],gate:[[70.5,2.8,60],[77.5,1.3,97]],lobby:[[2.6,7.6,14.2],[7.6,1.0,6.4]],east:[[105,26,-80],[62,2,-38]]}[v]||[[-75,80,95],[8,0,-12]];
   if(v==='lobby'){S.ui.d3t.roof=0;S.ui.d3t.shell=1;S.ui.d3t.ff=0;document.querySelectorAll('.chip').forEach(function(b){if(/d3Tog\('ff'/.test(b.getAttribute('onclick')||''))b.classList.remove('on');});document.querySelectorAll('.chip').forEach(function(b){if(/d3Tog\('roof'/.test(b.getAttribute('onclick')||''))b.classList.remove('on');});d3Apply();}
   if(v==='in'&&S.ui.d3t.roof){S.ui.d3t.roof=0;document.querySelectorAll('.chip').forEach(function(b){if(/d3Tog\('roof'/.test(b.getAttribute('onclick')||''))b.classList.remove('on');});d3Apply();}
   c.position.set(P[0][0],P[0][1],P[0][2]);o.target.set(P[1][0],P[1][1],P[1][2]);o.update();D3.dirty=1;}
@@ -644,7 +644,7 @@ function d3Occ(THREE,cam){if(!D3||!D3.occ||!D3.labels.visible)return false;var v
 function d3Decl(THREE,rn,cam){if(!D3||!D3.labels.visible)return;var H=rn.domElement.clientHeight||600,W=rn.domElement.clientWidth||800,v=new THREE.Vector3(),P=[];D3.labels.children.slice().sort(function(a,b){return a.position.distanceToSquared(cam.position)-b.position.distanceToSquared(cam.position);}).forEach(function(sp){if(sp.userData.oc){sp.visible=false;return;}v.copy(sp.position).project(cam);var x=(v.x+1)/2*W,y=(1-v.y)/2*H,w=sp.scale.x*H*1.1,h=sp.scale.y*H*1.1,ok=v.z<1&&x>-w/2&&x<W+w/2&&y>-h&&y<H+h;if(ok)for(var i=0;i<P.length;i++){var q=P[i];if(Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<(q[3]+h)/2+2){ok=false;break;}}sp.visible=ok;if(ok)P.push([x,y,w,h]);});}
 function d3XY(f,p){var q=siteP(f,p);return q?[q[0]*1.24-62,q[1]*2.17-108.5]:null;}
 AFTER['3d']=function(){var box=$('#v3');if(!box)return;
-  Promise.all([import('./lib/three.module.min.js'),import('./lib/OrbitControls.js'),S.d3geo?Promise.resolve(S.d3geo):fetch('map/3d.json?v=14').then(function(r){return r.json();}),import('./lib/site3d.js?v=21')]).then(function(R){
+  Promise.all([import('./lib/three.module.min.js'),import('./lib/OrbitControls.js'),S.d3geo?Promise.resolve(S.d3geo):fetch('map/3d.json?v=14').then(function(r){return r.json();}),import('./lib/site3d.js?v=22')]).then(function(R){
     var THREE=R[0],OC=R[1].OrbitControls,G=R[2];S.d3geo=G;TH=THREE;if(!$('#v3'))return;box.innerHTML='';
     var W=box.clientWidth,H=box.clientHeight,rn=new THREE.WebGLRenderer({antialias:true});rn.setPixelRatio(Math.min(2,window.devicePixelRatio||1));rn.setSize(W,H);rn.setClearColor(0xDCE8F2);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=0.84;box.appendChild(rn.domElement);var MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,0.5,2000);cam.position.set(-6,24,84);(function(){var c=document.createElement('canvas');c.width=4;c.height=256;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3F78C4');gr.addColorStop(0.5,'#8DB8E4');gr.addColorStop(0.85,'#D3E3EF');gr.addColorStop(1,'#E9EEF0');g.fillStyle=gr;g.fillRect(0,0,4,256);var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;sc.background=t;})();sc.fog=new THREE.Fog(0xD5DADD,260,1500);
@@ -658,7 +658,7 @@ AFTER['3d']=function(){var box=$('#v3');if(!box)return;
         if(ecol!=null){var cs=corners.map(function(c){return V.set(c[0],c[1],c[2]).applyMatrix4(M4).toArray();});E.forEach(function(e){ep.push.apply(ep,cs[e[0]]);ep.push.apply(ep,cs[e[1]]);});}});
       if(ecol==null)return m;var g=new THREE.Group(),eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(ep,3));g.add(m);g.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:ecol,transparent:true,opacity:.55})));return g;};
     var M4=new THREE.Matrix4();
-    var inMain=function(w){return w[0]>=272&&w[1]>=151&&w[1]<=1233&&w[0]<=1124;};sc.add(boxW(G.wb.filter(function(w){return w[5]===0&&inMain(w);}),wm,0x6B6358));
+    var inMain=function(w){return w[0]>=272&&w[1]>=151&&w[1]<=1233&&w[0]<=1124;},clipW=function(w){var r=((w[4]%180)+180)%180,h=r<1||r>179;if(!h&&Math.abs(r-90)>1)return w;var lo=h?269:152,hi=h?1124:1231,c=h?w[0]:w[1],p=Math.max(lo,c-w[2]/2),q=Math.min(hi,c+w[2]/2);if(q-p<1||q-p>w[2]-0.01)return w;w=w.slice();w[h?0:1]=(p+q)/2;w[2]=q-p;return w;};sc.add(boxW(G.wb.filter(function(w){return w[5]===0&&inMain(w);}).map(clipW),wm,0x6B6358));
     var ffw=new THREE.Group();ffw.add(boxW(G.wb.filter(function(w){return w[5]>0&&!(w[0]>1127&&w[1]>=1148&&w[1]<=1235);}),new THREE.MeshStandardMaterial({color:0xC7D2FE}),0x4C5A99));
     (G.slabs||[]).forEach(function(s){var m=new THREE.Mesh(new THREE.BoxGeometry((s[2]-s[0])/10,0.15,(s[3]-s[1])/10),new THREE.MeshStandardMaterial({color:0xE0E7FF,transparent:true,opacity:0.35,depthWrite:false}));m.position.set((s[0]+s[2])/20-62,s[4]/10,(s[1]+s[3])/20-108.5);ffw.add(m);});if(SB.ffx)ffw.add(SB.ffx);sc.add(ffw);
     var groups={},pick=[];
