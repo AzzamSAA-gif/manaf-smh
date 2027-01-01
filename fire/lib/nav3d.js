@@ -16,7 +16,8 @@ export function cadNav(THREE, o) {
   // ---- pose ----
   const basis = (yaw, el) => { const s = Math.sin(yaw), c = Math.cos(yaw), se = Math.sin(el), ce = Math.cos(el); return { r: new V(c, 0, -s), u: new V(se * s, ce, se * c), b: new V(s * ce, -se, c * ce) }; };
   const pose = () => { const d = ctl.target.clone().sub(cam.position), l = d.length() || 1; d.divideScalar(l); const el = Math.asin(clamp(d.y, -1, 1)), yaw = Math.atan2(-d.x, -d.z); return { p: cam.position.clone(), yaw, el, B: basis(yaw, el), D: l }; };
-  const nearFor = D => { const n = clamp(D * 0.2, 0.06, 0.5); if (Math.abs(cam.near - n) > n * 0.04) { cam.near = n; cam.updateProjectionMatrix(); } };
+  const nearFor = D => { const n = clamp(D * 0.2, 0.06, o.near ? o.near(cam.position) : 0.5);   // inside a room nothing close to the camera may be cut away
+    if (Math.abs(cam.near - n) > n * 0.04) { cam.near = n; cam.updateProjectionMatrix(); } };
   const put = (p, yaw, el, D) => { const B = basis(yaw, el); D = clamp(D, 0.4, 600); cam.position.copy(p); ctl.target.copy(p).addScaledVector(B.b, -D); ctl.update(); nearFor(D); o.dirty(); };
   const pitAt = (x, z) => o.pits.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1), floor = (x, z) => { const q = pitAt(x, z); return q ? q.y : o.low; };
   // keep the camera on the site and above the ground; under the ground (pump room) the walls hold it, unless it is on its way out
