@@ -135,6 +135,6 @@ export function cadNav(THREE, o) {
   const box = (x0, y0, x1, y1) => { if (x0 == null) { if (boxEl) { boxEl.remove(); boxEl = null; } return; } if (!boxEl) { boxEl = document.createElement('div'); boxEl.className = 'd3sel'; dom.parentNode.appendChild(boxEl); }
     boxEl.style.cssText = 'left:' + Math.min(x0, x1) + 'px;top:' + Math.min(y0, y1) + 'px;width:' + Math.abs(x1 - x0) + 'px;height:' + Math.abs(y1 - y0) + 'px'; };
   cursor('grab');
-  return { tick, halt, at: (x, y) => { size(); return at(x, y); }, warm: () => { try { size(); hit(W / 2, H / 2); } catch (e) { } }, reset: () => { halt(); wz = null; nearFor(ctl.target.distanceTo(cam.position)); }, mode: () => cursor('grab'),
+  return { tick, halt, fresh: () => { soft = null; }, at: (x, y) => { size(); return at(x, y); }, warm: () => { try { size(); hit(W / 2, H / 2); } catch (e) { } }, reset: () => { halt(); wz = null; nearFor(ctl.target.distanceTo(cam.position)); }, mode: () => cursor('grab'),
     zoom: k => { size(); closer(W / 2, H / 2, k); }, windowZoom: (a, b, c, d) => { size(); windowZoom(a, b, c, d); }, busy: () => !!(fly || acc || glide || g) };
 }

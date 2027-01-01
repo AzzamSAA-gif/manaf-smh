@@ -1806,28 +1806,29 @@ export function buildSite(THREE) {
     mdbRun(92.15, 92.75, 82.41, 84.78, '-x', 2);  // east wall — FT-002, FT-001
 
     // K2 kitchen: kettle rows on 1 m service walls (walls are in 3d.json), rice cookers, extract hoods + ducts
+    const K2 = out.k2 = new THREE.Group(); I.add(K2); const cylK = (g, m, P) => { const q = cyl(g, m, P); K2.add(q); return q; };
     const rows = [[54.27, 52.99, [98.86, 100.48, 102.10, 103.64, 107.17, 108.57, 110.19, 111.73]], [57.28, 58.55, [98.77, 100.24, 101.77, 103.40, 107.26, 108.66, 110.12, 111.66]],
       [59.81, 58.55, [98.77, 100.24, 101.77, 103.39, 107.26, 108.65, 110.13, 111.66]], [62.50, 63.80, [104.35, 105.82, 107.25, 108.66, 110.12, 111.66]]];
     const K = []; rows.forEach(r => r[2].forEach(x => K.push([x, r[0], r[1]])));
-    cyl(new THREE.CylinderGeometry(0.2, 0.27, 0.3, 16), ssDk, K.map(k => [k[0], k[1], 0.15]));
-    cyl(new THREE.CylinderGeometry(0.61, 0.5, 0.72, 28), ss, K.map(k => [k[0], k[1], 0.66]));
-    cyl(new THREE.CylinderGeometry(0.63, 0.63, 0.05, 28), ssDk, K.map(k => [k[0], k[1], 1.0]));
-    cyl(new THREE.CylinderGeometry(0.53, 0.53, 0.012, 28), ssIn, K.map(k => [k[0], k[1], 1.03]));
-    cyl(new THREE.CylinderGeometry(0.21, 0.26, 0.2, 18), ss, K.map(k => [k[0], k[1], 1.13]));
-    IB(I, ss, K.map(k => [k[0], (k[1] + k[2]) / 2, 0.1, Math.abs(k[2] - k[1]), 1.03, 1.11]));          // service arm to the wall
+    cylK(new THREE.CylinderGeometry(0.2, 0.27, 0.3, 16), ssDk, K.map(k => [k[0], k[1], 0.15]));
+    cylK(new THREE.CylinderGeometry(0.61, 0.5, 0.72, 28), ss, K.map(k => [k[0], k[1], 0.66]));
+    cylK(new THREE.CylinderGeometry(0.63, 0.63, 0.05, 28), ssDk, K.map(k => [k[0], k[1], 1.0]));
+    cylK(new THREE.CylinderGeometry(0.53, 0.53, 0.012, 28), ssIn, K.map(k => [k[0], k[1], 1.03]));
+    cylK(new THREE.CylinderGeometry(0.21, 0.26, 0.2, 18), ss, K.map(k => [k[0], k[1], 1.13]));
+    IB(K2, ss, K.map(k => [k[0], (k[1] + k[2]) / 2, 0.1, Math.abs(k[2] - k[1]), 1.03, 1.11]));          // service arm to the wall
     // six rice cookers along the south wall (0.91 m cells)
     const RC = []; for (let k = 0; k < 6; k++) RC.push(97.99 + 0.9133 * (k + 0.5));
-    IB(I, ss, RC.map(x => [x, 63.215, 0.87, 0.87, 0, 0.85]));
-    cyl(new THREE.CylinderGeometry(0.33, 0.33, 0.03, 24), ssIn, RC.map(x => [x, 63.215, 0.865]));
+    IB(K2, ss, RC.map(x => [x, 63.215, 0.87, 0.87, 0, 0.85]));
+    cylK(new THREE.CylinderGeometry(0.33, 0.33, 0.03, 24), ssIn, RC.map(x => [x, 63.215, 0.865]));
     // canopy hoods over every row (stainless skirt 2.1-2.5 m, sloped top to the duct collar), extract duct into the ceiling void
     const hoodTop = new THREE.CylinderGeometry(0.34 / Math.SQRT2, 1 / Math.SQRT2, 0.28, 4, 1); hoodTop.rotateY(Math.PI / 4);
     [[97.95, 104.45, 53.07, 55.08], [97.95, 104.45, 56.48, 58.47], [97.95, 104.45, 58.63, 60.62], [97.90, 103.47, 62.60, 63.80],
      [106.30, 112.42, 53.07, 55.08], [106.30, 112.42, 56.48, 58.47], [106.30, 112.42, 58.63, 60.62], [103.62, 112.42, 61.70, 63.80]].forEach(h => {
       const cx = (h[0] + h[1]) / 2, cy = (h[2] + h[3]) / 2, lx = h[1] - h[0], ly = h[3] - h[2];
-      B(I, h[0], h[1], h[2], h[3], 2.14, 2.5, hoodM); B(I, h[0] - 0.02, h[1] + 0.02, h[2] - 0.02, h[3] + 0.02, 2.1, 2.14, ssDk, { cast: false });
-      B(I, h[0] + 0.07, h[1] - 0.07, h[2] + 0.07, h[3] - 0.07, 2.095, 2.1, ssIn, { cast: false });   // grease filters
-      const tp = new THREE.Mesh(hoodTop, hoodM); tp.scale.set(lx, 1, ly); tp.position.set(X(cx), 2.5 + 0.14, Z(cy)); put(I, tp);
-      B(I, cx - 0.24, cx + 0.24, cy - 0.24, cy + 0.24, 2.78, 4.0, ductM); B(I, cx - 0.28, cx + 0.28, cy - 0.28, cy + 0.28, 2.74, 2.82, ssDk, { cast: false }); }); }
+      B(K2, h[0], h[1], h[2], h[3], 2.14, 2.5, hoodM); B(K2, h[0] - 0.02, h[1] + 0.02, h[2] - 0.02, h[3] + 0.02, 2.1, 2.14, ssDk, { cast: false });
+      B(K2, h[0] + 0.07, h[1] - 0.07, h[2] + 0.07, h[3] - 0.07, 2.095, 2.1, ssIn, { cast: false });   // grease filters
+      const tp = new THREE.Mesh(hoodTop, hoodM); tp.scale.set(lx, 1, ly); tp.position.set(X(cx), 2.5 + 0.14, Z(cy)); put(K2, tp);
+      B(K2, cx - 0.24, cx + 0.24, cy - 0.24, cy + 0.24, 2.78, 4.0, ductM); B(K2, cx - 0.28, cx + 0.28, cy - 0.28, cy + 0.28, 2.74, 2.82, ssDk, { cast: false }); }); }
 
   // 3D-only display positions (the sheet data is untouched): FE-PRD-CO-03 belongs to Electricity Room 4 but its map
   // point sits on the room's east wall line, so it was pushed into the corridor — shown inside, in the gap between the
@@ -1855,7 +1856,7 @@ export function buildSite(THREE) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); out.ground.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xF59E0B }))); }
   // merge the plain static meshes of every group into one mesh per material: far fewer draw calls on phones
   { const occ = new Set(out.occ), base = THREE.Object3D.prototype.onBeforeRender;
-    [out.ground, out.site, out.shell, out.roof, out.inter].forEach(grp => { if (!grp) return; const mp = new Map(); grp.children.slice().forEach(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material) || m.material.transparent || m.children.length || !m.visible || m.renderOrder || !g || !g.attributes.position || !g.attributes.normal || g.attributes.color || m.onBeforeRender !== base || Object.keys(m.userData).some(k => k !== 'noAO')) return;
+    [out.ground, out.site, out.shell, out.roof, out.inter, out.k2].forEach(grp => { if (!grp) return; const mp = new Map(); grp.children.slice().forEach(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material) || m.material.transparent || m.children.length || !m.visible || m.renderOrder || !g || !g.attributes.position || !g.attributes.normal || g.attributes.color || m.onBeforeRender !== base || Object.keys(m.userData).some(k => k !== 'noAO')) return;
         const k = [m.material.uuid, m.castShadow, m.receiveShadow, !!m.userData.noAO, occ.has(m)].join('|'); let l = mp.get(k); if (!l) mp.set(k, l = []); l.push(m); });
       mp.forEach(l => { if (l.length < 2) return; const n = l.reduce((a, m) => a + m.geometry.attributes.position.count, 0); if (n > 400000) return; const M0 = new THREE.Mesh(mergeG(l.map(m => { m.updateMatrix(); const g = m.geometry.clone(); g.applyMatrix4(m.matrix); return g; })), l[0].material); M0.castShadow = l[0].castShadow; M0.receiveShadow = l[0].receiveShadow; if (l[0].userData.noAO) M0.userData.noAO = true;
         l.forEach(m => { grp.remove(m); if (occ.has(m)) occ.delete(m); else return; M0.userData.o = 1; }); if (M0.userData.o) { delete M0.userData.o; occ.add(M0); } grp.add(M0); }); }); out.occ = Array.from(occ); }
