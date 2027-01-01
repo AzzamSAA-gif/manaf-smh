@@ -271,7 +271,7 @@ export function buildSite(THREE) {
   F(g0, [[21.3, 13.6], [22.1, 12.8], [26.75, 12.8], [26.75, 124.8], [25.6, 126.3], [22.7, 126.3], [21.3, 124.9]], GR + 0.15, C.flowWN); kerbPath(g0, [[26.75, 12.8], [22.1, 12.8], [21.3, 13.6], [21.3, 65.0]], false); kerbPath(g0, [[21.3, 70.95], [21.3, 124.9], [22.7, 126.3], [25.6, 126.3], [26.75, 124.8]], false);   // kerb of the west walkway 6 m off the wall (photos: the platform slab and the AHU pads stand inside it)
   F(g0, [[112.75, 13], [115.95, 13], [115.95, 123.2], [116.6, 124.1], [116.6, 125.6], [116.1, 126.1], [112.35, 126.1], [112.35, 123.3], [112.75, 123.3]], GR + 0.15, C.flowN); kerbPath(g0, [[115.95, 123.2], [116.6, 124.1], [116.6, 125.6], [116.1, 126.1], [112.35, 126.1]], false);
   // yellow / black kerbs around the walkways (as on the CCTV views)
-  { const gaps = [[15.15, 17.35], [22.65, 24.9], [76.9, 80.55], [88.1, 91.75], [95.3, 98.9], [106.15, 109.8], [111.45, 115.1]]; let ys = 13; gaps.forEach(g => { kerb(g0, [115.95, ys], [115.95, g[0]]); ys = g[1]; }); kerb(g0, [115.95, ys], [115.95, 123.2]); }
+  { const gaps = [[76.9, 80.55], [88.1, 91.75], [95.3, 98.9], [106.15, 109.8], [111.45, 115.1]]; let ys = 13; gaps.forEach(g => { kerb(g0, [115.95, ys], [115.95, g[0]]); ys = g[1]; }); kerb(g0, [115.95, ys], [115.95, 123.2]); }
   // building floor (finished floor level)
   F(g0, [[27.2, 15.45], [112.3, 15.45], [112.3, 109.5], [27.2, 109.5]], 0.01, M('#E3E6EA'));
   F(g0, [[27.2, 109.5], [112.3, 109.5], [112.3, 122.75], [27.2, 122.75]], 0.012, M('#EEF1F6'));
@@ -429,8 +429,8 @@ export function buildSite(THREE) {
     B(S, w[0] - 0.08, w[1] + 0.08, y0 - 0.08, y1 + 0.08, He, He + 0.18, C.facadeDk); if (i) { B(S, w[0] - 0.03, w[1] + 0.03, y0, y1, GR, GR + 0.56, M('#827D71', 'plaster', 1.3), { cast: false }); B(S, w[1], w[1] + 0.12, y0 - 0.08, y1 + 0.08, He - 0.13, He + 0.17, M('#DFE0DB', null, 0, { rough: 0.6 })); } });
   // white PVC rainwater downpipes every ~6 m on the two eave walls (photos), kept clear of doors and windows
   { const dp = [], free = (y, R) => !R.some(r => y > r[0] - 0.4 && y < r[1] + 0.4);
-    { const b = bagger(), pv = M('#D6D2C4', null, 0, { rough: 0.5 }), px = x1 + 0.075, P = (y, z) => [px, y, GR + z]; [25.7, 31.5, 37.6, 42.45, 47.3, 52.35, 58.3, 64.0, 70.35, 76.4, 82.05, 94.5, 100.5, 105.0, 111.0, 115.6, 15.25].forEach(y => { b.cyl(P(y, 0.55), P(y, 8.95), 0.056, pv, 10); b.cyl(P(y, 0.15), P(y, 0.55), 0.062, UC0E, 10); [1.9, 3.4, 4.62, 6.2, 7.7].forEach(z => b.cyl(P(y, z - 0.018), P(y, z + 0.018), 0.066, M('#6F6E68', null, 0, { rough: 0.6 }), 10)); });
-      [[19.75, 8.95, 19.75, 4.55], [19.75, 4.55, 21.0, 3.55], [21.0, 3.55, 21.0, 0.15]].forEach(q => b.cyl(P(q[0], q[1]), P(q[2], q[3]), 0.056, pv, 10)); b.flush(S, { cast: false }); } }
+    { const b = bagger(), pv = M('#D6D2C4', null, 0, { rough: 0.5 }), px = x1 + 0.075, P = (y, z) => [px, y, GR + z]; [26.36, 32.02, 38.15, 42.9, 47.4, 52.4, 58.3, 64.0, 70.35, 76.4, 82.05, 94.5, 100.5, 105.0, 111.0, 115.6, 15.62].forEach(y => { b.cyl(P(y, 0.55), P(y, 8.95), 0.056, pv, 10); b.cyl(P(y, 0.15), P(y, 0.55), 0.062, UC0E, 10); [1.9, 3.4, 4.62, 6.2, 7.7].forEach(z => b.cyl(P(y, z - 0.018), P(y, z + 0.018), 0.066, M('#6F6E68', null, 0, { rough: 0.6 }), 10)); });
+      [[20.6, 8.95, 20.6, 4.5], [20.6, 4.5, 21.33, 3.66], [21.33, 3.66, 21.33, 0.15]].forEach(q => b.cyl(P(q[0], q[1]), P(q[2], q[3]), 0.056, pv, 10)); b.flush(S, { cast: false }); } }
   // north gable wall
   { const xn = 60.65, Hc = 3.8;   // beige plaster base only along the dock end (photos); further east white panels down to a concrete plinth
     B(S, x0, xn, y0, y0 + t, GR, Hc, M('#EFE3C4', 'plaster', 3), { occ: 1 }); B(S, xn, x1, y0, y0 + t, GR, Hc, C.clad, { occ: 1 });
@@ -570,12 +570,13 @@ export function buildSite(THREE) {
 
   // east façade, north → south, AS BUILT (site photos IMG_2802-2810 + drive-by video; positions from panel-joint fits, louvred doors per the
   // east elevation). Doors sit at the walkway level (no steps) with short concrete ramps to the road, as on site.
+  // North half (y < 51): solved on two frames of the video together (0.6 px) with the doors of the newest plan as anchors; three double doors there, the kerb runs on in front of them.
   { const xo = x1, EG = GR + 0.15, wl = M('#ECEEF0', 'louvre', [1, 0.1]), dk = M('#1E3D7A'), ac = M('#F2F3F1'), acD = M('#9AA0A6');
-    const W0 = 1.87, W1 = 3.05, D1 = 2.58, L0 = 2.45, L1 = 3.2, T1 = 3.74, EO = [[15.45, 17.05, 0.13, D1, 'dd'], [19.05, 20.75, W0, W1, 'w'], [22.95, 24.6, 0.13, D1, 'dd'],
-      [27.9, 29.95, W0, W1, 'w'], [31.8, 33.85, W0, W1, 'w'], [34.85, 36.9, W0, W1, 'w'], [39.1, 41.15, W0, W1, 'w'], [42.95, 45.0, W0, W1, 'w'],
-      [48.85, 50.0, 0.13, D1, 'd'], [65.0, 67.8, L0, L1, 'l'], [71.6, 74.4, L0, L1, 'l'], [82.4, 85.3, L0, L1, 'l'],
+    const W0 = 1.78, W1 = 2.97, D1 = 2.58, L0 = 2.45, L1 = 3.2, T1 = 3.74, EO = [[15.95, 17.42, 0.13, D1, 'dd'], [19.4, 21.1, W0, W1, 'w'], [23.42, 25.08, 0.13, D1, 'dd'], [26.6, 28.24, 0.13, D1, 'dd'],
+      [29.48, 30.55, W0, W1, 'w'], [32.25, 34.28, W0, W1, 'w'], [35.3, 37.37, W0, W1, 'w'], [39.57, 41.6, W0, W1, 'w'], [43.4, 45.48, W0, W1, 'w'],
+      [49.08, 50.22, 0.13, D1, 'd'], [65.0, 67.8, L0, L1, 'l'], [71.6, 74.4, L0, L1, 'l'], [82.4, 85.3, L0, L1, 'l'],
       [77.2, 80.35, 0.15, T1, 'ld'], [88.4, 91.5, 0.15, T1, 'ld'], [95.6, 98.65, 0.15, T1, 'ld'], [106.5, 109.5, 0.15, T1, 'ld'], [111.4, 114.4, 0.15, T1, 'ld'],
-      [18.1, 18.55, 3.5, 3.95, 'sl'], [20.9, 21.35, 3.64, 4.1, 'sl'], [29.85, 30.4, 3.45, 3.95, 'sl'], [45.5, 46.05, 3.5, 4.0, 'sl'], [115.95, 116.75, 2.85, 3.75, 'sl'], [67.2, 68.6, 6.1, 7.55, 'sl']];
+      [18.82, 19.24, 3.5, 3.95, 'sl'], [21.55, 21.97, 3.6, 4.02, 'sl'], [28.86, 29.2, 3.62, 3.98, 'sl'], [30.33, 30.9, 3.48, 3.88, 'sl'], [45.86, 46.4, 3.45, 3.9, 'sl'], [115.95, 116.75, 2.85, 3.75, 'sl'], [67.2, 68.6, 6.1, 7.55, 'sl']];
     out.eastOpen = EO.map(o => [o[0], o[1]]);
     const dP = M('#25467D', null, 0, { rough: 0.5 }), dL = M('#436187', null, 0, { rough: 0.6 });
     const fr = (a, b, z0, z1, m) => IB(S, m || dP, [[xo + 0.07, (a + b) / 2, 0.07, b - a + 0.14, EG + z1, EG + z1 + 0.07], [xo + 0.07, a - 0.035, 0.07, 0.07, EG + z0, EG + z1 + 0.07], [xo + 0.07, b + 0.035, 0.07, 0.07, EG + z0, EG + z1 + 0.07]], false);
@@ -588,8 +589,8 @@ export function buildSite(THREE) {
         if (t !== 'd') B(S, xo + 0.06, xo + 0.075, m - 0.02, m + 0.02, EG + z0, EG + z1, dk, { cast: false });
         if (lv) [[1.82, 2.6], [3.17, z1]].forEach(q => B(S, xo + 0.055, xo + 0.07, a + 0.04, b - 0.04, EG + q[0], EG + q[1], dL, { cast: false })); if (t !== 'ld') B(S, xo, xo + 0.34, a - 0.12, b + 0.12, EG - 0.02, EG + z0, C.concrete, { cast: false });
         IB(S, C.steel, [[xo + 0.09, m + (t === 'd' ? (b - a) / 2 - 0.12 : 0.1), 0.05, 0.12, EG + (lv ? 1.68 : 1.12), EG + (lv ? 1.72 : 1.16)]], false);
-        if (t !== 'd') EW(S, poly([[115.9, GR + 0.15], [117.4, GR + 0.004], [115.9, GR + 0.004]]), a - 0.3, b + 0.3, M('#8F877A', 'asphalt', 1.6), { cast: false }); } });
-    out.eastRamp = EO.filter(o => o[4] === 'ld' || o[4] === 'dd').map(o => [o[0] - 0.3, o[1] + 0.3]);
+        if (lv) EW(S, poly([[115.9, GR + 0.15], [117.4, GR + 0.004], [115.9, GR + 0.004]]), a - 0.3, b + 0.3, M('#8F877A', 'asphalt', 1.6), { cast: false }); } });
+    out.eastRamp = EO.filter(o => o[4] === 'ld').map(o => [o[0] - 0.3, o[1] + 0.3]);
     // first-floor windows of the two-storey south end (3 x 2 panes, blue frames, blue reflective glass), either side of the stair door
     const gB = M('#26375E', null, 0, { shininess: 120, specular: new THREE.Color('#cfe0ff'), metal: 0.85, rough: 0.06 }, true);
     [[119.2, 122.2], [111.85, 114.6]].forEach(w => { const z0 = 4.86, z1 = 7.03; B(S, xo, xo + 0.05, w[0], w[1], z0, z1, gB, { cast: false });
@@ -599,8 +600,10 @@ export function buildSite(THREE) {
     [[111.6, 2.98], [105.95, 2.74], [104.85, 2.74]].forEach(u => { const h = EG + u[1]; B(S, xo + 0.1, xo + 0.42, u[0] - 0.42, u[0] + 0.42, h, h + 0.6, ac);
       const f = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16), acD); f.rotation.z = Math.PI / 2; f.position.set(X(xo + 0.43), h + 0.3, Z(u[0] - 0.08)); S.add(f);
       IB(S, C.steel, [[xo + 0.25, u[0] - 0.3, 0.32, 0.04, h - 0.04, h], [xo + 0.25, u[0] + 0.3, 0.32, 0.04, h - 0.04, h]], false); pipeV(S, xo + 0.15, u[0] + 0.32, EG + 0.6, h + 0.2, 0.025, C.white); });
+    // big black camera over the third door, framed plate beside it (video)
+    { const bk = M('#1E2023', null, 0, { rough: 0.5 }); B(S, xo, xo + 0.1, 27.5, 27.62, EG + 4.06, EG + 4.2, C.white, { cast: false }); B(S, xo + 0.1, xo + 0.42, 27.49, 27.63, EG + 4.0, EG + 4.12, bk, { cast: false }); IB(S, M('#B9AE93', null, 0, { rough: 0.6 }), [[xo + 0.02, 28.66, 0.04, 0.4, EG + 1.62, EG + 1.95]], false); IB(S, M('#E9E6D8', null, 0, { rough: 0.5 }), [[xo + 0.042, 28.66, 0.006, 0.3, EG + 1.67, EG + 1.9]], false); }
     // CCTV cameras at the plaster / panel line
-    [[15.7, 4.05], [18.95, 4.1], [30.0, 4.05], [46.8, 4.1], [62.5, 4.05], [86.0, 4.0], [105.4, 4.12]].forEach(c => { B(S, xo, xo + 0.12, c[0] - 0.05, c[0] + 0.05, EG + c[1] - 0.05, EG + c[1] + 0.05, C.white, { cast: false }); B(S, xo + 0.1, xo + 0.36, c[0] - 0.07, c[0] + 0.07, EG + c[1] - 0.12, EG + c[1] + 0.02, C.white, { cast: false }); });
+    [[16.1, 4.05], [18.72, 4.1], [30.2, 4.07], [47.15, 4.15], [62.5, 4.05], [86.0, 4.0], [105.4, 4.12]].forEach(c => { B(S, xo, xo + 0.12, c[0] - 0.05, c[0] + 0.05, EG + c[1] - 0.05, EG + c[1] + 0.05, C.white, { cast: false }); B(S, xo + 0.1, xo + 0.36, c[0] - 0.07, c[0] + 0.07, EG + c[1] - 0.12, EG + c[1] + 0.02, C.white, { cast: false }); });
   }
   // east wall services, measured on six solved photos (IMG_2803, 2806-2810; roof edge, panel joints and door edges as rulers): bracketed steel platform with two condensing units and a
   // timber-edged roof, FRP cooling tower on its red base, grey steel door with a sloping canopy, panel with gas drops, gas line on brackets, red fire-line riser
@@ -629,7 +632,7 @@ export function buildSite(THREE) {
     { const rd = M('#7E2320', null, 0, { rough: 0.45 }); tr([[xe + 0.1, 51.25, 0.7], [xe + 0.1, 51.25, 3.34], [xe, 51.25, 3.34]], 0.042, rd, 12); [0.7, 1.4, 3.32].forEach(z => bs.cyl([xe + 0.1, 51.25, H(z) - 0.035], [xe + 0.1, 51.25, H(z) + 0.035], 0.056, rd, 12)); }
     // wheelie bins against the wall (IMG_2803, 2806, 2807)
     { const bd = M('#70736F', null, 0, { rough: 0.62 }), box4 = (rt, rb, h, z, x, y) => { let g = new THREE.CylinderGeometry(rt, rb, h, 4, 1); g.rotateY(Math.PI / 4); g.scale(1.0, 1, 0.84); g = g.toNonIndexed(); g.computeVertexNormals(); g.translate(X(x), GR + z, Z(y)); bs.add(g, bd); };
-      [[113.3, 104.7], [113.3, 86.55], [113.32, 57.2], [113.3, 25.2], [113.3, 18.85]].forEach(q => { box4(0.4, 0.31, 0.86, 0.66, q[0], q[1]); box4(0.42, 0.42, 0.05, 1.11, q[0], q[1]); box4(0.32, 0.41, 0.07, 1.16, q[0], q[1]); [-0.22, 0.22].forEach(o => bs.cyl([q[0] - 0.24, q[1] + o - 0.025, H(0.25)], [q[0] - 0.24, q[1] + o + 0.025, H(0.25)], 0.1, UC.dk, 12)); }); }
+      [[113.3, 104.7], [113.3, 86.55], [113.32, 57.2], [113.3, 25.66], [113.3, 19.2]].forEach(q => { box4(0.4, 0.31, 0.86, 0.66, q[0], q[1]); box4(0.42, 0.42, 0.05, 1.11, q[0], q[1]); box4(0.32, 0.41, 0.07, 1.16, q[0], q[1]); [-0.22, 0.22].forEach(o => bs.cyl([q[0] - 0.24, q[1] + o - 0.025, H(0.25)], [q[0] - 0.24, q[1] + o + 0.025, H(0.25)], 0.1, UC.dk, 12)); }); }
     bs.flush(S); }
   // SE emergency stair (IMG_2806): closed navy flights, red-edged top landing on two outer columns, red door
   { const bt = bagger(), H = z => GR + z, nv = M('#2A4270', null, 0, { rough: 0.5 }), td = M('#3B5781', null, 0, { rough: 0.6 }), rd = M('#8A4133', null, 0, { rough: 0.6 }), xi = x1 + 0.1, xo = 115.23, xm = 113.98, ya = 116.25, yb = 118.24, yc = 121.45, yd = 122.9, zb = 0.28, zm = 2.2, zt = 4.77;
