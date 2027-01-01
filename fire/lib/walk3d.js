@@ -3,16 +3,16 @@
 //   doors open in front of you and shut behind you (map/walk.json); what is behind walls is not drawn
 // Keys: W A S D or the arrows, Shift = fast, drag = look round. Phone: round stick = walk, drag = look round.
 export function makeWalk(THREE, o) {
-  const { rn, cam, ctl } = o, clamp = THREE.MathUtils.clamp, dom = rn.domElement, EYE = 1.64, UP = 0.33, V3 = THREE.Vector3;
+  const { rn, cam, ctl } = o, clamp = THREE.MathUtils.clamp, dom = rn.domElement, EYE = 1.64, UP = 0.37, V3 = THREE.Vector3;
   const W = { on: false, ready: false, fov: 60, moving: 0 }; let M = null, H0 = null, H1 = null, FL = null, doors = [];
 
   // ---------- the map ----------
   // three layers, each row stored as the difference to the row above, zipped; old browsers read the same map from a picture
   const planes = (d, n, nx) => { const o = []; for (let p = 0; p < 3; p++) { const a = d.slice(p * n, (p + 1) * n); for (let k = nx; k < n; k++) a[k] += a[k - nx]; o.push(a); } return o; };
-  const unzip = (j, n) => typeof DecompressionStream === 'undefined' ? Promise.reject() : fetch(o.base + 'walk.bin?v=1').then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(b => { if (b.byteLength !== n * 3) throw 0; return planes(new Uint8Array(b), n, j.nx); });
-  const drawn = (j, n) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = o.base + 'walk.png?v=1'; }).then(im => { const { nx, ny } = j, c = document.createElement('canvas'), B = 200; c.width = nx; c.height = B; const g = c.getContext('2d', { willReadFrequently: true }), P = [0, 1, 2].map(() => new Uint8Array(n));
+  const unzip = (j, n) => typeof DecompressionStream === 'undefined' ? Promise.reject() : fetch(o.base + 'walk.bin?v=2').then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(b => { if (b.byteLength !== n * 3) throw 0; return planes(new Uint8Array(b), n, j.nx); });
+  const drawn = (j, n) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = o.base + 'walk.png?v=2'; }).then(im => { const { nx, ny } = j, c = document.createElement('canvas'), B = 200; c.width = nx; c.height = B; const g = c.getContext('2d', { willReadFrequently: true }), P = [0, 1, 2].map(() => new Uint8Array(n));
     for (let y = 0; y < ny; y += B) { const h = Math.min(B, ny - y); g.drawImage(im, 0, y, nx, h, 0, 0, nx, h); const d = g.getImageData(0, 0, nx, h).data; for (let i = 0, k = y * nx, m = nx * h; i < m; i++, k++) for (let p = 0; p < 3; p++) P[p][k] = d[i * 4 + p]; } c.width = c.height = 1; return P; });
-  let loading = null; const load = () => loading || (loading = fetch(o.base + 'walk.json?v=3').then(r => r.json()).then(j => { const n = j.nx * j.ny; return unzip(j, n).catch(() => drawn(j, n)).then(P => [j, P]); }).then(([j, [a, b, f]]) => { const { nx, ny } = j;
+  let loading = null; const load = () => loading || (loading = fetch(o.base + 'walk.json?v=4').then(r => r.json()).then(j => { const n = j.nx * j.ny; return unzip(j, n).catch(() => drawn(j, n)).then(P => [j, P]); }).then(([j, [a, b, f]]) => { const { nx, ny } = j;
     M = j; H0 = a; H1 = b; FL = f; doors = j.doors.map((d, i) => Object.assign(d, { i, p: 0, to: 0, mx: d.ax === 'x' ? (d.a + d.b) / 2 : d.c + (d.t0 + d.t1) / 2, my: d.ax === 'x' ? d.c + (d.t0 + d.t1) / 2 : (d.a + d.b) / 2, up: d.z > 3.3 })); doors.forEach(d => stamp(d, true)); W.ready = true; return W; }));
   const HT = v => (v - 1) * 0.05 - 6, cell = (x, y) => { const c = Math.floor((x - M.x0) / M.cs), r = Math.floor((y - M.y0) / M.cs); return c < 0 || r < 0 || c >= M.nx || r >= M.ny ? -1 : r * M.nx + c; };
   // the floor at (x, y) one can step to from height h; null = no way

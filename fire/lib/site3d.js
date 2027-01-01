@@ -1767,13 +1767,15 @@ export function buildSite(THREE) {
   { const I = out.inter = new THREE.Group(), FX = I;
     const glassR = M('#BFD9E6', null, 0, { transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }, true), wood = M('#5A3A24'), velvet = M('#2D6A8E'), sofaY = M('#D9B24A'), sofaG = M('#6F7FA8'), beige = M('#E8E2D6');
     const lx0 = 64.45, lx1 = 71.25, ly0 = 113.8, ly1 = 122.75;
-    F(I, [[lx0, ly0], [lx1, ly0], [lx1, ly1], [lx0, ly1]], 0.016, C.marble);
+    F(I, [[lx0 - 0.1, 110.44], [71.86, 110.44], [71.86, ly1], [lx0 - 0.1, ly1]], 0.016, C.marble);
     // floor medallion (rosette in dark grey and beige)
     { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#DCD2C0'; g.beginPath(); g.arc(256, 256, 254, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#3F3F42'; g.lineWidth = 10; [246, 206].forEach(r => { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); });
       g.lineWidth = 7; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, cx = 256 + Math.cos(a) * 160, cy = 256 + Math.sin(a) * 160; g.beginPath(); g.arc(cx, cy, 30, a + 0.6, a + Math.PI * 1.6); g.stroke(); g.beginPath(); g.arc(256 + Math.cos(a + 0.26) * 118, 256 + Math.sin(a + 0.26) * 118, 16, 0, Math.PI * 1.4); g.stroke(); }
       g.fillStyle = '#3F3F42'; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r = k % 2 ? 34 : 78; g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); } g.closePath(); g.fill();
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), stdM({ map: t })); m.rotation.x = -Math.PI / 2; m.position.set(X(67.6), 0.022, Z(119.7)); m.receiveShadow = true; I.add(m); }
+    // shown only while walking: the walls of the hall go up to the first floor, so that one does not look over them from the stairs
+    { const K = out.wk = new THREE.Group(), cr = M('#EDE7DD', 'plaster', 2.2); K.visible = false; K.userData.nowalk = 1; B(K, 64.3, 64.44, 110.4, 122.7, 2.66, 3.95, cr, { cast: false }); B(K, 71.84, 71.98, 110.4, 122.7, 2.66, 3.95, cr, { cast: false }); B(K, 64.3, 71.98, 110.3, 110.42, 2.66, 3.95, cr, { cast: false }); }
     // U-shaped granite stair to the first floor against the east wall (GF plan: x 69.1–71.3, y 111.3–115.5)
     const st1 = [], st2 = [], n = 11, run = 0.3, rise = FFZ / 22, LH = n * rise;   // 2 x 11 risers (186 mm) to the first floor
     for (let k = 0; k < n; k++) { st1.push([70.7, 115.5 - (k + 0.5) * run, 1.0, run, 0, (k + 1) * rise]); st2.push([69.6, 112.2 + (k + 0.5) * run, 1.0, run, LH + k * rise - 0.22, LH + (k + 1) * rise]); }

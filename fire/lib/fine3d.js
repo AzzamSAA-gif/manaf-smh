@@ -15,7 +15,9 @@ export function fine(THREE) {
   const HEAD = `varying vec3 vWq; uniform sampler2D fNZ;
 #if __VERSION__ >= 300
 uniform highp sampler3D fLV; uniform vec3 fLo,fLs,fLr; uniform float fLk;
-float fAO(vec3 P,vec3 N){ vec3 q=(vec3(P.x+62.,P.z+108.5,P.y)+N.xzy*FOFF-fLo)*fLs,e=step(vec3(0.),q)*step(q,vec3(1.)); float k=fLk*e.x*e.y*e.z; FMASK if(k<.01) return 1.; vec4 t=textureLod(fLV,q,0.); vec3 L=(t.gba*2.-1.)*3.*t.r; float E=t.r+.6667*dot(L,N.xzy),r=N.y>0.?mix(fLr.y,fLr.x,N.y):mix(fLr.y,fLr.z,-N.y); return mix(1.,clamp(pow(E/r,.9),.10,1.12),k); }
+#define FIELD(T,O,S,R,K) { vec3 q=(vec3(P.x+62.,P.z+108.5,P.y)+N.xzy*off-O)*S,e=step(vec3(0.),q)*step(q,vec3(1.)); float k=K*e.x*e.y*e.z*lim; if(k<.01) return 1.; vec4 t=textureLod(T,q,0.); vec3 L=(t.gba*2.-1.)*3.*t.r; float E=t.r+.6667*dot(L,N.xzy),r=N.y>0.?mix(R.y,R.x,N.y):mix(R.y,R.z,-N.y); return mix(1.,clamp(pow(E/r,.9),.10,1.12),k); }
+FTWO
+float fAO(vec3 P,vec3 N){ float off=FOFF,lim=1.; FMASK FIELD(fLV,fLo,fLs,fLr,fLk) }
 #endif
 `, NOISE = `#include <normal_fragment_maps>
 { vec3 wn=inverseTransformDirection(normal,viewMatrix),wa=abs(wn); bool hor=wa.y>.62,ew=wa.x>wa.z; vec2 u=hor?vWq.xz:ew?vWq.zy:vWq.xy; float fd=1.-smoothstep(5.,20.,length(vViewPosition)),mt=step(.5,metalnessFactor);
@@ -30,9 +32,9 @@ float fAO(vec3 P,vec3 N){ vec3 q=(vec3(P.x+62.,P.z+108.5,P.y)+N.xzy*FOFF-fLo)*fL
   // kind 'sky': in the open (nothing inside the outline of the factory); 'room': lobby
   const patch = (m, kind, q) => { if (!m || !m.isMeshStandardMaterial || m.userData.fine || m.userData.nofine) return; m.userData.fine = 1; const glass = m.transparent || (m.roughness < 0.13 && !m.map), photo = !!m.emissiveMap; if (glass) return; q = Object.assign({ c: 0.085, f: 0.045, d: 0.8, n: 0.085 }, q || {}); if (photo) q.c *= 0.5;
     const ob = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey : null, k0 = own ? '' : ob.toString(), L = U[kind], key = '|fine' + kind + [q.c, q.f, q.d, q.n].map(f2).join() + (photo ? 'p' : '');
-    m.onBeforeCompile = function (s, r) { ob.call(this, s, r); Object.assign(s.uniforms, { fNZ: U.nz, fLV: L.v, fLo: L.o, fLs: L.s, fLk: L.k, fLr: L.r });
+    m.onBeforeCompile = function (s, r) { ob.call(this, s, r); Object.assign(s.uniforms, { fNZ: U.nz, fLV: L.v, fLo: L.o, fLs: L.s, fLk: L.k, fLr: L.r }); if (kind === 'sky') Object.assign(s.uniforms, { gLV: U.room.v, gLo: U.room.o, gLs: U.room.s, gLk: U.room.k, gLr: U.room.r });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvWq=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvWq=(modelMatrix*vec4(position,1.)).xyz;\n#endif');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD.replace('FOFF', kind === 'sky' ? '.45' : '.19').replace('FMASK', kind === 'sky' ? 'if(P.y>-.95&&P.x>-35.3&&P.x<50.9&&P.z>-93.6&&P.z<14.9&&P.y<8.6) k=0.; if(P.y>8.6) k*=.18;' : '')).replace('#include <normal_fragment_maps>', NOISE.replace('FC', f2(q.c)).replace('FF', f2(q.f)).replace('FD', f2(q.d)).replace('FN', f2(q.n)).replace('FG', kind === 'sky' ? '1.' : '0.'));
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD.replace('FOFF', kind === 'sky' ? '.45' : '.19').replace('FTWO', kind === 'sky' ? 'uniform highp sampler3D gLV; uniform vec3 gLo,gLs,gLr; uniform float gLk;' : '').replace('FMASK', kind === 'sky' ? 'if(P.y>-.95&&P.y<8.6&&P.x>-35.3&&P.x<50.9&&P.z>-93.6&&P.z<14.9){ if(P.x>-34.95&&P.x<50.45&&P.z>-93.15&&P.z<14.45&&P.y<7.2){ off=.19; FIELD(gLV,gLo,gLs,gLr,gLk) } return 1.; } if(P.y>8.6) lim=.18;' : '')).replace('#include <normal_fragment_maps>', NOISE.replace('FC', f2(q.c)).replace('FF', f2(q.f)).replace('FD', f2(q.d)).replace('FN', f2(q.n)).replace('FG', kind === 'sky' ? '1.' : '0.'));
       if (!photo) s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', AO.replace(/FT/g, kind === 'sky' ? '1.' : 'vec3(1.07,1.,.9)')); };
     m.customProgramCacheKey = () => (own ? own.call(m) : k0) + key; m.needsUpdate = true; };
   const all = (roots, kind, q) => roots.forEach(g => g && g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => patch(m, kind, q)); }));
