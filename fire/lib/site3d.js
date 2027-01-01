@@ -1739,9 +1739,9 @@ export function buildSite(THREE) {
   { const FFg = out.ffx = new THREE.Group(), cM = M('#F3F4F2', 'ceil60', [0.6, 0.6], { side: THREE.DoubleSide }), fM = M('#DCE1E6', 'plaster', 3), sM = M('#C9CDD3');
     const shp = (pts, holes) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(X(p[0]), -Z(p[1])))); (holes || []).forEach(hp => s.holes.push(new THREE.Path(hp.map(p => new THREE.Vector2(X(p[0]), -Z(p[1])))))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return g; };
     const rect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]], wStair = rect(59.6, 61.3, 118.2, 121.8);
-    const cg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 119.0], [64.6, 119.0], [64.6, 122.75], [27.2, 122.75]], [rect(69.1, 71.25, 111.3, 115.6), wStair]);
+    const cg = shp([[40.6, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 119.0], [64.6, 119.0], [64.6, 122.75], [40.6, 122.75]], [rect(69.1, 71.25, 111.3, 115.6), wStair]);
     const cm = new THREE.Mesh(cg, cM); cm.position.y = 3.0; cm.receiveShadow = true; FFg.add(cm);
-    const fg = shp([[27.2, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 111.3], [69.1, 111.3], [69.1, 113.8], [64.45, 113.8], [64.45, 122.75], [27.2, 122.75]], [wStair]);
+    const fg = shp([[40.6, 109.6], [112.3, 109.6], [112.3, 122.75], [71.3, 122.75], [71.3, 111.3], [69.1, 111.3], [69.1, 113.8], [64.45, 113.8], [64.45, 122.75], [40.6, 122.75]], [wStair]);
     const fm = new THREE.Mesh(fg, fM); fm.position.y = FFZ; fm.receiveShadow = true; FFg.add(fm);
     const fb = new THREE.Mesh(fg, sM); fb.position.y = FFZ - 0.22; FFg.add(fb); }
 
