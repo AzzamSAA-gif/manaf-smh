@@ -5,7 +5,9 @@ const OutputShader = {
 	uniforms: {
 
 		'tDiffuse': { value: null },
-		'toneMappingExposure': { value: 1 }
+		'toneMappingExposure': { value: 1 },
+		// glow of the bright parts in three sizes (GlowPass.js)
+		'g0': { value: null }, 'g1': { value: null }, 'g2': { value: null }, 'gk': { value: 0 }
 
 	},
 
@@ -31,7 +33,7 @@ const OutputShader = {
 	
 		precision highp float;
 
-		uniform sampler2D tDiffuse;
+		uniform sampler2D tDiffuse; uniform sampler2D g0; uniform sampler2D g1; uniform sampler2D g2; uniform float gk;
 
 		#include <tonemapping_pars_fragment>
 		#include <colorspace_pars_fragment>
@@ -41,6 +43,7 @@ const OutputShader = {
 		void main() {
 
 			gl_FragColor = texture2D( tDiffuse, vUv );
+			if ( gk > 0. ) gl_FragColor.rgb += ( texture2D( g0, vUv ).rgb * .42 + texture2D( g1, vUv ).rgb * .34 + texture2D( g2, vUv ).rgb * .24 ) * gk;
 
 			// tone mapping
 

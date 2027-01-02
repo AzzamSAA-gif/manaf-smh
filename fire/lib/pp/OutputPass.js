@@ -11,7 +11,7 @@ import {
 	SRGBTransfer
 } from '../three.module.min.js';
 import { Pass, FullScreenQuad } from './Pass.js';
-import { OutputShader } from './OutputShader.js?v=2';
+import { OutputShader } from './OutputShader.js?v=3';
 
 class OutputPass extends Pass {
 
