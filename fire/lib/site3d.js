@@ -612,7 +612,7 @@ export function buildSite(THREE) {
       const P = [[xo + 0.07, (w[0] + w[1]) / 2, 0.08, w[1] - w[0] + 0.16, z1, z1 + 0.08], [xo + 0.07, (w[0] + w[1]) / 2, 0.08, w[1] - w[0] + 0.16, z0 - 0.08, z0], [xo + 0.07, (w[0] + w[1]) / 2, 0.06, w[1] - w[0], (z0 + z1) / 2 - 0.03, (z0 + z1) / 2 + 0.03]];
       for (let k = 0; k <= 3; k++) P.push([xo + 0.07, w[0] + (w[1] - w[0]) * k / 3, 0.08, 0.08, z0, z1]); IB(S, M('#1E3A78'), P, false); });
     // split AC outdoor units on wall brackets beside the louvred doors
-    [[111.6, 2.98], [105.95, 2.74], [104.85, 2.74]].forEach(u => { const h = EG + u[1]; B(S, xo + 0.1, xo + 0.42, u[0] - 0.42, u[0] + 0.42, h, h + 0.6, ac);
+    [[110.35, 2.98], [105.95, 2.74], [104.85, 2.74]].forEach(u => { const h = EG + u[1]; B(S, xo + 0.1, xo + 0.42, u[0] - 0.42, u[0] + 0.42, h, h + 0.6, ac);
       const f = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 16), acD); f.rotation.z = Math.PI / 2; f.position.set(X(xo + 0.43), h + 0.3, Z(u[0] - 0.08)); S.add(f);
       IB(S, C.steel, [[xo + 0.25, u[0] - 0.3, 0.32, 0.04, h - 0.04, h], [xo + 0.25, u[0] + 0.3, 0.32, 0.04, h - 0.04, h]], false); pipeV(S, xo + 0.15, u[0] + 0.32, EG + 0.6, h + 0.2, 0.025, C.white); });
     // big black camera over the third door, framed plate beside it (video)
@@ -664,7 +664,7 @@ export function buildSite(THREE) {
     [xe, xn].forEach(x => { [1.1, 0.55].forEach(h => bar([x, yb, zt + h], [x, yc, zm + h])); for (let k = 1; k <= 4; k++) { const f = k / 4, y = yb + (yc - yb) * f, z = zt + (zm - zt) * f; bar([x, y, z], [x, y, z + 1.1]); } });
     [1.1, 0.55].forEach(h => { bar([xe, yc, zm + h], [xe, yd - 0.04, zm + h]); bar([xe, yd - 0.04, zm + h], [xi, yd - 0.04, zm + h]); bar([xm - 0.04, 118.2, zb + h], [xm - 0.04, yc, zm + h]); }); [[xe, yd - 0.04], [xe, yc + 0.7], [xi + 0.7, yd - 0.04], [xi + 1.4, yd - 0.04]].forEach(q => bar([q[0], q[1], zm], [q[0], q[1], zm + 1.1])); for (let k = 0; k <= 4; k++) { const f = k / 4, y = 118.2 + (yc - 118.2) * f, z = zb + (zm - zb) * f; bar([xm - 0.04, y, z], [xm - 0.04, y, z + 1.1]); }
     // red exit door on the landing
-    bt.box(x1, x1 + 0.05, 116.98, 117.98, H(4.79), H(7.12), C.pinkD); [[116.92, 116.98, 4.79, 7.19], [117.98, 118.04, 4.79, 7.19], [116.92, 118.04, 7.12, 7.19]].forEach(q => bt.box(x1, x1 + 0.075, q[0], q[1], H(q[2]), H(q[3]), C.pinkF)); bt.box(x1 + 0.05, x1 + 0.1, 117.08, 117.2, H(5.78), H(5.82), C.steel); bt.box(x1 + 0.05, x1 + 0.09, 117.1, 117.5, H(6.98), H(7.04), C.steel);
+    bt.box(x1, x1 + 0.05, 116.45, 117.45, H(4.79), H(7.12), C.pinkD); [[116.39, 116.45, 4.79, 7.19], [117.45, 117.51, 4.79, 7.19], [116.39, 117.51, 7.12, 7.19]].forEach(q => bt.box(x1, x1 + 0.075, q[0], q[1], H(q[2]), H(q[3]), C.pinkF)); bt.box(x1 + 0.05, x1 + 0.1, 116.57, 116.69, H(5.78), H(5.82), C.steel); bt.box(x1 + 0.05, x1 + 0.09, 116.6, 117.0, H(6.98), H(7.04), C.steel);   // in line with the door of the corridor inside
     bt.flush(S); }
   // SE stair tower
   // open blue steel switchback stair (CCTV: lower flight along the wall, middle landing, upper flight on the outer side back to a top
@@ -942,7 +942,7 @@ export function buildSite(THREE) {
   { const R = [79.0, 105.6, 184.0, 197.1], O = on(R), six = [[84.73, 86.35], [87.37, 88.99], [90.17, 91.79], [92.78, 94.43], [95.55, 97.17], [98.06, 99.68]], g6 = six.map(d => [d[0], d[1], 0.49, 3.78]).concat([[100.3, 102.3, 0.3, 2.6]]); body(R, 7.7, 0.5, 0.45, { N: g6.concat([[81.39, 83.42, 0.62, 3.8]]), S: g6, E: [[185.1, 190.1, 0.5, 3.5], [185.1, 190.1, 4.0, 6.15], [191.2, 196.3, 0.5, 3.5], [191.2, 196.3, 4.0, 6.15]] }); ['N', 'S', 'E', 'W'].forEach(f => wth(R, f, 7.7)); ceilRect(R[0], R[1], R[2], R[3], GR + 7.2);
     ['N', 'S'].forEach(f => { six.forEach(d => lou(O, f, d[0], d[1], 0.49, 3.78, { hdr: 0.42, rows: 2 })); leafs(O, f, 100.3, 102.3, 0.3, 2.6, 2, G2p, { sign: f === 'N' }); O(f, 86.6, 87.25, 5.5, 6.2, 0, 0.03, UC.vent); });
     leafs(O, 'N', 81.39, 83.42, 0.62, 3.8, 2, [[0.06, 0.33], [0.37, 0.63], [0.67, 0.95]]);
-    { bg.box(83.43, 83.61, 184.2, 196.9, GR, GR + 7.5, inM); }   // wall between electrical room 01 and the generators
+    { [[184.2, 195.15, 0, 7.5], [196.15, 196.9, 0, 7.5], [195.15, 196.15, 0, 0.6], [195.15, 196.15, 2.72, 7.5]].forEach(q => bg.box(83.43, 83.61, q[0], q[1], GR + q[2], GR + q[3], inM)); }   // wall between electrical room 01 and the generators
     ru.box(80.7, 81.7, 184.7, 185.5, GR + 7.25, GR + 7.95, UC.white); ru.box(83.8, 85.0, 195.5, 196.4, GR + 7.25, GR + 7.8, UC.galv);
     // granite steps up to the switch-room door
     [[0.85, 0.6], [1.22, 0.45], [1.59, 0.3], [1.96, 0.15]].forEach(s => { bg.box(81.2, 83.5, 184.0 - s[0], 184.0, GR, GR + s[1] - 0.03, UC.grey); bg.box(81.16, 83.54, 184.0 - s[0] - 0.02, 184.0, GR + s[1] - 0.03, GR + s[1], UC.gran); });
